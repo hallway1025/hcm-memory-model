@@ -5,12 +5,12 @@
  "config": {
   "n_corpus": 123281,
   "corpus_files": [
-   "train__王骏�?414.csv",
-   "train__group-02.csv",
-   "train__水泊梁山大家庭🐊🏠❤�?csv",
-   "train__滚木是我�?csv",
-   "train__校学生会305志愿者值班打卡�?csv",
-   "train__group-05.csv"
+   "corpus_01",
+   "corpus_02",
+   "corpus_03",
+   "corpus_04",
+   "corpus_05",
+   "corpus_06"
   ],
   "tiers": [
    8656,
@@ -35,7 +35,8 @@
   "sdm_r": 109,
   "sdm_n_loc": 927600,
   "sdm_r_note": "exp38 implemented r=146 (~99% activation, degenerate dense-sum); exp47b primary r=109 (1%, Kanerva 1988)",
-  "determinism": "PYTHONHASHSEED=0 + BLAS pin=1 (launch env)"
+  "determinism": "PYTHONHASHSEED=0 + BLAS pin=1 (launch env)",
+  "corpus_files_note": "anonymized 2026-12-06 (D-496): fixed order-preserving IDs; original names in local secret map"
  },
  "rows": {
   "bm25_char1": [

@@ -64,3 +64,6 @@ _smoke*.py
 refs/_tmp_*
 results/*_tmp.json
 results/*_incident.log
+
+# D-496: pre-anonymization originals contain personal corpus names — never push
+results/_pre_anonymize_backup_20261206/
