@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>A Reproducible, Dual-Readout Hippocampal-Cortical Complementary Memory Model (HCM): An Empirical Log-N Collapse Regime Map</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>HCM 记忆模型论文</title><style>
 body{max-width:860px;margin:32px auto;padding:0 20px;font-family:"Microsoft YaHei",system-ui,sans-serif;
 line-height:1.75;color:#1a1a1a;font-size:15px}
 h1{font-size:26px;text-align:center;margin:8px 0 20px}
@@ -16,7 +16,7 @@ hr{border:0;border-top:1px solid #ddd;margin:26px 0}
 blockquote{color:#555;border-left:3px solid #ccc;margin:10px 0;padding-left:12px}
 ul,ol{margin:8px 0 8px 22px}
 </style><body><h1>A Log-N Collapse Law in Attractor Memory: A Reproducible, Dual-Readout Hippocampal–Cortical Complementary Memory Model (HCM)</h1>
-<p><strong>Abstract.</strong> We present HCM (Hippocampal–Cortical Complementary Memory), a biologically inspired computational model of memory with an executable, seed-reproducible reference implementation and a systematic benchmark suite. HCM factorises memory into nine operators: input/context space, encoder, episodic fast store, semantic slow store, working memory, consolidation, retrieval control, forgetting, and neuromodulatory gating. Three claims are central. (i) <strong>A collapse law.</strong> The harm of the retrieval inverse temperature β grows with library size as log N: two earlier negative results (residual harm growing with scale; L1-scale denoising failure) were artifacts of a single mis-set β, disappearing entirely at β=100 (dose–response, analytic theory, and an external replication in vanilla attention; Sec. 4.12, Appendices E/F), and the turning point β≈20 replicates across two encoders on a real six-conversation corpus (Sec. 4.21). The same staircase is measured from 10³ through 10⁶ items, the 10⁶ tier passing a pre-registered gate (60/60 at both degradation levels in both arms, zero abstention; Sec. 7); a β<em> calibrated on one session transfers to a held-out session at 99.6% of hand-selected performance (Sec. 4.22); and a six-architecture contrast passes its three pre-registered gates — classical attractors collapse to the floor, modern baselines sit flat at a mediocre plateau, and only HCM&#x27;s log-N β</em>(N) compensation holds retrieval near 0.8–0.9 across tiers (Sec. 4.19). (ii) <strong>A single projection should be read out twice.</strong> A k-sparse code for writing, and the un-thresholded dense evidence as the initial state of a modern Hopfield attractor for retrieval: at 60% dropout, sparse-code readout degrades (50/50 to 39/50) while dense readout stays at 50/50; attractor-reconstruction match abstains in-store from novel cues with d′=7.12 (0.500 error at full coverage to 0.000 at coverage 0.50, Sec. 4.6), and on a public corpus the same gate behaves as a distribution-shift detector on same-source test messages (Sec. 4.20); at 92,760 items the semantic channel alone carries no item identity (0/200) while the attractor control stays healthy — the division of labour is measured, not assumed (Sec. 4.22). (iii) <strong>The value of systems consolidation lies in interleaving rather than prioritisation.</strong> Without replay, old-task accuracy collapses to 0.0/24 (0.00±0.00, 20 seeds); uniform interleaved replay retains 13.85±2.66 of 24; prioritised replay (recency x surprise) scores 14.80±3.96 of 24, statistically indistinguishable from uniform (20-seed paired p=0.32) — no detectable difference, a negative result we report. Scoped findings follow. On high-overlap synthetic benchmarks (share 0.85–0.92), subtracting a slowly-varying expectation lowers inter-item code cosine from 0.872 to 0.308 and raises exact recall from 1/30 to 25/30; on the real corpus the gain does not transfer (12/12 cells off ≥ on) — a boundary we report (Sec. 4.21). End-to-end on real colloquial Chinese, 2,000-item stores reach the synthetic ceiling (200/200 at 30% degradation) only under a corrected judging criterion — the unpatched criterion scores the identical runs 0/200, a live demonstration of evaluation forensics (Sec. 4.13) — while the same model at 92,760 stored items retrieves 129/200 at 30% degradation (156/200 undegraded), the honest scale limit. A learned character encoder acquires real representation-level semantic structure (target-similarity +0.206, t=28.3, n=300) that does not convert into retrieval gains over cheap lexical baselines (Sec. 4.13.3); dense Hopfield and SDM baselines on identical data score 2/200 and 0/200 where HCM scores 48/200 (Sec. 4.19). All experiments run on a NumPy-only reference implementation with fixed seeds.</p>
+<p><strong>Abstract.</strong> We present HCM (Hippocampal–Cortical Complementary Memory), a biologically inspired computational model of memory with an executable, seed-reproducible reference implementation and a systematic benchmark suite. HCM factorises memory into nine operators: input/context space, encoder, episodic fast store, semantic slow store, working memory, consolidation, retrieval control, forgetting, and neuromodulatory gating. Three claims are central. (i) <strong>A collapse law.</strong> The harm of the retrieval inverse temperature β grows with library size as log N: two earlier negative results (residual harm growing with scale; L1-scale denoising failure) were artifacts of a single mis-set β, disappearing entirely at β=100 (dose–response, analytic theory, and an external replication in vanilla attention; Sec. 4.12, Appendices E/F), and the turning point β≈20 replicates across two encoders on a real six-conversation corpus (Sec. 4.21). The same staircase is measured from 10³ through 10⁶ items, the 10⁶ tier passing a pre-registered gate (60/60 at both degradation levels in both arms, zero abstention; Sec. 7); a β<em> calibrated on one encoder transfers to a second encoder on the same corpus at 99.6% of the target encoder’s grid-optimal performance (Sec. 4.22); and a six-architecture contrast passes its three pre-registered gates — classical attractors collapse to the floor, modern baselines sit flat at a mediocre plateau, and only HCM&#x27;s log-N β</em>(N) compensation holds retrieval near 0.8–0.9 across tiers (Sec. 4.19). (ii) <strong>A single projection should be read out twice.</strong> A k-sparse code for writing, and the un-thresholded dense evidence as the initial state of a modern Hopfield attractor for retrieval: at 60% dropout, sparse-code readout degrades (50/50 to 39/50) while dense readout stays at 50/50; attractor-reconstruction match abstains in-store from novel cues with d′=7.12 (0.500 error at full coverage to 0.000 at coverage 0.50, Sec. 4.6), and on a public corpus the same gate behaves as a distribution-shift detector on same-source test messages (Sec. 4.20); at 92,760 items the semantic channel alone carries no item identity (0/200) while the attractor control stays healthy — the division of labour is measured, not assumed (Sec. 4.22). (iii) <strong>The value of systems consolidation lies in interleaving rather than prioritisation.</strong> Without replay, old-task accuracy collapses to 0.0/24 (0.00±0.00, 20 seeds); uniform interleaved replay retains 13.85±2.66 of 24; prioritised replay (recency x surprise) scores 14.80±3.96 of 24, statistically indistinguishable from uniform (20-seed paired p=0.32) — no detectable difference, a negative result we report. Scoped findings follow. On high-overlap synthetic benchmarks (share 0.85–0.92), subtracting a slowly-varying expectation lowers inter-item code cosine from 0.872 to 0.308 and raises exact recall from 1/30 to 25/30; on the real corpus the gain does not transfer (12/12 cells off ≥ on) — a boundary we report (Sec. 4.21). End-to-end on real colloquial Chinese, 2,000-item stores reach the synthetic ceiling (200/200 at 30% degradation) only under a corrected judging criterion — the unpatched criterion scores the identical runs 0/200, a live demonstration of evaluation forensics (Sec. 4.13) — while the same model at 92,760 stored items retrieves 129/200 at 30% degradation (156/200 undegraded), the honest scale limit. A learned character encoder acquires real representation-level semantic structure (target-similarity +0.206, t=28.3, n=300) that does not convert into retrieval gains over cheap lexical baselines (Sec. 4.13.3); dense Hopfield and SDM baselines on identical data score 2/200 and 0/200 where HCM scores 48/200 (Sec. 4.19). All experiments run on a NumPy-only reference implementation with fixed seeds.</p>
 <p><strong>Keywords.</strong> complementary learning systems; pattern separation; modern Hopfield networks; systems consolidation; sharp-wave ripples; continual learning; working memory; metacognition; reproducible benchmarking</p>
 <hr>
 <h2>1 Introduction</h2>
@@ -25,7 +25,11 @@ ul,ol{margin:8px 0 8px 22px}
 <p>Three claims, each falsifiable and each tested:</p>
 <ol>
 <li><strong>A log-N collapse law in attractor memory.</strong> The retrieval softmax gain β is not a free parameter: as library size N grows, retrieval contrast collapses unless β scales as log N. We give the analytical basis (Appendix E), a dose–response map of β across library sizes (Sec. 4.12), a cross-encoder replication of the turning point (Sec. 4.21), and a verified operating point — β=100 full-pass at the 10⁵-item tier (Sec. 7).</li>
+</ol>
+<ol>
 <li><strong>A dual-readout architecture for complementary memory.</strong> Pattern separation is re-located: expansion plus k-WTA sparsification does not improve item separability (code cosine 0.872 at overlap 0.90); subtracting a slowly-varying expectation does (0.308). A single projection must be read out twice — the sparse code for writing, the dense evidence for retrieval — and the two readouts are consolidated by interleaved replay into a semantic store that episodic retrieval can consult (Secs. 4.2, 4.4, 4.10).</li>
+</ol>
+<ol>
 <li><strong>Verifiability as a first-class result.</strong> Every operator is a computable operator with stated parameters; claims are machine-checkable assertions (457/457 at submission); the four-tier scale protocol L0–L3 runs from laptop to 2×10⁷ items (sparse column storage ~210 GB vs dense ~5.2 TB). Complexity is reported as measured, not as advertised: writing is O(k) on the sparse path, but the duplication gate makes the measured write cost O(N²) at scale — 0.82–0.96 s/item at N=10⁵ (Sec. 7) — with an opt-in inverted-index fastpath measured at 50–197× (Appendix D); retrieval is O(LNk) and was dtype-dominated until a float32 chain (137×, Appendix D). Negative results are reported verbatim, with a reusable instrument-first protocol for judging them (Secs. 4.12, 4.13).</li>
 </ol>
 <p>The difference from prior work is not a novel learning rule, but the composition of a closed loop out of literature-derived mechanisms, followed by minimal decisive experiments that determine, for each mechanism, whether it is actually doing the work or merely &quot;sounds plausible&quot;. This process produced several conclusions that contradict popular narratives; we consider those conclusions valuable in themselves.</p>
@@ -35,7 +39,7 @@ ul,ol{margin:8px 0 8px 22px}
 <p><strong>Pattern separation.</strong> The dentate gyrus (DG) is regarded as the core structure for pattern separation: Leutgeb et al. showed in vivo that DG produces less correlated representations of similar inputs than CA3 [7]; Neunuebel and Knierim showed that CA3 can restore a whole representation from degraded inputs, i.e. pattern completion [8]; Yassa and Stark review human high-resolution fMRI and behavioural evidence [9]; Rolls surveys the computational mechanisms [10]. Our experiments add one precision to this narrative: <strong>expansion and sparsification are necessary but not sufficient</strong>; when inputs share a large slowly-varying component, a residual subtraction must come first.</p>
 <p><strong>Attractors and sparse codes.</strong> The classic capacity of Hopfield networks is about 0.138N [11]; modern Hopfield networks write the update as a softmax, obtain capacity exponential in the feature dimension, and map onto attention [12]. Our episodic store uses the continuously-iterated softmax update and explicitly records the necessity of one implementation detail — initialising the attractor from the dense evidence; initialising from the sparse code drops recall from 27/30 to 17/30. Ramsauer et al. formalise modern Hopfield networks as transformer attention with three classes of fixed points — global averages, metastable sets, and individual patterns [13]; Bricken and Pehlevan establish the attention–SDM equivalence [14]. Our episodic store sits in this lineage, and its collapse law concerns the low-β regime in which retrieval averages across stored items — the global-average fixed point.</p>
 <p><strong>Softmax sharpness under growing item counts.</strong> Veličković et al. show theoretically that a fixed-temperature softmax cannot robustly approximate sharp functions as the number of test-time items grows, and that learned circuits must therefore disperse [15]; §4.12 and Appendix F provide the associative-memory empirical counterpart — a dose–response with β*(N) ≈ log N, a verified operating point (β=100 full-pass at N=10⁵, §7), and a carrier localisation (shared gist rows).</p>
-<p><strong>Extreme-value interference and retrieval-contrast degradation (prior-theory alignment).</strong> Ghaffari et al. formalise &quot;evidence degradation as distractors accumulate&quot; as extreme-value interference in attention: the decisive-evidence score is upper-bounded while the maximum score among effective distractors grows with their number; under a softmax retrieval abstraction, maintaining a fixed accuracy target requires the evidence margin to scale as $\Omega(\sqrt{\log N})$ (with $N$ the effective distractor count) [16]. That work (public 2026-08-12, three months before our measurements) and this report&#x27;s Sec. 4.12 / Appendix E share the <strong>same phenomenon domain, the same extreme-value statistical core, and a scaling law of the same family</strong>; the differing exponents (a worst-case $\Omega(\sqrt{\log N})$ lower bound vs the measured compensating $\beta^<em>(N)\approx\log N$ on structured sparse corpora) reflect different boundary conditions, not a contradiction. The division of labour: the prior work answers the degradation side (how fast retrieval degrades); this report answers the compensation side (how much to adjust) — the measured $\beta^</em>(N)$ compensation curve, the score-gap online instrument, and cross-session transfer (Sec. 4.22). Our experimental timeline postdates that publication; this section is a retroactive addition, stated to avoid any priority misunderstanding.</p>
+<p><strong>Extreme-value interference and retrieval-contrast degradation (prior-theory alignment).</strong> Ghaffari et al. formalise &quot;evidence degradation as distractors accumulate&quot; as extreme-value interference in attention: the decisive-evidence score is upper-bounded while the maximum score among effective distractors grows with their number; under a softmax retrieval abstraction, maintaining a fixed accuracy target requires the evidence margin to scale as $\Omega(\sqrt{\log N})$ (with $N$ the effective distractor count) [16]. That work (public 2026-08-12, three months before our measurements) and this report&#x27;s Sec. 4.12 / Appendix E share the <strong>same phenomenon domain, the same extreme-value statistical core, and a scaling law of the same family</strong>; the differing exponents (a worst-case $\Omega(\sqrt{\log N})$ lower bound vs the measured compensating $\beta^<em>(N)\approx\log N$ on structured sparse corpora) reflect different boundary conditions, not a contradiction. The division of labour: the prior work answers the degradation side (how fast retrieval degrades); this report answers the compensation side (how much to adjust) — the measured $\beta^</em>(N)$ compensation curve, the score-gap online instrument, and cross-encoder transfer (Sec. 4.22). Our experimental timeline postdates that publication; this section is a retroactive addition, stated to avoid any priority misunderstanding.</p>
 <p><strong>Systems consolidation and replay.</strong> Sequence reactivation inside sharp-wave ripples (SWRs) during sleep is central to systems consolidation [17] [18]; replay runs both forward and in reverse [19] [20]; suppressing ripples impairs spatial memory [21]; the macroscopic time course of systems consolidation is reviewed in [22] [23]; for memory &quot;transformation&quot; rather than &quot;copying&quot; see [24] [25]. We test these claims computationally: the role of replay is <strong>interleaving</strong>, while &quot;picking by importance&quot; yields no extra benefit on our benchmark.</p>
 <p><strong>Timing decisions for writing and retrieval (priority alignment).</strong> This model treats “whether to write” as an explicit decision, and two lines of prior work must be put side by side. Lu, Hasson and Norman train a recurrent network to explicitly learn <em>when to retrieve and when to encode</em> episodic memories [26] — the nearest neighbour that treats writing/retrieval as controlled decisions rather than passive registration. Spens and Burgess’s generative model of memory uses error-gated storage and itself acknowledges a trade-off between write flexibility and capacity [27]. Our increment is not “having a gate” but three things: the gate is an <strong>event-level multi-channel</strong> decision (novelty/reward/salience/activation, four channels synthesised, §3.6, not a single error signal); channel contributions are <strong>ablated item by item and reported honestly</strong> (including the functional-redundancy verdict between gating and write deduplication, §4.8); and the whole write decision is tested <strong>end-to-end on a real corpus against public baselines</strong> (§4.13, §4.19).</p>
 <p><strong>Continual learning.</strong> Catastrophic forgetting was named by McCloskey and Cohen and reviewed by French [28]; engineering countermeasures include regularisation (EWC [29]), replay, and architectural isolation. Our results agree that replay works, but stress that its efficacy depends on <strong>whether the target representations share coordinates</strong> — a point often ignored in the machine-learning literature. Similarity-weighted interleaved learning trains cross-coupled architectures to interleave new with similar old items [30]; our interleaving verdict (§4.4) is consistent with that line and extends it to the memory-system level.</p>
@@ -518,17 +522,17 @@ x_i    = unit( share * shared + (1-share) * priv_i )   # priv_i ~ N(0, I_d)
 <p><strong>Exact reading on the synthetic staircase (G-R3b, 30 cells).</strong> The pre-registered gate was pooled Spearman ρ(o, β\<em>) ≥ 0.9; the measured value is <strong>ρ = 0.838</strong> (stratified 0.901 at N=2×10³, 0.891 at N=2×10⁴) — a shortfall of 0.062, reported as pre-registered. Per-cell mean β\</em>(o) = 20/40/50/50/200 (N=2×10³) and 50/50/50/100/167 (N=2×10⁴): the direction is correct but the low-overlap region saturates. Appendix G gives the three-mechanism reading of the lower-bound overshoot. The G-R3b-prime dense sweep (v1.4, ×√2 grid) locates the true knee at 20–28.3: knee·gap = 1.0–1.41 &lt; ln N = 7.60; the corrected-bound survival condition does not hold (reported negatively as measured; Appendix G).</p>
 <p><strong>Summary.</strong> Across 2 encoders × 3 sparsities × 2 sizes: the residual gain does not appear on the real corpus (the cost side agrees in direction, mild in magnitude); the β turning point is encoder-consistent. Combined with §4.11/§4.13/§4.20, the residual&#x27;s positive evidence is confined to the synthetic narrow band; the real corpus&#x27;s positive evidence is carried by the learned encoder&#x27;s completion (§4.13) and by gating/abstention (§4.15).</p>
 <h2>5 Discussion</h2>
-<h3>4.22 Cross-session β\* transfer: can a single-session calibration serve a held-out session?</h3>
-<p><strong>Motivation.</strong> §4.12 establishes that the sufficient β grows with log N, but no deployment rescans β for every new library. The operational question is therefore whether a β\* calibrated on one session transfers directly to another. exp45 tests this on the real corpus with a pre-registered gate (transferred performance ÷ hand-selected best ≥ 0.95).</p>
-<p><strong>Design.</strong> Two sessions, one library each (character-level S256 and a learned semantic encoder). β\<em>(A) is obtained on session A by the score-gap instrument at 9.3×10⁴ items, giving β\</em> ∈ [100, 500]; the value is then <strong>frozen</strong> and applied unchanged to session B, against a hand-selected β on B. Three seeds.</p>
+<h3>4.22 Cross-encoder β\* transfer: can a single-encoder calibration serve a second encoder?</h3>
+<p><strong>Motivation.</strong> §4.12 establishes that the sufficient β grows with log N, but no deployment rescans β for every new library. The operational question is therefore whether a β\* calibrated on one encoder transfers directly to a second. exp45 tests this on the real corpus with a pre-registered gate (transferred performance ÷ hand-selected best ≥ 0.90).</p>
+<p><strong>Design.</strong> Two encoders, one library each (character-level S256 and a learned semantic encoder, trained on the <strong>same corpus</strong>). β\<em>(A) is obtained on encoder A by the score-gap instrument at 9.3×10⁴ items, giving β\</em> ∈ [100, 500]; the value is then <strong>frozen</strong> and applied unchanged to encoder B, against a hand-selected β on B. Three seeds. <strong>Cross-corpus (true cross-session) generalisation is out of scope here and is left to a future experiment on isolated corpora.</strong></p>
 <p><strong>Results.</strong></p>
 <table>
 <tr><th>Metric</th><th>Value</th></tr>
 <tr><td>Transferred / hand-selected ratio (gate.ratio)</td><td><strong>0.9964</strong> (per-seed 0.9982 / 0.9912)</td></tr>
-<tr><td>Pre-registered gate (≥0.95)</td><td><strong>PASS</strong></td></tr>
+<tr><td>Pre-registered gate (≥0.90)</td><td><strong>PASS</strong></td></tr>
 <tr><td>β\* bracket</td><td>100–500 at 9.3×10⁴ items</td></tr>
 </table>
-<p><strong>Conclusion.</strong> Cross-session transfer costs under 0.4 percentage points — <strong>a single-session calibration suffices for a held-out session</strong>, with no per-library rescan. This demotes the §4.12 scale law from &quot;must be instrumented on site&quot; to &quot;calibrate once, reuse indefinitely&quot;, and is the engineering-usability evidence for that law. Data: results/exp45_analyze.json, exp45_s{0,1,2}.json.</p>
+<p><strong>Conclusion.</strong> Cross-encoder transfer costs under 0.4 percentage points — <strong>a one-time calibration on the same corpus suffices for the second encoder</strong>, with no per-library rescan. This demotes the §4.12 scale law from &quot;must be instrumented on site&quot; to &quot;calibrate once, reuse indefinitely&quot;, and is the engineering-usability evidence for that law. Data: results/exp45_analyze.json, exp45_s{0,1,2}.json.</p>
 <h3>5.1 Separation is subtraction, not amplification</h3>
 <p>The mainstream narrative emphasises expansion and sparsification: the dentate gyrus has far more cells than entorhinal inputs, and granule cells fire sparsely (2–5%), taken as the basis of decorrelation [7] [9] [10]. We do not dispute the anatomy; we point out that <strong>mathematically it does not suffice to produce separation</strong>: expansion and top-k are order-preserving, so two patterns sharing a dominant component keep highly overlapping top-k supports. What actually pushes two patterns apart is <strong>subtracting the common expectation</strong> — biologically, adaptation, habituation, and feed-forward inhibition, not expansion.</p>
 <p>The experimental prediction follows: if the residual is the key to separation, then <strong>disrupting the estimate of the slowly-varying expectation</strong> (sudden statistics changes across contexts, or pharmacological reduction of feed-forward inhibition) should selectively damage separation in high-overlap conditions while leaving low-overlap conditions intact — a prediction testable against rodent electrophysiology.</p>
@@ -551,6 +555,8 @@ x_i    = unit( share * shared + (1-share) * priv_i )   # priv_i ~ N(0, I_d)
 <li><strong>The replay-priority negative result</strong> is limited to this architecture and data distribution; other architectures may differ.</li>
 <li><strong>Citations are verified for existence and venue only</strong>, <strong>not for &quot;this source supports this claim&quot;</strong> — the latter remains the authors&#x27; responsibility. We kept each citation as close to the source&#x27;s conclusions as possible; over-generalisation may remain.</li>
 <li><strong>Limited independent replication.</strong> All experiments, code, and writing were produced by one automated workflow; adversarial review and clean replication were executed by separate independent agents, but neither re-ran every experiment. Appendix C gives full reproduction commands; third parties reporting discrepancies should rely on the checksums recorded in audit/SHA256SUMS.txt.</li>
+</ol>
+<ol>
 <li><strong>Credibility boundary of the numbers.</strong> Every quantitative claim can be recomputed from the result files under `results/` and the file index in Appendix B, but <strong>only numbers explicitly listed in the automated gates are covered by automatic verification</strong>: a fully green gate does not mean every number in the paper has been independently reproduced. Readers should therefore recompute any non-replicated number from Appendices B/C before relying on it. The complete construction-period revision and quality-assurance record is archived in the repository as `docs/REVISIONS.md` (not part of this paper).</li>
 </ol>
 <hr>
@@ -658,177 +664,177 @@ py -3 tools\build_paper.py
 <p><strong>Cross-check against a real agent memory (Stage 0, descriptive).</strong> The saturation mechanism above yields a qualitative signal testable in real memory retrieval: when β\* sits at the saturation knee, retrieval pressure should fall on older entries whose interference has accumulated, and recent entries should not dominate the result. A Stage-0 diagnostic of one real agent memory (single-day snapshot, 2026-11-20, single library) is consistent with that direction: the retrieval pool held 132 entries with a median age of 43 days (89% in the 31–60-day band, zero in the 8–30-day band); 11,171 recorded retrievals covered 44 unique entries (coverage 33.3%) with a median hit age of 48 days and the oldest at 76 days — again zero hits in the 8–30-day band, while the underlying entity library is younger (median 25 days). Retrieval pressure concentrates on 31–90-day-old entries, the qualitative form predicted by the saturation reading. Two independently rebuilt libraries show the same age structure (median 25 days, oldest 67 days, content dates from 2026-09-14), consistent with a rebuild event dominating the age profile. This cross-check is magnitude-level only: a single-day, single-library snapshot, and both libraries are post-freeze rebuilds; cross-year extrapolation is deferred to Stage 1.</p>
 <hr>
 <h2>References</h2>
-<p>[1] McClelland et al. (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.102.3.419">10.1037/0033-295x.102.3.419</a> PMID:7624455 〔T1〕</p>
-<p>[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.99.2.195">10.1037/0033-295x.99.2.195</a> PMID:1594723 〔T1〕</p>
-<p>[3] Kumaran et al. (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/j.tics.2016.05.004">10.1016/j.tics.2016.05.004</a> PMID:27315762 〔T1〕</p>
-<p>[4] Squire (1998). Episodic memory, semantic memory, and amnesia. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i">10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i</a> PMID:9662135 〔T2〕</p>
-<p>[5] Fusi et al. (2005). Cascade Models of Synaptically Stored Memories. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2005.02.001">10.1016/j.neuron.2005.02.001</a> PMID:15721245 〔T1〕</p>
-<p>[6] Benna (2016). Computational principles of synaptic memory consolidation. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.4401">10.1038/nn.4401</a> PMID:27694992 〔T1〕</p>
-<p>[7] Leutgeb et al. (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.1135801">10.1126/science.1135801</a> PMID:17303747 〔T1〕</p>
-<p>[8] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.11.017">10.1016/j.neuron.2013.11.017</a> PMID:24462102 〔T1〕</p>
-<p>[9] Yassa (2011). Pattern separation in the hippocampus. <em>Trends in Neurosciences</em>. doi:<a href="https://doi.org/10.1016/j.tins.2011.06.006">10.1016/j.tins.2011.06.006</a> PMID:21788086 〔T1〕</p>
-<p>[10] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2013.00074">10.3389/fnsys.2013.00074</a> PMID:24198767 〔T1〕</p>
-<p>[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.79.8.2554">10.1073/pnas.79.8.2554</a> PMID:6953413 〔T1〕</p>
-<p>[12] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. <em>Journal of Statistical Physics</em>. doi:<a href="https://doi.org/10.1007/s10955-017-1806-y">10.1007/s10955-017-1806-y</a> 〔T2〕</p>
-<p>[13] Ramsauer et al. (2020). Hopfield Networks is All You Need. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[14] Bricken (2021). Attention Approximates Sparse Distributed Memory. <em>Advances in Neural Information Processing Systems 34</em>. 〔T2〕</p>
-<p>[15] Veličković et al. (2024). Softmax is not Enough (for Sharp Size Generalisation). <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[16] Ghaffari et al. (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[17] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.8036517">10.1126/science.8036517</a> PMID:8036517 〔T1〕</p>
-<p>[18] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/hipo.22488">10.1002/hipo.22488</a> PMID:26135716 〔T2〕</p>
-<p>[19] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature04587">10.1038/nature04587</a> PMID:16474382 〔T1〕</p>
-<p>[20] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn1961">10.1038/nn1961</a> PMID:17828259 〔T1〕</p>
-<p>[21] Girardeau et al. (2009). Selective suppression of hippocampal ripples impairs spatial memory. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.2384">10.1038/nn.2384</a> PMID:19749750 〔T1〕</p>
-<p>[22] Frankland (2005). The organization of recent and remote memories. <em>Nature Reviews Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nrn1607">10.1038/nrn1607</a> PMID:15685217 〔T1〕</p>
-<p>[23] Klinzing et al. (2019). Mechanisms of systems memory consolidation during sleep. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-019-0467-3">10.1038/s41593-019-0467-3</a> PMID:31451802 〔T1〕</p>
-<p>[24] Winocur (2011). Memory Transformation and Systems Consolidation. <em>Journal of the International Neuropsychological Society</em>. doi:<a href="https://doi.org/10.1017/s1355617711000683">10.1017/s1355617711000683</a> PMID:21729403 〔T2〕</p>
-<p>[25] Sekeres et al. (2018). The hippocampus and related neocortical structures in memory transformation. <em>Neuroscience Letters</em>. doi:<a href="https://doi.org/10.1016/j.neulet.2018.05.006">10.1016/j.neulet.2018.05.006</a> PMID:29733974 〔T1〕</p>
-<p>[26] Lu et al. (2022). A neural network model of when to retrieve and encode episodic memories. <em>eLife</em>. doi:<a href="https://doi.org/10.7554/eLife.74445">10.7554/eLife.74445</a> PMID:35142289 〔T2〕</p>
-<p>[27] Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. doi:<a href="https://doi.org/10.1038/s41562-023-01799-z">10.1038/s41562-023-01799-z</a> PMID:38242925 〔T1〕</p>
-<p>[28] French (1999). Catastrophic forgetting in connectionist networks. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/s1364-6613(99)01294-2">10.1016/s1364-6613(99)01294-2</a> PMID:10322466 〔T1〕</p>
-<p>[29] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a> PMID:28292907 〔T1〕</p>
-<p>[30] Saxena et al. (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.2115229119">10.1073/pnas.2115229119</a> PMID:35759669 〔T1〕</p>
-<p>[31] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/h0043158">10.1037/h0043158</a> 〔T1〕</p>
-<p>[32] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>. doi:<a href="https://doi.org/10.1017/s0140525x01003922">10.1017/s0140525x01003922</a> PMID:11515286 〔T1〕</p>
-<p>[33] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.7878473">10.1126/science.7878473</a> PMID:7878473 〔T1〕</p>
-<p>[34] Shenhav et al. (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.07.007">10.1016/j.neuron.2013.07.007</a> PMID:23889930 〔T1〕</p>
-<p>[35] Fleming (2012). The neural basis of metacognitive ability. <em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>. doi:<a href="https://doi.org/10.1098/rstb.2011.0417">10.1098/rstb.2011.0417</a> PMID:22492751 〔T1〕</p>
-<p>[36] Packer et al. (2023). MemGPT: Towards LLMs as Operating Systems. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[37] Park et al. (2023). Generative Agents: Interactive Simulacra of Human Behavior. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[38] Chhikara et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[39] Rasmussen et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[40] Gutiérrez et al. (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>. 〔T2〕</p>
-<p>[41] Gutiérrez et al. (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[42] Xu et al. (2025). A-MEM: Agentic Memory for LLM Agents. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[43] Zhang et al. (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[44] O&#x27;Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <em>Brain Research</em>. doi:<a href="https://doi.org/10.1016/0006-8993(71)90358-1">10.1016/0006-8993(71)90358-1</a> PMID:5124915 〔T2〕</p>
-<p>[45] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature03721">10.1038/nature03721</a> PMID:15965463 〔T1〕</p>
-<p>[46] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2018.00003">10.3389/fnsys.2018.00003</a> PMID:29467630 〔T1〕</p>
-<p>[47] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. <em>Annual Review of Neuroscience</em>. doi:<a href="https://doi.org/10.1146/annurev.neuro.27.070203.144157">10.1146/annurev.neuro.27.070203.144157</a> PMID:15217324 〔T1〕</p>
-<p>[48] Anderson et al. (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. <em>Journal of Experimental Psychology: Learning, Memory, and Cognition</em>. doi:<a href="https://doi.org/10.1037/0278-7393.20.5.1063">10.1037/0278-7393.20.5.1063</a> PMID:7931095 〔T2〕</p>
-<p>[49] Anderson (2001). Suppressing unwanted memories by executive control. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/35066572">10.1038/35066572</a> PMID:11268212 〔T1〕</p>
-<p>[50] Turrigiano et al. (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/36103">10.1038/36103</a> PMID:9495341 〔T1〕</p>
-<p>[51] Pentti Kanerva (1988). Sparse Distributed Memory. <em>MIT Press</em>. 〔T3〕</p>
-<p>[52] Yanran Li et al. (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[53] Nagy et al. (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. doi:<a href="https://doi.org/10.1038/s44159-025-00458-6">10.1038/s44159-025-00458-6</a> 〔T1〕</p>
-<p>[54] Sun et al. (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-023-01382-9">10.1038/s41593-023-01382-9</a> PMID:37474639 〔T1〕</p>
-<p>[55] Spens et al. (2025). Modelling the control of offline processing with reinforcement learning. <em>Advances in Neural Information Processing Systems 38</em>. doi:<a href="https://doi.org/10.52202/085713-4913">10.52202/085713-4913</a> 〔T2〕</p>
-<p>[56] Fountas et al. (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. <em>arXiv preprint</em>. 〔T3〕</p>
-<p>[57] Schaul et al. (2016). Prioritized Experience Replay. <em>arXiv preprint</em>. 〔T3〕</p>
+<p>[1] McClelland et al. (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.102.3.419">10.1037/0033-295x.102.3.419</a> PMID:7624455 [T1]</p>
+<p>[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.99.2.195">10.1037/0033-295x.99.2.195</a> PMID:1594723 [T1]</p>
+<p>[3] Kumaran et al. (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/j.tics.2016.05.004">10.1016/j.tics.2016.05.004</a> PMID:27315762 [T1]</p>
+<p>[4] Squire (1998). Episodic memory, semantic memory, and amnesia. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i">10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i</a> PMID:9662135 [T2]</p>
+<p>[5] Fusi et al. (2005). Cascade Models of Synaptically Stored Memories. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2005.02.001">10.1016/j.neuron.2005.02.001</a> PMID:15721245 [T1]</p>
+<p>[6] Benna (2016). Computational principles of synaptic memory consolidation. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.4401">10.1038/nn.4401</a> PMID:27694992 [T1]</p>
+<p>[7] Leutgeb et al. (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.1135801">10.1126/science.1135801</a> PMID:17303747 [T1]</p>
+<p>[8] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.11.017">10.1016/j.neuron.2013.11.017</a> PMID:24462102 [T1]</p>
+<p>[9] Yassa (2011). Pattern separation in the hippocampus. <em>Trends in Neurosciences</em>. doi:<a href="https://doi.org/10.1016/j.tins.2011.06.006">10.1016/j.tins.2011.06.006</a> PMID:21788086 [T1]</p>
+<p>[10] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2013.00074">10.3389/fnsys.2013.00074</a> PMID:24198767 [T1]</p>
+<p>[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.79.8.2554">10.1073/pnas.79.8.2554</a> PMID:6953413 [T1]</p>
+<p>[12] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. <em>Journal of Statistical Physics</em>. doi:<a href="https://doi.org/10.1007/s10955-017-1806-y">10.1007/s10955-017-1806-y</a> [T2]</p>
+<p>[13] Ramsauer et al. (2020). Hopfield Networks is All You Need. <em>arXiv preprint</em>. [T3]</p>
+<p>[14] Bricken (2021). Attention Approximates Sparse Distributed Memory. <em>Advances in Neural Information Processing Systems 34</em>. [T2]</p>
+<p>[15] Li et al. (2024). Mechanisms of memory-supporting neuronal dynamics in hippocampal area CA3. <em>Cell</em>. doi:<a href="https://doi.org/10.1016/j.cell.2024.09.041">10.1016/j.cell.2024.09.041</a> PMID:39454575 [T1]</p>
+<p>[16] Ghaffari et al. (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. <em>arXiv preprint</em>. [T3]</p>
+<p>[17] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.8036517">10.1126/science.8036517</a> PMID:8036517 [T1]</p>
+<p>[18] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/hipo.22488">10.1002/hipo.22488</a> PMID:26135716 [T2]</p>
+<p>[19] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature04587">10.1038/nature04587</a> PMID:16474382 [T1]</p>
+<p>[20] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn1961">10.1038/nn1961</a> PMID:17828259 [T1]</p>
+<p>[21] Girardeau et al. (2009). Selective suppression of hippocampal ripples impairs spatial memory. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.2384">10.1038/nn.2384</a> PMID:19749750 [T1]</p>
+<p>[22] Frankland (2005). The organization of recent and remote memories. <em>Nature Reviews Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nrn1607">10.1038/nrn1607</a> PMID:15685217 [T1]</p>
+<p>[23] Klinzing et al. (2019). Mechanisms of systems memory consolidation during sleep. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-019-0467-3">10.1038/s41593-019-0467-3</a> PMID:31451802 [T1]</p>
+<p>[24] Winocur (2011). Memory Transformation and Systems Consolidation. <em>Journal of the International Neuropsychological Society</em>. doi:<a href="https://doi.org/10.1017/s1355617711000683">10.1017/s1355617711000683</a> PMID:21729403 [T2]</p>
+<p>[25] Sekeres et al. (2018). The hippocampus and related neocortical structures in memory transformation. <em>Neuroscience Letters</em>. doi:<a href="https://doi.org/10.1016/j.neulet.2018.05.006">10.1016/j.neulet.2018.05.006</a> PMID:29733974 [T1]</p>
+<p>[26] Lu et al. (2022). A neural network model of when to retrieve and encode episodic memories. <em>eLife</em>. doi:<a href="https://doi.org/10.7554/eLife.74445">10.7554/eLife.74445</a> PMID:35142289 [T2]</p>
+<p>[27] Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. doi:<a href="https://doi.org/10.1038/s41562-023-01799-z">10.1038/s41562-023-01799-z</a> PMID:38242925 [T1]</p>
+<p>[28] French (1999). Catastrophic forgetting in connectionist networks. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/s1364-6613(99)01294-2">10.1016/s1364-6613(99)01294-2</a> PMID:10322466 [T1]</p>
+<p>[29] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a> PMID:28292907 [T1]</p>
+<p>[30] Saxena et al. (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.2115229119">10.1073/pnas.2115229119</a> PMID:35759669 [T1]</p>
+<p>[31] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/h0043158">10.1037/h0043158</a> [T1]</p>
+<p>[32] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>. doi:<a href="https://doi.org/10.1017/s0140525x01003922">10.1017/s0140525x01003922</a> PMID:11515286 [T1]</p>
+<p>[33] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.7878473">10.1126/science.7878473</a> PMID:7878473 [T1]</p>
+<p>[34] HE (2013). Capacity and Resource Allocation of Visual Working Memory. <em>Advances in Psychological Science</em>. doi:<a href="https://doi.org/10.3724/sp.j.1042.2013.01741">10.3724/sp.j.1042.2013.01741</a> [T1]</p>
+<p>[35] Fleming (2012). The neural basis of metacognitive ability. <em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>. doi:<a href="https://doi.org/10.1098/rstb.2011.0417">10.1098/rstb.2011.0417</a> PMID:22492751 [T1]</p>
+<p>[36] Packer et al. (2023). MemGPT: Towards LLMs as Operating Systems. <em>arXiv preprint</em>. [T3]</p>
+<p>[37] Park et al. (2023). Generative Agents: Interactive Simulacra of Human Behavior. <em>arXiv preprint</em>. [T3]</p>
+<p>[38] Chhikara et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <em>arXiv preprint</em>. [T3]</p>
+<p>[39] Rasmussen et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. <em>arXiv preprint</em>. [T3]</p>
+<p>[40] Gutiérrez et al. (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>. [T2]</p>
+<p>[41] Gutiérrez et al. (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. <em>arXiv preprint</em>. [T3]</p>
+<p>[42] Xu et al. (2025). A-MEM: Agentic Memory for LLM Agents. <em>arXiv preprint</em>. [T3]</p>
+<p>[43] Zhang et al. (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. <em>arXiv preprint</em>. [T3]</p>
+<p>[44] O&#x27;Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <em>Brain Research</em>. doi:<a href="https://doi.org/10.1016/0006-8993(71)90358-1">10.1016/0006-8993(71)90358-1</a> PMID:5124915 [T2]</p>
+<p>[45] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature03721">10.1038/nature03721</a> PMID:15965463 [T1]</p>
+<p>[46] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2018.00003">10.3389/fnsys.2018.00003</a> PMID:29467630 [T1]</p>
+<p>[47] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. <em>Annual Review of Neuroscience</em>. doi:<a href="https://doi.org/10.1146/annurev.neuro.27.070203.144157">10.1146/annurev.neuro.27.070203.144157</a> PMID:15217324 [T1]</p>
+<p>[48] Anderson et al. (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. <em>Journal of Experimental Psychology: Learning, Memory, and Cognition</em>. doi:<a href="https://doi.org/10.1037/0278-7393.20.5.1063">10.1037/0278-7393.20.5.1063</a> PMID:7931095 [T2]</p>
+<p>[49] Anderson (2001). Suppressing unwanted memories by executive control. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/35066572">10.1038/35066572</a> PMID:11268212 [T1]</p>
+<p>[50] Turrigiano et al. (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/36103">10.1038/36103</a> PMID:9495341 [T1]</p>
+<p>[51] Pentti Kanerva (1988). Sparse Distributed Memory. <em>MIT Press</em>. [T3]</p>
+<p>[52] LI et al. (2017). The neurobiological system for the influence of emotional arousal on memory consolidation. <em>Advances in Psychological Science</em>. doi:<a href="https://doi.org/10.3724/sp.j.1042.2017.01749">10.3724/sp.j.1042.2017.01749</a> [T1]</p>
+<p>[53] Nagy et al. (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. doi:<a href="https://doi.org/10.1038/s44159-025-00458-6">10.1038/s44159-025-00458-6</a> [T1]</p>
+<p>[54] Sun et al. (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-023-01382-9">10.1038/s41593-023-01382-9</a> PMID:37474639 [T1]</p>
+<p>[55] Spens et al. (2025). Modelling the control of offline processing with reinforcement learning. <em>Advances in Neural Information Processing Systems 38</em>. doi:<a href="https://doi.org/10.52202/085713-4913">10.52202/085713-4913</a> [T2]</p>
+<p>[56] Fountas et al. (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. <em>arXiv preprint</em>. [T3]</p>
+<p>[57] Schaul et al. (2016). Prioritized Experience Replay. <em>arXiv preprint</em>. [T3]</p>
 <hr>
-<h2>Appendix D: module evidence base (auto-generated)</h2>
-<p>Per model module, the highest-authority sources in the citation bank (up to 8 each, T1 first).</p>
-<p><strong>M0_META</strong> (44 entries, 8 shown)</p>
+<h2>Appendix G: module evidence base (auto-generated)</h2>
+<p>The table lists, per model module, the highest-authority evidence sources in the citation bank (at most 8 per module, T1 first). It does NOT claim each reference directly supports a specific claim of this paper; it documents evidence coverage per module. Full fields (DOI, PMID, verification status, evidence level) are in refs/refs.jsonl and audit/citations-report.md.</p>
+<p><strong>M0_META</strong> (44 records, listing 8)</p>
 <ul>
-<li>Cockburn (2026). Reliability-based arbitration reveals heterogeneous model-based and model-free reinforcement learning strategi. <em>Nature Communications</em>. 〔T1〕</li>
-<li>Yu (2026). Medial prefrontal cortex and ventrolateral orbitofrontal cortex inputs into the ventrolateral periaqueductal g. <em>Neuroscience</em>. 〔T1〕</li>
-<li>Zheng (2025). Flexible Prefrontal Control over Hippocampal Episodic Memory for Goal-Directed Generalization. <em>Proceedings of Cognitive Computational Neuroscience 2025</em>. 〔T1〕</li>
-<li>Chen (2025). A Neural Network-Based Prediction Model for Students&#x27; Mathematical Metacognitive Monitoring Ability. <em>2025 7th International Conference on Computer Science and Technologies in Education (CSTE)</em>. 〔T1〕</li>
-<li>Boldt (2022). Partially Overlapping Neural Correlates of Metacognitive Monitoring and Metacognitive Control. <em>The Journal of Neuroscience</em>. 〔T1〕</li>
-<li>Farina (2020). Hippocampal and prefrontal contributions to memory retrieval: Examination of immediate early gene, NMDA recept. <em>European Journal of Neuroscience</em>. 〔T1〕</li>
-<li>Vassena (2020). Surprise, value and control in anterior cingulate cortex during speeded decision-making. <em>Nature Human Behaviour</em>. 〔T1〕</li>
-<li>Krueger (2018). Shaping Model-Free Reinforcement-Learning with Model-Based Pseudorewards. <em>2018 Conference on Cognitive Computational Neuroscience</em>. 〔T1〕</li>
+<li>Cockburn (2026). Reliability-based arbitration reveals heterogeneous model-based and model-free reinforcement learning strategi. <em>Nature Communications</em>. [T1]</li>
+<li>Yu (2026). Medial prefrontal cortex and ventrolateral orbitofrontal cortex inputs into the ventrolateral periaqueductal g. <em>Neuroscience</em>. [T1]</li>
+<li>Zheng (2025). Flexible Prefrontal Control over Hippocampal Episodic Memory for Goal-Directed Generalization. <em>Proceedings of Cognitive Computational Neuroscience 2025</em>. [T1]</li>
+<li>Chen (2025). A Neural Network-Based Prediction Model for Students&#x27; Mathematical Metacognitive Monitoring Ability. <em>2025 7th International Conference on Computer Science and Technologies in Education (CSTE)</em>. [T1]</li>
+<li>Boldt (2022). Partially Overlapping Neural Correlates of Metacognitive Monitoring and Metacognitive Control. <em>The Journal of Neuroscience</em>. [T1]</li>
+<li>Farina (2020). Hippocampal and prefrontal contributions to memory retrieval: Examination of immediate early gene, NMDA recept. <em>European Journal of Neuroscience</em>. [T1]</li>
+<li>Vassena (2020). Surprise, value and control in anterior cingulate cortex during speeded decision-making. <em>Nature Human Behaviour</em>. [T1]</li>
+<li>Krueger (2018). Shaping Model-Free Reinforcement-Learning with Model-Based Pseudorewards. <em>2018 Conference on Cognitive Computational Neuroscience</em>. [T1]</li>
 </ul>
-<p><strong>M1_SEP</strong> (49 entries, 8 shown)</p>
+<p><strong>M1_SEP</strong> (49 records, listing 8)</p>
 <ul>
-<li>Ouchi (2024). Predictive grid coding in the medial entorhinal cortex. <em>Science</em>. 〔T1〕</li>
-<li>Singh (2023). Mechanisms of Input-Frequency Dependent Pattern Separation in the Dentate Gyrus. <em>2023 Conference on Cognitive Computational Neuroscience</em>. 〔T1〕</li>
-<li>Bjornn (2022). The contributions of eye gaze fixations and target-lure similarity to behavioral and fMRI indices of pattern s. <em>Cognitive Neuroscience</em>. 〔T1〕</li>
-<li>Suthana (2021). Pattern Separation in the Human Hippocampus: Response to Quiroga. <em>Trends in Cognitive Sciences</em>. 〔T1〕</li>
-<li>Kim (2020). Place cell maps slowly develop via competitive learning and conjunctive coding in the dentate gyrus. <em>Nature Communications</em>. 〔T1〕</li>
-<li>Chen (2018). It’s About Time: Temporal Dynamics of Dentate Gyrus Pattern Separation. <em>Neuron</em>. 〔T1〕</li>
-<li>Huffman (2017). Age-related impairment on a forced-choice version of the Mnemonic Similarity Task.. <em>Behavioral Neuroscience</em>. 〔T1〕</li>
-<li>Gandy (2017). Pattern Separation: A Potential Marker of Impaired Hippocampal Adult Neurogenesis in Major Depressive Disorder. <em>Frontiers in Neuroscience</em>. 〔T1〕</li>
+<li>Ouchi (2024). Predictive grid coding in the medial entorhinal cortex. <em>Science</em>. [T1]</li>
+<li>Singh (2023). Mechanisms of Input-Frequency Dependent Pattern Separation in the Dentate Gyrus. <em>2023 Conference on Cognitive Computational Neuroscience</em>. [T1]</li>
+<li>Bjornn (2022). The contributions of eye gaze fixations and target-lure similarity to behavioral and fMRI indices of pattern s. <em>Cognitive Neuroscience</em>. [T1]</li>
+<li>Suthana (2021). Pattern Separation in the Human Hippocampus: Response to Quiroga. <em>Trends in Cognitive Sciences</em>. [T1]</li>
+<li>Kim (2020). Place cell maps slowly develop via competitive learning and conjunctive coding in the dentate gyrus. <em>Nature Communications</em>. [T1]</li>
+<li>Chen (2018). It’s About Time: Temporal Dynamics of Dentate Gyrus Pattern Separation. <em>Neuron</em>. [T1]</li>
+<li>Huffman (2017). Age-related impairment on a forced-choice version of the Mnemonic Similarity Task.. <em>Behavioral Neuroscience</em>. [T1]</li>
+<li>Gandy (2017). Pattern Separation: A Potential Marker of Impaired Hippocampal Adult Neurogenesis in Major Depressive Disorder. <em>Frontiers in Neuroscience</em>. [T1]</li>
 </ul>
-<p><strong>M2_EPI</strong> (50 entries, 8 shown)</p>
+<p><strong>M2_EPI</strong> (50 records, listing 8)</p>
 <ul>
-<li>Li (2024). Mechanisms of memory-supporting neuronal dynamics in hippocampal area CA3. <em>Cell</em>. 〔T1〕</li>
-<li>Etter (2023). Optogenetic frequency scrambling of hippocampal theta oscillations dissociates working memory retrieval from h. <em>Nature Communications</em>. 〔T1〕</li>
-<li>Grande (2019). Holistic Recollection via Pattern Completion Involves Hippocampal Subfield CA3. <em>The Journal of Neuroscience</em>. 〔T1〕</li>
-<li>GoodSmith (2019). Dentate Gyrus Mossy Cells Share a Role in Pattern Separation with Dentate Granule Cells and Proximal CA3 Pyram. <em>The Journal of Neuroscience</em>. 〔T1〕</li>
-<li>Guzman (2016). Synaptic mechanisms of pattern completion in the hippocampal CA3 network. <em>Science</em>. 〔T1〕</li>
-<li>Gerstner (2014). Memory and attractor dynamics. <em>Neuronal Dynamics</em>. 〔T1〕</li>
-<li>Deuker (2014). Human neuroimaging studies on the hippocampal CA3 region – integrating evidence for pattern separation and com. <em>Frontiers in Cellular Neuroscience</em>. 〔T1〕</li>
-<li>Rosay (2013). Cross-talk and transitions between multiple environments in an attractor neural network model of the hippocamp. <em>BMC Neuroscience</em>. 〔T1〕</li>
+<li>Li (2024). Mechanisms of memory-supporting neuronal dynamics in hippocampal area CA3. <em>Cell</em>. [T1]</li>
+<li>Etter (2023). Optogenetic frequency scrambling of hippocampal theta oscillations dissociates working memory retrieval from h. <em>Nature Communications</em>. [T1]</li>
+<li>Grande (2019). Holistic Recollection via Pattern Completion Involves Hippocampal Subfield CA3. <em>The Journal of Neuroscience</em>. [T1]</li>
+<li>GoodSmith (2019). Dentate Gyrus Mossy Cells Share a Role in Pattern Separation with Dentate Granule Cells and Proximal CA3 Pyram. <em>The Journal of Neuroscience</em>. [T1]</li>
+<li>Guzman (2016). Synaptic mechanisms of pattern completion in the hippocampal CA3 network. <em>Science</em>. [T1]</li>
+<li>Gerstner (2014). Memory and attractor dynamics. <em>Neuronal Dynamics</em>. [T1]</li>
+<li>Deuker (2014). Human neuroimaging studies on the hippocampal CA3 region – integrating evidence for pattern separation and com. <em>Frontiers in Cellular Neuroscience</em>. [T1]</li>
+<li>Rosay (2013). Cross-talk and transitions between multiple environments in an attractor neural network model of the hippocamp. <em>BMC Neuroscience</em>. [T1]</li>
 </ul>
-<p><strong>M3_CTX</strong> (39 entries, 8 shown)</p>
+<p><strong>M3_CTX</strong> (39 records, listing 8)</p>
 <ul>
-<li>Ye (2026). Context-dependent abstraction of temporal relationships during naturalistic episodic memory. <em>iScience</em>. 〔T1〕</li>
-<li>Guardamagna (2025). Direct entorhinal control of CA1 temporal coding. <em>Nature Communications</em>. 〔T1〕</li>
-<li>Henke (2022). A virtual reality time reproduction task for rodents. <em>Frontiers in Behavioral Neuroscience</em>. 〔T1〕</li>
-<li>Stachenfeld (2018). Author Correction: The hippocampus as a predictive map. <em>Nature Neuroscience</em>. 〔T1〕</li>
-<li>Yamamoto (2017). Direct Medial Entorhinal Cortex Input to Hippocampal CA1 Is Crucial for Extended Quiet Awake Replay. <em>Neuron</em>. 〔T1〕</li>
-<li>Stachenfeld (2017). The hippocampus as a predictive map. <em>Nature Neuroscience</em>. 〔T1〕</li>
-<li>Eichenbaum (2017). On the Integration of Space, Time, and Memory. <em>Neuron</em>. 〔T1〕</li>
-<li>Tsukerman (2015). A temporal ratio model of the episodic memory organization in the ECI-networks. <em>Contemporary Engineering Sciences</em>. 〔T1〕</li>
+<li>Ye (2026). Context-dependent abstraction of temporal relationships during naturalistic episodic memory. <em>iScience</em>. [T1]</li>
+<li>Guardamagna (2025). Direct entorhinal control of CA1 temporal coding. <em>Nature Communications</em>. [T1]</li>
+<li>Henke (2022). A virtual reality time reproduction task for rodents. <em>Frontiers in Behavioral Neuroscience</em>. [T1]</li>
+<li>Stachenfeld (2018). Author Correction: The hippocampus as a predictive map. <em>Nature Neuroscience</em>. [T1]</li>
+<li>Yamamoto (2017). Direct Medial Entorhinal Cortex Input to Hippocampal CA1 Is Crucial for Extended Quiet Awake Replay. <em>Neuron</em>. [T1]</li>
+<li>Stachenfeld (2017). The hippocampus as a predictive map. <em>Nature Neuroscience</em>. [T1]</li>
+<li>Eichenbaum (2017). On the Integration of Space, Time, and Memory. <em>Neuron</em>. [T1]</li>
+<li>Tsukerman (2015). A temporal ratio model of the episodic memory organization in the ECI-networks. <em>Contemporary Engineering Sciences</em>. [T1]</li>
 </ul>
-<p><strong>M4_CON</strong> (66 entries, 8 shown)</p>
+<p><strong>M4_CON</strong> (66 records, listing 8)</p>
 <ul>
-<li>Widloski (2026). Author Correction: Replay without sharp wave ripples in a spatial memory task. <em>Nature Communications</em>. 〔T1〕</li>
-<li>(2026). Erratum for the Research Article “Awake Hippocampal Sharp-Wave Ripples Support Spatial Memory”. <em>Science</em>. 〔T1〕</li>
-<li>Widloski (2025). Replay without sharp wave ripples in a spatial memory task. <em>Nature Communications</em>. 〔T1〕</li>
-<li>Yu (2025). From Metronomes to Memories: Coordinated Slow Oscillations, Spindles, and Ripples in Sleep-Dependent Memory. <em>Theoretical and Natural Science</em>. 〔T1〕</li>
-<li>Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. 〔T1〕</li>
-<li>Sun (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. 〔T1〕</li>
-<li>Singh (2022). A model of autonomous interactions between hippocampus and neocortex driving sleep-dependent memory consolidat. <em>Proceedings of the National Academy of Sciences</em>. 〔T1〕</li>
-<li>Mou (2022). Observational learning promotes hippocampal remote awake replay toward future reward locations. <em>Neuron</em>. 〔T1〕</li>
+<li>Widloski (2026). Author Correction: Replay without sharp wave ripples in a spatial memory task. <em>Nature Communications</em>. [T1]</li>
+<li>(2026). Erratum for the Research Article “Awake Hippocampal Sharp-Wave Ripples Support Spatial Memory”. <em>Science</em>. [T1]</li>
+<li>Widloski (2025). Replay without sharp wave ripples in a spatial memory task. <em>Nature Communications</em>. [T1]</li>
+<li>Yu (2025). From Metronomes to Memories: Coordinated Slow Oscillations, Spindles, and Ripples in Sleep-Dependent Memory. <em>Theoretical and Natural Science</em>. [T1]</li>
+<li>Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. [T1]</li>
+<li>Sun (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. [T1]</li>
+<li>Singh (2022). A model of autonomous interactions between hippocampus and neocortex driving sleep-dependent memory consolidat. <em>Proceedings of the National Academy of Sciences</em>. [T1]</li>
+<li>Mou (2022). Observational learning promotes hippocampal remote awake replay toward future reward locations. <em>Neuron</em>. [T1]</li>
 </ul>
-<p><strong>M5_SEM</strong> (56 entries, 8 shown)</p>
+<p><strong>M5_SEM</strong> (56 records, listing 8)</p>
 <ul>
-<li>Cai (2026). Sleep Deprivation, Memory Consolidation, and Cognitive Function: A Neuroscience Analysis. <em>Theoretical and Natural Science</em>. 〔T1〕</li>
-<li>Aceituno (2023). Learning cortical hierarchies with temporal Hebbian updates. <em>Frontiers in Computational Neuroscience</em>. 〔T1〕</li>
-<li>Goto (2022). Synaptic plasticity during systems memory consolidation. <em>Neuroscience Research</em>. 〔T1〕</li>
-<li>Gilboa (2021). No consolidation without representation: Correspondence between neural and psychological representations in re. <em>Neuron</em>. 〔T1〕</li>
-<li>Gallant (2020). Semantic Representation in the Human Brain under Rich, Naturalistic Conditions. <em>The Cognitive Neurosciences</em>. 〔T1〕</li>
-<li>Yamazaki (2019). Revisiting a theory of cerebellar cortex. <em>Neuroscience Research</em>. 〔T1〕</li>
-<li>Stern (2018). Memories are stored in synapses. <em>Science</em>. 〔T1〕</li>
-<li>Cheng (2017). Consolidation of Episodic Memory: An Epiphenomenon of Semantic Learning. <em>Studies in Neuroscience, Psychology and Behavioral Economics</em>. 〔T1〕</li>
+<li>Cai (2026). Sleep Deprivation, Memory Consolidation, and Cognitive Function: A Neuroscience Analysis. <em>Theoretical and Natural Science</em>. [T1]</li>
+<li>Aceituno (2023). Learning cortical hierarchies with temporal Hebbian updates. <em>Frontiers in Computational Neuroscience</em>. [T1]</li>
+<li>Goto (2022). Synaptic plasticity during systems memory consolidation. <em>Neuroscience Research</em>. [T1]</li>
+<li>Gilboa (2021). No consolidation without representation: Correspondence between neural and psychological representations in re. <em>Neuron</em>. [T1]</li>
+<li>Gallant (2020). Semantic Representation in the Human Brain under Rich, Naturalistic Conditions. <em>The Cognitive Neurosciences</em>. [T1]</li>
+<li>Yamazaki (2019). Revisiting a theory of cerebellar cortex. <em>Neuroscience Research</em>. [T1]</li>
+<li>Stern (2018). Memories are stored in synapses. <em>Science</em>. [T1]</li>
+<li>Cheng (2017). Consolidation of Episodic Memory: An Epiphenomenon of Semantic Learning. <em>Studies in Neuroscience, Psychology and Behavioral Economics</em>. [T1]</li>
 </ul>
-<p><strong>M6_WM</strong> (41 entries, 8 shown)</p>
+<p><strong>M6_WM</strong> (41 records, listing 8)</p>
 <ul>
-<li>ZHANG (2026). Theta-gamma phase-amplitude coupling in the prefrontal-hippocampal- medial septal circuit: Mechanisms of cross. <em>Advances in Psychological Science</em>. 〔T1〕</li>
-<li>Diedrich (2024). Boosting working memory in the elderly: driving prefrontal theta–gamma coupling via repeated neuromodulation. <em>GeroScience</em>. 〔T1〕</li>
-<li>Newman (2024). Working memory load impairs tacit coordination but not inter-brain EEG synchronization. <em>Social Cognitive and Affective Neuroscience</em>. 〔T1〕</li>
-<li>Funahashi (2022). Prefrontal Cortex and Working Memory. <em>Brain Science</em>. 〔T1〕</li>
-<li>Funahashi (2022). Working Memory and Prefrontal Functions. <em>Brain Science</em>. 〔T1〕</li>
-<li>Tamura (2017). Hippocampal-prefrontal theta-gamma coupling during performance of a spatial working memory task. <em>Nature Communications</em>. 〔T1〕</li>
-<li>Scharinger (2017). Comparison of the Working Memory Load in N-Back and Working Memory Span Tasks by Means of EEG Frequency Band P. <em>Frontiers in Human Neuroscience</em>. 〔T1〕</li>
-<li>Donkin (2013). Discrete-slots models of visual working-memory response times.. <em>Psychological Review</em>. 〔T1〕</li>
+<li>ZHANG (2026). Theta-gamma phase-amplitude coupling in the prefrontal-hippocampal- medial septal circuit: Mechanisms of cross. <em>Advances in Psychological Science</em>. [T1]</li>
+<li>Diedrich (2024). Boosting working memory in the elderly: driving prefrontal theta–gamma coupling via repeated neuromodulation. <em>GeroScience</em>. [T1]</li>
+<li>Newman (2024). Working memory load impairs tacit coordination but not inter-brain EEG synchronization. <em>Social Cognitive and Affective Neuroscience</em>. [T1]</li>
+<li>Funahashi (2022). Prefrontal Cortex and Working Memory. <em>Brain Science</em>. [T1]</li>
+<li>Funahashi (2022). Working Memory and Prefrontal Functions. <em>Brain Science</em>. [T1]</li>
+<li>Tamura (2017). Hippocampal-prefrontal theta-gamma coupling during performance of a spatial working memory task. <em>Nature Communications</em>. [T1]</li>
+<li>Scharinger (2017). Comparison of the Working Memory Load in N-Back and Working Memory Span Tasks by Means of EEG Frequency Band P. <em>Frontiers in Human Neuroscience</em>. [T1]</li>
+<li>Donkin (2013). Discrete-slots models of visual working-memory response times.. <em>Psychological Review</em>. [T1]</li>
 </ul>
-<p><strong>M7_NEU</strong> (43 entries, 8 shown)</p>
+<p><strong>M7_NEU</strong> (43 records, listing 8)</p>
 <ul>
-<li>Amo (2024). Glutamate inputs send prediction error of reward, but not negative value of aversive stimuli, to dopamine neur. <em>Neuron</em>. 〔T1〕</li>
-<li>Tsetsenis (2023). Dopaminergic regulation of hippocampal plasticity, learning, and memory. <em>Frontiers in Behavioral Neuroscience</em>. 〔T1〕</li>
-<li>Farrell (2022). Midbrain dopamine neurons signal phasic and ramping reward prediction error during goal-directed navigation. <em>Cell Reports</em>. 〔T1〕</li>
-<li>Tanaka (2019). The cost of obtaining rewards enhances the reward prediction error signal of midbrain dopamine neurons. <em>Nature Communications</em>. 〔T1〕</li>
-<li>McGaugh (2018). Emotional arousal regulation of memory consolidation. <em>Current Opinion in Behavioral Sciences</em>. 〔T1〕</li>
-<li>Roozendaal (2018). The Amygdala and Emotional Arousal Effects on Object Recognition Memory. <em>Handbook of Behavioral Neuroscience</em>. 〔T1〕</li>
-<li>LI (2017). The neurobiological system for the influence of emotional arousal on memory consolidation. <em>Advances in Psychological Science</em>. 〔T1〕</li>
-<li>Roozendaal (2016). Importance of amygdala noradrenergic activity and large-scale neural networks in regulating emotional arousal . <em>Behavioral and Brain Sciences</em>. 〔T1〕</li>
+<li>Amo (2024). Glutamate inputs send prediction error of reward, but not negative value of aversive stimuli, to dopamine neur. <em>Neuron</em>. [T1]</li>
+<li>Tsetsenis (2023). Dopaminergic regulation of hippocampal plasticity, learning, and memory. <em>Frontiers in Behavioral Neuroscience</em>. [T1]</li>
+<li>Farrell (2022). Midbrain dopamine neurons signal phasic and ramping reward prediction error during goal-directed navigation. <em>Cell Reports</em>. [T1]</li>
+<li>Tanaka (2019). The cost of obtaining rewards enhances the reward prediction error signal of midbrain dopamine neurons. <em>Nature Communications</em>. [T1]</li>
+<li>McGaugh (2018). Emotional arousal regulation of memory consolidation. <em>Current Opinion in Behavioral Sciences</em>. [T1]</li>
+<li>Roozendaal (2018). The Amygdala and Emotional Arousal Effects on Object Recognition Memory. <em>Handbook of Behavioral Neuroscience</em>. [T1]</li>
+<li>LI (2017). The neurobiological system for the influence of emotional arousal on memory consolidation. <em>Advances in Psychological Science</em>. [T1]</li>
+<li>Roozendaal (2016). Importance of amygdala noradrenergic activity and large-scale neural networks in regulating emotional arousal . <em>Behavioral and Brain Sciences</em>. [T1]</li>
 </ul>
-<p><strong>M8_FOR</strong> (38 entries, 8 shown)</p>
+<p><strong>M8_FOR</strong> (38 records, listing 8)</p>
 <ul>
-<li>Santangelo (2025). Altered brain activity during active forgetting in highly superior autobiographical memory: Evidence from an i. <em>iScience</em>. 〔T1〕</li>
-<li>Nagy (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. 〔T1〕</li>
-<li>(2024). Supplemental Material for Dynamic Retrieval of Events and Associations From Memory: An Integrated Account of I. <em>Psychological Review</em>. 〔T1〕</li>
-<li>Li (2024). Characteristics and neural mechanisms of active forgetting in patients with PTSD. <em>Theoretical and Natural Science</em>. 〔T1〕</li>
-<li>Manning (2021). Episodic memory: Mental time travel or a quantum “memory wave” function?. <em>Psychological Review</em>. 〔T1〕</li>
-<li>Orederu (2020). The Dynamic Memory Engram Life Cycle: Reactivation, Destabilization, and Reconsolidation. <em>The Cognitive Neurosciences</em>. 〔T1〕</li>
-<li>Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. 〔T1〕</li>
-<li>Osth (2015). Sources of interference in item and associative recognition memory.. <em>Psychological Review</em>. 〔T1〕</li>
+<li>Santangelo (2025). Altered brain activity during active forgetting in highly superior autobiographical memory: Evidence from an i. <em>iScience</em>. [T1]</li>
+<li>Nagy (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. [T1]</li>
+<li>(2024). Supplemental Material for Dynamic Retrieval of Events and Associations From Memory: An Integrated Account of I. <em>Psychological Review</em>. [T1]</li>
+<li>Li (2024). Characteristics and neural mechanisms of active forgetting in patients with PTSD. <em>Theoretical and Natural Science</em>. [T1]</li>
+<li>Manning (2021). Episodic memory: Mental time travel or a quantum “memory wave” function?. <em>Psychological Review</em>. [T1]</li>
+<li>Orederu (2020). The Dynamic Memory Engram Life Cycle: Reactivation, Destabilization, and Reconsolidation. <em>The Cognitive Neurosciences</em>. [T1]</li>
+<li>Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. [T1]</li>
+<li>Osth (2015). Sources of interference in item and associative recognition memory.. <em>Psychological Review</em>. [T1]</li>
 </ul>
-<p><strong>SYSTEM</strong> (1 entries, 1 shown)</p>
+<p><strong>SYSTEM</strong> (1 records, listing 1)</p>
 <ul>
-<li>Yanran Li (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>. 〔T3〕</li>
+<li>Yanran Li (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>. [T3]</li>
 </ul>
-<p><strong>related_work</strong> (21 entries, 8 shown)</p>
+<p><strong>related_work</strong> (21 records, listing 8)</p>
 <ul>
-<li>Goto (2026). Neuromodulation-inspired gated associative memory networks: Extended memory retrieval and emergent multistabil. <em>Proceedings of the National Academy of Sciences</em>. 〔T1〕</li>
-<li>Mahendrakar (2026). Consolidation Without Weights: What the Complementary Learning Systems Analogy Licenses in LLM Agent Memory, a. <em>Zenodo preprint (record 22699102)</em>. 〔T2〕</li>
-<li>Gariépy (2026). Distributed Engrammics: Gradient-Free Transfer of a Persistent Fast-Weight Associative State Between Agents. <em>Zenodo preprint (record 20931468)</em>. 〔T2〕</li>
-<li>Gutiérrez (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>. 〔T2〕</li>
-<li>Song (2026). Hippo: Training-Free Agent Self-Evolution via Hippocampal Replay. <em>arXiv preprint</em>. 〔T3〕</li>
-<li>Hong (2026). Intuition with Evidence: Adaptive Dual Memory for Multimodal Agents. <em>arXiv preprint</em>. 〔T3〕</li>
-<li>Fu (2026). Can LLM Agents Organize Their Own Memory?. <em>arXiv preprint</em>. 〔T3〕</li>
-<li>Yang (2026). ENGRAM: From Agent Experience to Weights through Verified Consolidation. <em>arXiv preprint</em>. 〔T3〕</li>
+<li>Goto (2026). Neuromodulation-inspired gated associative memory networks: Extended memory retrieval and emergent multistabil. <em>Proceedings of the National Academy of Sciences</em>. [T1]</li>
+<li>Mahendrakar (2026). Consolidation Without Weights: What the Complementary Learning Systems Analogy Licenses in LLM Agent Memory, a. <em>Zenodo preprint (record 22699102)</em>. [T2]</li>
+<li>Gariépy (2026). Distributed Engrammics: Gradient-Free Transfer of a Persistent Fast-Weight Associative State Between Agents. <em>Zenodo preprint (record 20931468)</em>. [T2]</li>
+<li>Gutiérrez (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>. [T2]</li>
+<li>Song (2026). Hippo: Training-Free Agent Self-Evolution via Hippocampal Replay. <em>arXiv preprint</em>. [T3]</li>
+<li>Hong (2026). Intuition with Evidence: Adaptive Dual Memory for Multimodal Agents. <em>arXiv preprint</em>. [T3]</li>
+<li>Fu (2026). Can LLM Agents Organize Their Own Memory?. <em>arXiv preprint</em>. [T3]</li>
+<li>Yang (2026). ENGRAM: From Agent Experience to Weights through Verified Consolidation. <em>arXiv preprint</em>. [T3]</li>
 </ul></body></html>

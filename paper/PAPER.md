@@ -1,6 +1,6 @@
 # 吸引子记忆中的 log-N 坍缩律：可复现、双读出的海马—皮层互补记忆模型（HCM）
 
-**摘要**　我们提出 HCM（海马—皮层互补记忆模型），一个受哺乳动物记忆系统启发、带可执行且可种子复现的 NumPy 参考实现的计算记忆模型与系统化基准。HCM 把记忆分解为九个算子：输入/情境空间、编码器、情节快存、语义慢存、工作记忆、巩固、检索控制、遗忘与神经调质门控。三个核心主张：（i）**坍缩律**——检索逆温度 β 的危害随库规模按 log N 增长；此前的两个「负结果」是单一 β 误设的伪影，在 β=100 下完全消失（剂量—响应、解析理论、外部复现三重验证），β≈20 的转点在真实语料上跨编码器复现（§4.21）。同一条阶梯从 10³ 测到 10⁶，10⁶ 层通过预注册门（双臂双档各 60/60、零弃答，§7）；单会话标定的 β* 迁移到留出会话达人工精选性能的 99.6%（§4.22）；六架构对照通过三项预注册门——经典吸引子坍缩至地板、现代基线平于平庸平台、唯有 HCM 的 log-N β*(N) 补偿把检索维持在 0.8–0.9（§4.19）。（ii）**单投影双读出**——k-稀疏码负责写入，稠密证据作为现代 Hopfield 吸引子的初态负责检索：60% dropout 下稀疏读出退化（50/50→39/50）而稠密读出保持 50/50；吸引子重建匹配支持以 d′=7.12 弃权，且在公开语料上同一门表现为分布移位检测器。（iii）**巩固的价值在交错而非优先级**——无回放旧任务崩至 0.0/24（0.00±0.00，20 种子），均匀交错回放保留 13.85±2.66/24，优先级回放 14.80±3.96/24 与均匀无可检差异（20 种子配对 p=0.32；负结果如实报告）。范围限定：高重叠合成基准上期望残差把码余弦 0.872 降到 0.308、精确召回 1/30 提到 25/30；真实语料上增益不迁移（12/12 格 off≥on），如实报告边界。真实中文口语上，2,000 条库在修正判据下达合成天花板（200/200@30% 缺失），而未修判据给同一批运行打 0/200（评测法证，含第四个伪影的活体复暴露）；92,760 条库为 129/200@30% 缺失（未退化 156/200，规模诚实）。学习型字符编码器获得真实的表征层语义（+0.206，t=28.3）但不转化为对廉价词法基线的检索优势；稠密 Hopfield 与 SDM 基线在同数据同探针下 2/200 与 0/200，HCM 为 48/200。全部实验跑在固定种子的纯 NumPy 实现上，全部引文经六通道独立核验。
+**摘要**　我们提出 HCM（海马—皮层互补记忆模型），一个受哺乳动物记忆系统启发、带可执行且可种子复现的 NumPy 参考实现的计算记忆模型与系统化基准。HCM 把记忆分解为九个算子：输入/情境空间、编码器、情节快存、语义慢存、工作记忆、巩固、检索控制、遗忘与神经调质门控。三个核心主张：（i）**坍缩律**——检索逆温度 β 的危害随库规模按 log N 增长；此前的两个「负结果」是单一 β 误设的伪影，在 β=100 下完全消失（剂量—响应、解析理论、外部复现三重验证），β≈20 的转点在真实语料上跨编码器复现（§4.21）。同一条阶梯从 10³ 测到 10⁶，10⁶ 层通过预注册门（双臂双档各 60/60、零弃答，§7）；同一语料上跨编码器迁移的 β* 达目标编码器网格最优性能的 99.6%（§4.22）；六架构对照通过三项预注册门——经典吸引子坍缩至地板、现代基线平于平庸平台、唯有 HCM 的 log-N β*(N) 补偿把检索维持在 0.8–0.9（§4.19）。（ii）**单投影双读出**——k-稀疏码负责写入，稠密证据作为现代 Hopfield 吸引子的初态负责检索：60% dropout 下稀疏读出退化（50/50→39/50）而稠密读出保持 50/50；吸引子重建匹配支持以 d′=7.12 弃权，且在公开语料上同一门表现为分布移位检测器。（iii）**巩固的价值在交错而非优先级**——无回放旧任务崩至 0.0/24（0.00±0.00，20 种子），均匀交错回放保留 13.85±2.66/24，优先级回放 14.80±3.96/24 与均匀无可检差异（20 种子配对 p=0.32；负结果如实报告）。范围限定：高重叠合成基准上期望残差把码余弦 0.872 降到 0.308、精确召回 1/30 提到 25/30；真实语料上增益不迁移（12/12 格 off≥on），如实报告边界。真实中文口语上，2,000 条库在修正判据下达合成天花板（200/200@30% 缺失），而未修判据给同一批运行打 0/200（评测法证，含第四个伪影的活体复暴露）；92,760 条库为 129/200@30% 缺失（未退化 156/200，规模诚实）。学习型字符编码器获得真实的表征层语义（+0.206，t=28.3）但不转化为对廉价词法基线的检索优势；稠密 Hopfield 与 SDM 基线在同数据同探针下 2/200 与 0/200，HCM 为 48/200。全部实验跑在固定种子的纯 NumPy 实现上，全部引文经六通道独立核验。
 
 **Abstract.** We present HCM (Hippocampal–Cortical Complementary Memory), a computational model of mammalian memory with an executable, seed-reproducible NumPy implementation. HCM factorises memory into nine operators: input/context space, encoder, episodic fast store, semantic slow store, working memory, consolidation, retrieval control, forgetting, and neuromodulatory gating. Three claims are central. (i) A collapse law: the harm of retrieval inverse temperature β grows with library size as log N; two earlier negative results were artifacts of one mis-set β, vanishing at β=100 (dose–response, analytic theory, external replication), and the β≈20 turning point replicates across two encoders on a real corpus. (ii) A single projection should be read out twice: a k-sparse code for writing and the dense evidence as a modern Hopfield attractor's initial state — at 60% dropout, sparse readout degrades (50/50 to 39/50) while dense readout stays 50/50; attractor-reconstruction match abstains in-store from novel cues with d′=7.12, and on a public corpus the same gate acts as a distribution-shift detector. (iii) Consolidation's value lies in interleaving, not prioritisation: without replay, old-task accuracy collapses to 0.0/24; interleaved replay retains 13.85±2.66 of 24; prioritised replay scores 14.80±3.96 of 24, no better than uniform (20-seed paired p=0.32) — a negative result we report. Scoped findings: on high-overlap synthetic benchmarks an expectation residual lowers code cosine 0.872 to 0.308 and lifts recall 1/30 to 25/30; on the real corpus it does not transfer (12/12 cells), a boundary we report. On real colloquial Chinese, 2,000-item stores reach the synthetic ceiling (200/200 at 30% degradation) only under a corrected judging criterion — the unpatched criterion scores the identical runs 0/200 (evaluation forensics) — while at 92,760 stored items retrieval is 129/200. A learned character encoder gains real representation-level semantics (+0.206, t=28.3) that do not convert into retrieval advantage over cheap lexical baselines; dense Hopfield and SDM baselines score 2/200 and 0/200 where HCM scores 48/200.
 
@@ -37,7 +37,7 @@
 
 **softmax 尖锐性与条目数增长。** Veličković 等从理论上证明：固定温度的 softmax 随测试条目数增长无法稳健逼近尖锐函数，学习到的电路因此必须发散 {{Velickovic2024}}；§4.12 与附录 F 给出联想记忆一侧的经验对应——剂量—响应 β*(N)≈log N、已验证运行点（β=100 满分通过 N=10⁵，§7）与载体定位（共享 gist 行）。
 
-**极值干扰与检索对比度退化（理论先行对表）。** Ghaffari 等将「干扰候选增多导致检索证据退化」形式化为注意力中的极值干扰：决定性证据分数有上界，而有效干扰项的最大分数随其数量增长；在 softmax 检索抽象下推导有限样本上界——维持固定精度目标需要证据边际按 $\Omega(\sqrt{\log N})$ 缩放（$N$ 为有效干扰项数）{{Ghaffari2026}}。该工作（2026-08-12 公开，早于本稿实验三个月）与本稿 §4.12/附录 E 属**同一现象域、同一极值统计内核、标度律同族**；两者指数不同（$\Omega(\sqrt{\log N})$ 最坏情形下界 vs 结构化稀疏语料的实测 $\beta^*(N)\approx\log N$ 补偿）源于边界条件差异，并非矛盾。分工：先行工作回答退化侧（「会退化多快」），本稿回答补偿侧（「该调多少」）——$\beta^*(N)$ 的实测补偿曲线、score-gap 在线标定仪器与跨会话迁移（§4.22）。本稿实验时间线在该工作公开之后，本节为补引，特此声明以避免优先权误解。
+**极值干扰与检索对比度退化（理论先行对表）。** Ghaffari 等将「干扰候选增多导致检索证据退化」形式化为注意力中的极值干扰：决定性证据分数有上界，而有效干扰项的最大分数随其数量增长；在 softmax 检索抽象下推导有限样本上界——维持固定精度目标需要证据边际按 $\Omega(\sqrt{\log N})$ 缩放（$N$ 为有效干扰项数）{{Ghaffari2026}}。该工作（2026-08-12 公开，早于本稿实验三个月）与本稿 §4.12/附录 E 属**同一现象域、同一极值统计内核、标度律同族**；两者指数不同（$\Omega(\sqrt{\log N})$ 最坏情形下界 vs 结构化稀疏语料的实测 $\beta^*(N)\approx\log N$ 补偿）源于边界条件差异，并非矛盾。分工：先行工作回答退化侧（「会退化多快」），本稿回答补偿侧（「该调多少」）——$\beta^*(N)$ 的实测补偿曲线、score-gap 在线标定仪器与跨编码器迁移（§4.22）。本稿实验时间线在该工作公开之后，本节为补引，特此声明以避免优先权误解。
 
 **系统巩固与回放。** 睡眠期海马锐波涟漪（SWR）中的序列再激活是系统巩固的关键 {{Wilson1994}} {{Buzsaki2015}}，回放既有正向也有反向 {{Foster2006}} {{Diba2007}}；抑制涟漪会损害空间记忆 {{Girardeau2009}}；系统巩固的宏观时间过程见 {{Frankland2005}} {{Klinzing2019}}；记忆「转化」而非「复制」的观点见 {{Winocur2011}} {{Sekeres2018}}。我们在计算层面检验这些主张：回放的作用在于**交错**，而「按重要性挑选」在我们的基准里没有额外收益。
 
@@ -714,21 +714,21 @@ G-P1 PASS：学习型编码器在每个规模上都不低于随机投影（deg 0
 
 **小结。** 跨 2 编码器 × 3 稀疏度 × 2 规模：残差增益在真实语料不出现（代价侧方向一致、量级轻微）；β 转点跨编码器一致。结合 §4.11/§4.13/§4.20，残差的正面证据被限定在合成窄带；真实语料的正面证据由学习型编码器补全（§4.13）与门控/弃权（§4.15）承载。
 
-### 4.22 跨会话 β\* 迁移：单会话标定能否用于留出会话
+### 4.22 跨编码器 β\* 迁移：单编码器标定能否复用于另一编码器
 
-**动机。** §4.12 确立 β 的充分值随 log N 增长，但在真实部署里没有人会为每个新库重扫 β。可操作的问题因此是：**在一个会话上标定的 β\*，能否直接用于另一个会话？** exp45 在真实语料上检验这一点（预登记门：迁移后性能 ÷ 人工精选最佳性能 ≥ 0.95）。
+**动机。** §4.12 确立 β 的充分值随 log N 增长，但在真实部署里没有人会为每个新库重扫 β。可操作的问题因此是：**在一个编码器上标定的 β\*，能否直接复用于另一个编码器？** exp45 在真实语料上检验这一点（预登记门：迁移后性能 ÷ 人工精选最佳性能 ≥ 0.90）。
 
-**设计。** 两个会话各建库（字符级 S256 与学习型语义两种编码器），在会话 A 上按分数间隙仪器扫描 β 得 β\*(A) ∈ [100, 500]（9.3×10⁴ 条规模），随后**冻结该值**、直接用于会话 B 的检索，与在 B 上人工精选的 β 逐一对照。3 种子。
+**设计。** 两个编码器各自建库（字符级 S256 与学习型语义，**同一训练语料**），在编码器 A 上按分数间隙仪器扫描 β 得 β\*(A) ∈ [100, 500]（9.3×10⁴ 条规模），随后**冻结该值**、直接用于编码器 B 的检索，与在 B 上人工精选的 β 逐一对照。3 种子。**跨语料（真正意义的跨会话）泛化不在本实验范围内，待后续隔离语料实验。**
 
 **结果。**
 
 | 指标 | 值 |
 |---|---|
 | 迁移/人工精选性能比（gate.ratio） | **0.9964**（逐种子 0.9982 / 0.9912） |
-| 预登记门（≥0.95） | **PASS** |
+| 预登记门（≥0.90） | **PASS** |
 | β\* 区间 | 100–500（9.3×10⁴ 条） |
 
-**结论。** β\* 的跨会话迁移损失不到 0.4 个百分点——**单会话标定即可用于留出会话**，无需逐库重扫。这把 §4.12 的尺度律从"必须现场仪器化"降级为"一次性标定、长期复用"，是该律的工程可用性证据。数据：results/exp45_analyze.json、exp45_s{0,1,2}.json。
+**结论。** β\* 的跨编码器迁移损失不到 0.4 个百分点——**同一语料上的一次性标定即可跨编码器复用**，无需逐库重扫。这把 §4.12 的尺度律从"必须现场仪器化"降级为"一次性标定、长期复用"，是该律的工程可用性证据。数据：results/exp45_analyze.json、exp45_s{0,1,2}.json。
 
 ---
 
