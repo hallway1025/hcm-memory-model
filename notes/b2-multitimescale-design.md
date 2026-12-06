@@ -19,7 +19,7 @@
 - P4（校准联动）：多通道一致性特征加入 exp35 特征集 C → ECE 进一步下降且 AUC 不降（与 G-2 同型）。
 
 ## 4. 实验载体
-- exp36_multitimescale.py：David 全库（时间有序），探针对=exp27 生成器（gap≤30s 相邻 + 远程 lag 桶按行距采样），judges=exp28 的 self/next 双读出 + exp22p 内容判据。
+- exp36_multitimescale.py：SESS-A0414 全库（时间有序），探针对=exp27 生成器（gap≤30s 相邻 + 远程 lag 桶按行距采样），judges=exp28 的 self/next 双读出 + exp22p 内容判据。
 - 臂：single-τ（现款）vs 4-通道；12 种子；L0（d_x=256）先导 → L1 复核（若效应 <5% 则 L1 再看）。
 - 风险登记：4 通道注入稀释内容码（d_x 不变时情境位挤占）→ 备选 d_x+4τ 扩维，两臂都跑；EMA 通道相关性（τ=10 vs 100 相关 ~0.9）→ 报告通道间相关矩阵。
 

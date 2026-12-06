@@ -11,7 +11,7 @@
   - P3 ceiling：退化 30% 的 x_i + 自身 ctx → 内容能力上限。
   - P4 era-swap（防平凡解）：退化 x_i + 近邻 target 的 ctx → 仍须命中 slot_i（内容不被情境劫持）。
 - 门：G-T=ΔP1(multi−single)≥0.15 且 ≥2/3 seed bootstrap 95%CI 排 0；G-G=multi P3≥single−0.02；G-C=P3≥0.85；P2≤0.20。κ*_arm=P4_dev≥0.85∧P2_dev≤0.20 的最大 κ（era-swap 强制内容仍主导，防 κ→∞ 纯情境平凡解）。
-- 数据：David 8,844 条，S256 嵌入（exp23 npz），200 targets（pos≥3000、间隔≥25），dev=1/3 targets（seed0）、test=其余 ×3 seeds。单臂 γ=0.95,d_c=256 vs 多臂 τ={1,10,100,1000},d_c=1024；β=100、L=3、use_resid=False、θ=0（D-038）、judge obs_of（L-035）。
+- 数据：SESS-A0414 8,844 条，S256 嵌入（exp23 npz），200 targets（pos≥3000、间隔≥25），dev=1/3 targets（seed0）、test=其余 ×3 seeds。单臂 γ=0.95,d_c=256 vs 多臂 τ={1,10,100,1000},d_c=1024；β=100、L=3、use_resid=False、θ=0（D-038）、judge obs_of（L-035）。
 
 ## 4.18.2 第一次否定（exp36，默认 κ_ctx=0.6）与第二次否定（exp36b，κ 全网格）
 - exp36：双臂 P1=0/135×3 seeds（job bash-ad707e7749d045e5，results/exp36_full.log）→ 归因=κ 标定问题假设（D-051），进 exp36b。

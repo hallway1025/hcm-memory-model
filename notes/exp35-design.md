@@ -10,7 +10,7 @@
 
 ## 2. 目标与可证伪预言（预登记）
 
-- G-1（主）：在 David 真实语料 test 留出上，raw_evidence 的 ECE（10-bin）与 Brier 报告出来；**预言：ECE > 0.05**（即存在可观失配——若 <0.05 且 AUC 仍 ≈1.0，判任务过易，触发 G-3）。
+- G-1（主）：在 SESS-A0414 真实语料 test 留出上，raw_evidence 的 ECE（10-bin）与 Brier 报告出来；**预言：ECE > 0.05**（即存在可观失配——若 <0.05 且 AUC 仍 ≈1.0，判任务过易，触发 G-3）。
 - G-2：检索集内部一致性特征（top-k 码间平均余弦，S776 教训）加入后，ECE 相对单特征下降（两特征 logistic 拟合，dev/test 分离）。预言：下降但 AUC 不降。
 - G-3（难探针升级门）：若 G-1 触发「任务过易」，加难探针三件套（改写查询 frozen_paraphrases 100 条复用 / 缺失 30% / 交织干扰）重测；难探针下 AUC 应 <0.95。**不加难不得把置信度主张写进论文**。
 - G-4：三分支决策（RECALL/SEPARATE/ABSTAIN）阈值从固定 0.5 改为校准曲线分位数后，覆盖率-风险曲线（exp8 范式）不劣化。
@@ -18,7 +18,7 @@
 ## 3. 设计
 
 ### 3.1 数据与探针
-- 库：David train（exp23 npz S256 嵌入路径，M=E.T，与 exp27/30b 同加载器——行号语义必须用 exp29 同款 csv.reader utf-8-sig，防 252 条多行消息错位）。
+- 库：SESS-A0414 train（exp23 npz S256 嵌入路径，M=E.T，与 exp27/30b 同加载器——行号语义必须用 exp29 同款 csv.reader utf-8-sig，防 252 条多行消息错位）。
 - 探针：test 留出抽样 库内近邻（对 train 高 cos）与库外（低 cos）各 ≥200；另备改写 100 条（frozen_paraphrases.json 复用，标注 post-hoc）。
 ### 3.2 两阶段读出（实现为 bench/exp35_calibration.py）
 - 阶段 1 证据分布：对每条查询取 (a) top-k 候选 raw_evidence 分布（k=5/10 两档）；(b) 查询扰动（字符级 5 次扰动检索）的 evidence 方差。

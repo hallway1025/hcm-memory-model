@@ -20,10 +20,10 @@
 - H4（功能收益，可选臂）：练习 P 后注入与 P 重叠的新干扰项，RIF-on 库中 P 自身召回保持率高于 RIF-off 库（遗忘=保护已检索轨迹）。
 
 ## 4. 设计
-- 语料：主 cell = David train（S256，exp23 路径，同 exp35 加载器）；合成 cell = overlapping_set（share 0.3/0.6/0.9，注意 exp12 教训：share 是混合权重非输入余弦，需报告实测两两余弦）。
+- 语料：主 cell = SESS-A0414 train（S256，exp23 路径，同 exp35 加载器）；合成 cell = overlapping_set（share 0.3/0.6/0.9，注意 exp12 教训：share 是混合权重非输入余弦，需报告实测两两余弦）。
 - 阶段：write N=2,000（L0）→ practice：对 P（100 行）各自用干净查询检索 k∈{1,3,10} 次（RIF on 臂自然累积 sup；RIF off 臂 query(do_rif=False)）→ test：L-035 判据（action∈{recall,separate} ∧ idx==obs_of[target]）。
 - Rp−/Nrp 选取：练习后读 `m.E.M[:, obs_of[P]]` 与全库码的余弦，取 top 四分位为 Rp−、bottom 四分位且 recency/use 匹配为 Nrp（各 ≥50 条）。
-- 臂：主 cell（David）2 RIF 臂 × k=3，12 种子；合成 cell 2×3 overlap × k=3，12 种子 → 8 cell × 12 = 96 runs（每 run ≈1 min，总 ≈2h，机1 L0）。
+- 臂：主 cell（SESS-A0414）2 RIF 臂 × k=3，12 种子；合成 cell 2×3 overlap × k=3，12 种子 → 8 cell × 12 = 96 runs（每 run ≈1 min，总 ≈2h，机1 L0）。
 - 机制直读：除行为差分外直接记录 sup 向量差（Rp− 均值 vs Nrp 均值），行为与机制双证据。
 - 特异性核查：P 自身召回率在两臂均应保持（抑制不得命中 winner 豁免语义）；disinhibit 后 Rp− 召回应恢复（可逆性）。
 
