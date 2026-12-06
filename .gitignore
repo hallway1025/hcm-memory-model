@@ -67,3 +67,6 @@ results/*_incident.log
 
 # D-496: pre-anonymization originals contain personal corpus names — never push
 results/_pre_anonymize_backup_20261206/
+
+# D-496-2: second anonymization round originals — never push
+results/_pre_anonymize_backup_20261207/

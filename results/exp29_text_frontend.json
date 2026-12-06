@@ -34929,7 +34929,7 @@
  },
  "full": {
   "probes": {
-   "rule": "intrain200=rng(2029) body texts deg 0/0.3/0.5 (target=own obs); dup200=first 200 test texts whose cleaned text equals some train text (target=train first-occurrence obs, deg 0/0.3, exact-event + content口径); rand200=rng(3049) body test texts deg 0/0.3 (no ground truth: action dist + payload source identification + char containment + OOV subgroup); deg seed=41000+pid; qsrc=corpus row index (sessions concatenated in order peer-01/_/水泊/滚木); sha=cleaned text SHA256 (no text stored)",
+   "rule": "intrain200=rng(2029) body texts deg 0/0.3/0.5 (target=own obs); dup200=first 200 test texts whose cleaned text equals some train text (target=train first-occurrence obs, deg 0/0.3, exact-event + content口径); rand200=rng(3049) body test texts deg 0/0.3 (no ground truth: action dist + payload source identification + char containment + OOV subgroup); deg seed=41000+pid; qsrc=corpus row index (sessions concatenated in order peer-01/_/Group-A/Group-B); sha=cleaned text SHA256 (no text stored)",
    "n_train": 103221,
    "n_test": 25806,
    "train_vocab_chars": 4729,

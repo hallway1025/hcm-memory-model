@@ -381,7 +381,7 @@ def build_full_probes(train_raw, train_clean, test_raw, test_clean):
                      "rand200=rng(3049) body test texts deg 0/0.3 (no ground truth: action dist "
                      "+ payload source identification + char containment + OOV subgroup); "
                      "deg seed=41000+pid; qsrc=corpus row index (sessions concatenated in order "
-                     "peer-01/_/水泊/滚木); sha=cleaned text SHA256 (no text stored)"),
+                     "peer-01/_/Group-A/Group-B); sha=cleaned text SHA256 (no text stored)"),
             "n_train": n_tr, "n_test": n_te,
             "train_vocab_chars": len(vocab),
             "n_dup_pool_available": sum(1 for c in test_clean if c and c in first_train),

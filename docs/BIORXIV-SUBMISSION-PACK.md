@@ -26,7 +26,7 @@
 | Conflicts of interest | None |
 | Data availability | 仓库匿名化说明（微信语料 SHA-256 脱敏 + 合成语料 + 种子；公开部分=代码+合成语料） |
 | AI disclosure | v6 披露段（稿件内已有；表单 Additional information 再粘一次） |
-| Ethics | 王骏启授权句（六会话语料授权；S8/Ethics 节文本复用） |
+| Ethics | Person-A启授权句（六会话语料授权；S8/Ethics 节文本复用） |
 | Referee suggestions | 可空（R1–R4 为匿名审查，不填） |
 
 ## 3. 提交前检查单
