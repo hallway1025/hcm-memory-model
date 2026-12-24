@@ -1,87 +1,31 @@
-# HCM v1.4 — Release README
+# HCM v1.5 — Release Notes（维护与精修版）
 
-**HCM（Hippocampal–Cortical Complementary Memory）**：一个九算子的计算记忆模型，带可执行、可种子复现的 NumPy 参考实现与系统化基准。
-
----
-
-## 这个版本包含什么
-
-| 文件 | 内容 |
-|---|---|
-| `HCM_PAPER.pdf` | 中文主稿（权威版，52 页） |
-| `HCM_PAPER_EN.pdf` | 英文主稿（对应译本，66 页） |
-| `SUPPLEMENTAL-S2.pdf` | 规模试验实测全叙事（L1 更正 + L2 @N=10⁵ 的 exp37）与五个待超算回答的问题 |
-| `SUPPLEMENTAL-S4.pdf` | 引文核验完整台账（448 条，逐条含 DOI/PMID、核验通道与检索时间戳） |
-| `SHA256SUMS.txt` | 全仓 681 个交付文件的 SHA256 校验和（git 跟踪面；本包 4 份 PDF 不在清单内，以 Zenodo 记录的文件校验和为准） |
+**HCM（Hippocampal–Cortical Complementary Memory）**：一个九算子的计算记忆模型，配固定种子、纯 NumPy 参考实现与系统化消融基准。
 
 ---
 
-## 代码与结果在哪里
+## v1.5 相对 v1.4 的核心维护与修复
 
-论文的全部实验代码、结果 JSON、图表脚本与复现环境**随仓库分发**：
-
-- **GitHub**：`https://github.com/hallway1025/hcm-memory-model`
-- 仓库内主要目录：
-  - `src/hcm/` — 模型参考实现（12 个模块，纯 NumPy）
-  - `bench/` — 实验脚本（exp1–exp59）
-  - `results/` — 每个实验的 JSON 结果（含全部条件与随机种子）
-  - `repro/` — 一键复现环境与四道守卫（`run_guards.py`）
-  - `audit/SHA256SUMS.txt` — 与本文档同名文件的仓库版
-  - `docs/REVISIONS.md` — 构建期修订与 QA 台账（非论文内容，供审计追溯）
-
-**校验方式**：本版本的 `SHA256SUMS.txt` 与该仓库的 `audit/SHA256SUMS.txt` **内容一致**，可直接用于核对 clone 下来的交付文件是否与发布版逐字节相同：
-
-```bash
-python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" <file>
-```
+1. **中文主稿全面精修与去补丁化（`paper/PAPER.md` → `PAPER_final.md`）**：
+   - 重新定位标题与核心口径：撤回撑不住的「log-N 坍缩律」普遍化表述与摘要中与正文不符的「唯有 HCM 维持 0.8–0.9」表述，按实测边界统一收窄为「可执行参考实现、机制消融与失效边界」。
+   - 消除全部历史前后矛盾：修复 §4.2 表 2 与正文数字冲突、删除 §4.4 错位补丁框、更新 §4.7 第 8 条与 §6 第 1 条过时论述、补齐 §4.19 现代词法/向量基线（`exp47`/`exp47b`）与 SDM 半径实现修正说明、补齐 §7 的 `exp52` 百万条单工作点口径与 `exp30a` 事件层修复状态、修正附录 A 稀疏率（~2%）与 §8 模块清单、清除 §7 裸 `\n\n` 与内部工单代号。
+   - *注：按维护节奏，v1.5 先完成中文主稿精修与验收；英文主稿 `paper/PAPER_EN.md` 待中文稿审定后同步更新。*
+2. **构建与导出工具链修复**：
+   - 修复 `tools/build_paper.py` 硬编码导致出现双「附录 D」的问题（改为自动顺延编号，现为附录 H），取消 110 字符标题硬截断，并在自动生成的代表性来源列表中过滤无署名勘误与补充材料条目。
+   - 优化 `tools/export_html.py` 的引用块与行内代码渲染。
+3. **仓库清理与隐私安全加固**：
+   - 纳入并保留 v1.4 之后的 4 笔本地匿名化与勘误提交（`9f883b6`、`a8171d1`、`16d512e`、`d0fa731`）。
+   - 清理仓库内 58 个一次性运维脚本、远程探针脚本、草稿补丁脚本与临时结果文件（含清除 `audit/_rev_part5.py` 中残留的内网地址）。
+   - 将 `bench/b_common.py` 硬编码本机绝对路径改为相对路径自定位；脱敏 `tools/make_plos_manuscript.py` 与 `docs/BIORXIV-SUBMISSION-PACK.md` 中的旧学号邮箱。
+4. **四道自动守卫全部刷新通过**：G1 数字溯源（457/457，0 禁用越界词）、G2 引文核验（448 条，T1+T2 = 79.5%）、G3 引用闭合（57/57）、G4 文件校验和（已由 `tools/make_manifest.py` 重建）。
 
 ---
 
-## 如何复现
+## 快速验收命令
 
 ```powershell
-git clone https://github.com/hallway1025/hcm-memory-model
-cd hcm-memory-model
-
-# L0 全套基准（单线程 CPU 笔记本约 3 分钟）
-py -3 bench\exp1_separation.py
-py -3 bench\exp2c_capacity_edge.py
-py -3 bench\exp6_continual.py
-py -3 bench\exp6b_replay_buffer.py
-py -3 bench\exp7_wm_capacity.py
-py -3 bench\exp8_meta.py
-
-# 四道守卫（论文全部定量主张、引文、闭合性、校验和）
-py -3 repro\run_guards.py
+python tools/build_paper.py
+python repro/run_guards.py
 ```
 
-一键容器复现（Docker）：见仓库 `repro/` 目录，tag `hcm-v14`。
-
----
-
-## 版本要点（v1.4 相对 v1.3）
-
-1. **优先工作定位与边界对照**：§2 补引 Context Poisoning as Extreme-Value Attention Interference（arXiv 2609.22101，公开早于本稿三个月）——同一现象域、同一数学内核、标度律同族（Ω(√log N) 下界 vs 本研究实测 log N）。本稿贡献如实定位为**补偿侧首次实测 + 记忆库场景系统化 + 边界标注**；附录 E 增补实测上侧锚点与下界不矛盾的对照段。
-2. **G-R3b′ 密扫（预登记判负，如实报告）**：o=0.2、N=2×10³、×√2 步长密扫 β，实测 knee·gap = 1.0–1.4，全部 < ln N ≈ 7.6（差 5.4–7.6 倍）——修正存活条件不成立，未升级受控验证，负结果原样入稿（附录 G/K）。
-3. **引文库全量回填与台账重生成**：448 条记录 verified/tier 字段补齐（T1=258、T2=98、T3=92，T1+T2=79.5%），module evidence 与 S4 台账按新库重生成。
-4. **全仓过时守卫数字修正**：三语稿件、README、审计报告、复现文档中的旧读数（444/447/四通道/69 条闭包）统一修正为实测值。
-5. **EN 标题页渲染修复**：v1.3 的英文主稿因源文件标题行缺 `#` 前缀，PDF 首页标题被渲染成小号左对齐段落而非居中大字标题；v1.4 已修复为正常标题页。四份 PDF（CN 52 页 / EN 66 页 / ARX 46 页 / S4 32 页）重渲并复验 /Title；ARX HTML 导出器硬编码占位串修复为从稿首标题取值。
-6. **守卫体系**：四道守卫全绿（G1 数字溯源 457/457、G2 引文核验 n=448、T1+T2=79.5%、G3 引文闭包 57/57、G4 校验和 681/0）。
-
----
-
-## 重要边界（务必先读）
-
-- **全部核心实验基于合成数据**；真实语料结果限于单个语料家族的描述性对照，向图像/语言/真实情景记忆的外推未经验证。
-- **L2/L3 规模档是设计协议而非实测**。L0/L1 已实测；L2/L3 给出资源估算与验收协议。
-- **没有独立第三方复现**。对抗评审与两轮洁净复现均由同一技术栈内的自动化代理执行，属内部 QA。
-- **弃权门的适用范围收窄**：在公开同质语料上失效，定位为分布移位检测器而非库成员资格检测器。
-- 详见论文 §6「局限与诚实声明」。
-
----
-
-## 许可与引用
-
-- 论文与补充材料：随 Zenodo 记录所附许可。
-- 代码：见仓库 `LICENSE`。
-- 如需引用，请引用本 Zenodo 记录的 DOI（概念 DOI 固定，正文版本引用具体版本 DOI）。
+完整边界说明见 `README.md` 与 `paper/PAPER_final.md` §6。

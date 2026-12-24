@@ -15,6 +15,7 @@ Section mapping (PLOS CB order):
   SI: S7 supercomputing protocol -> S1 Text; Appendices A-G -> S2-S8 Text;
       S9(+9.10/9.11) revision record -> S9 Text.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -28,8 +29,8 @@ TITLE = (
     "hippocampal-cortical complementary memory model")
 RUNNING_HEAD = "The log-N collapse law in attractor memory"
 AUTHOR_LINE = "Haowei Wang^1^*"
-AFFILIATION = "^1^Undergraduate Student, Shandong University of Finance and Economics, Jinan, China"
-CORRESP = "* Corresponding author: Haowei Wang, 202529640232@stu.sdufe.edu.cn (ORCID: 0009-0004-2241-5511)"
+AFFILIATION = "^1^Independent Researcher"
+CORRESP = "* Corresponding author: Haowei Wang, " + os.environ.get("HCM_AUTHOR_EMAIL", "<corresponding-email>") + " (ORCID: 0009-0004-2241-5511)"
 CONTRIB = ("H. Wang: Conceptualization, Supervision, Project administration, Software, "
            "Investigation, Data curation, Formal analysis, Writing - original draft "
            "preparation, Writing - review & editing.")

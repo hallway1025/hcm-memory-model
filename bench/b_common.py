@@ -170,7 +170,7 @@ class ResultStore:
 # ============================================================
 # run_trial：已接入 HCM 训练/评测管线（L0 几何，纯 CPU）
 # ============================================================
-HCM_ROOT = "C:/Users/huawei/Desktop/Deepseek Harmness测试区/brain-memory-model"
+HCM_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 预算口径（L0 几何：d_x=128, rho=8 → d_h=1024, d_c=128, d_tau=32）：
 # 每条情景记录的实际占用 = M(d_h) + D(d_h) + P(d_x) + Ctx(d_c) + Tau(d_tau) 个 float32

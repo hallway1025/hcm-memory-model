@@ -98,16 +98,27 @@ def main() -> int:
     # EN 源输出英文标题（update_cited_ids.py 按 "## References" 定位文献区）
     is_en = "PAPER_EN" in os.path.basename(SRC)
     refs_heading = "## References" if is_en else "## 参考文献"
-    appx_heading = ("## Appendix D: module evidence base (auto-generated)\n"
-                    "Per model module, the highest-authority sources in the citation bank (up to 8 each, T1 first)."
-                    ) if is_en else "## 附录 D：模块证据基座（自动生成）\n"
-    appx_note = ("This table does NOT claim each reference directly supports a specific claim of this paper; "
-                 "it only reports evidence-source coverage per module. Full fields (DOI, PMID, verification "
-                 "status, tier) live in refs/refs.jsonl and audit/citations-report.md.\n"
-                 ) if is_en else (
-                 "下表按模型模块列出文献库中权威度最高的证据来源（每模块至多 8 条，T1 优先）。"
-                 "此表**不声称**每篇文献直接支持本文的具体论断，只说明每个模块的证据来源覆盖情况；"
-                 "完整字段（DOI、PMID、核验状态、证据等级）见 refs/refs.jsonl 与 audit/citations-report.md。\n")
+
+    # 自动计算下一个附录字母，避免与正文已有附录重号（此前硬编码附录 D 导致双附录 D）
+    appx_letters = re.findall(r"^##\s+(?:附录|Appendix)\s+([A-Z])\b", out, re.M)
+    next_letter = chr(ord(max(appx_letters)) + 1) if appx_letters else "A"
+    appx_heading = (
+        f"## Appendix {next_letter}: Module Evidence Base (Auto-Generated)\n"
+        "Per model module, up to 8 representative high-authority sources in the citation bank (T1 first, excluding errata and author-less supplemental items)."
+        if is_en
+        else f"## 附录 {next_letter}：模块证据基座（自动生成）\n"
+    )
+    appx_note = (
+        "This table does NOT claim each reference directly supports a specific claim of this paper; "
+        "it only reports evidence-source coverage per module. Full fields (DOI, PMID, verification "
+        "status, tier) live in `refs/refs.jsonl` and `audit/citations-report.md`.\n"
+        if is_en
+        else (
+            "下表按模型模块列出文献库中代表性的高权威度来源（每模块至多 8 条，T1 优先，自动跳过勘误与无署名补充材料条目）。"
+            "此表**不声称**每篇文献直接支持本文的具体论断，只说明每个模块的证据来源覆盖情况；"
+            "完整字段（DOI、PMID、核验状态、证据等级）见 `refs/refs.jsonl` 与 `audit/citations-report.md`。\n"
+        )
+    )
 
     parts = [out, "\n---\n", refs_heading + "\n"]
     _et = "et al." if is_en else "等"
@@ -119,19 +130,35 @@ def main() -> int:
     if not is_en:
         parts.append(appx_note)
 
+    def _clean_one_line(s: str) -> str:
+        return re.sub(r"\s+", " ", (s or "")).strip()
+
+    def _is_displayable(r: dict) -> bool:
+        fa = _clean_one_line(r.get("first_author"))
+        title = _clean_one_line(r.get("title")).lower()
+        if not fa:
+            return False
+        if title.startswith(("erratum", "author correction", "corrigendum", "supplemental material")):
+            return False
+        return True
+
     mods = {}
     for r in refs:
         mods.setdefault(r.get("module") or "UNSORTED", []).append(r)
     for m in sorted(mods):
-        rows = sorted(mods[m], key=lambda r: (RANK.get(r.get("tier"), 3), -(r.get("year") or 0)))
+        candidates = [r for r in mods[m] if _is_displayable(r)] or mods[m]
+        rows = sorted(candidates, key=lambda r: (RANK.get(r.get("tier"), 3), -(r.get("year") or 0)))
+        shown = min(8, len(rows))
         if is_en:
-            parts.append("**%s** (%d entries, %d shown)\n" % (m, len(mods[m]), min(8, len(rows))))
+            parts.append("**%s** (%d entries in bank, %d representative shown)\n" % (m, len(mods[m]), shown))
         else:
-            parts.append("**%s**（%d 条，此处列 %d 条）\n" % (m, len(mods[m]), min(8, len(rows))))
+            parts.append("**%s**（库内 %d 条，列代表性 %d 条）\n" % (m, len(mods[m]), shown))
         for r in rows[:8]:
+            fa = _clean_one_line(r.get("first_author")) or "Anonymous"
+            title = _clean_one_line(r.get("title")).rstrip(".")
+            journal = _clean_one_line(r.get("journal"))
             parts.append("- %s (%s). %s. *%s*. 〔%s〕" % (
-                r.get("first_author"), r.get("year"), (r.get("title") or "")[:110],
-                r.get("journal"), r.get("tier")))
+                fa, r.get("year"), title, journal, r.get("tier")))
         parts.append("")
 
     open(OUT, "w", encoding="utf-8").write("\n".join(parts))

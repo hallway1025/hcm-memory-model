@@ -1,4 +1,6 @@
-# bioRxiv 投稿材料包（D+14 = 2026-11-22；D-069 定稿：bioRxiv 先发，arXiv 推迟）
+# bioRxiv 投稿材料包（历史归档：v1.3/v1.4 阶段记录）
+
+> 注：本文件为 v1.3/v1.4 阶段的历史筹备清单归档，个人学号邮箱已脱敏；最新论文版本请以 `paper/PAPER.md` 与 `README.md` 为准。
 
 状态：材料清单 v2（2026-11-18，交叉审核修正后更新；判门全 PASS，PDF/HTML 已重渲染）。
 
@@ -8,7 +10,7 @@
   - 摘要已含 P0 三修（20-seed 数字 / 129/200 条件化 / biologically inspired）commit 2b14a03
 - [ ] 图件：figures/fig1..fig5（regen 时重出，caption 与正文一致）
 - [ ] 补充材料：Appendix A–J（含 exp52 10⁶ 判门 + exp47b 跨架构对照）
-- [x] 作者与单位：**Haowei Wang（单人署名）；表单 Institution 栏=Undergraduate Student, Shandong University of Finance and Economics, Jinan, China**（D-073；与 MANUSCRIPT-ARXIV.md 封面逐字一致）
+- [x] 作者与单位：**Haowei Wang（单人署名）**
 - [x] ORCID：**0009-0004-2241-5511**（MOD 11-2 校验位核 ✓；bioRxiv 账号已注册 ✓，投稿时绑定）
 
 ## 2. 表单字段（bioRxiv 提交系统）
@@ -16,8 +18,8 @@
 |---|---|
 | Category | Neuroscience |
 | Title | A Log-N Collapse Regime in Attractor Memory: A Reproducible, Dual-Readout Hippocampal–Cortical Complementary Memory Model (HCM) |
-| Author(s) | Haowei Wang（单人署名；Institution=Undergraduate Student, Shandong University of Finance and Economics, Jinan, China） |
-| Correspondence email | 202529640232@stu.sdufe.edu.cn（ORCID 0009-0004-2241-5511 已绑定于稿件封面） |
+| Author(s) | Haowei Wang（单人署名） |
+| Correspondence email | `<corresponding-email>`（ORCID 0009-0004-2241-5511） |
 | Abstract | **源=桌面 arXiv-v1-上传包/ABSTRACT-BIORXIV-FORM.txt（298 词，含 10⁶ 门通过 / 99.6% 迁移 / 六架构对照三新结果；2026-11-18 交叉审核后定稿）**。不用 PLOS 旧版（仍含 3 种子 16.0/15.3）；不用 ENF/PDF 全摘要（≈514 词超表单限） |
 | License | CC BY 4.0（默认款；改动需主人拍板） |
 | Preprint DOI option | 不用 DOI 印章（免费档） |
@@ -44,4 +46,4 @@
 - 工单：回音-工单-2周增量-20261111.md（发布顺序节）
 - 摘要 P0：commit 2b14a03（2026-11-12）
 - D-072（2026-11-13）：表单摘要源=PLOS 300 词版；Echo 回执①②（REJECT 口径+分母）处置=commit 4a838af
-- D-073（2026-11-13）：作者三要素拍板（经回音转达主人决策面板）=Haowei Wang 单人 / 202529640232@stu.sdufe.edu.cn / ORCID 0009-0004-2241-5511 / Undergraduate Student, Shandong University of Finance and Economics, Jinan, China——A3 关闭，与 ARX 封面一致
+- D-073（2026-11-13）：作者三要素确认（Haowei Wang 单人 / ORCID 0009-0004-2241-5511，联系邮箱见投稿表单）

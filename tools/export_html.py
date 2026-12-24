@@ -29,6 +29,7 @@ ul,ol{margin:8px 0 8px 22px}
 
 def inline(s: str) -> str:
     s = html.escape(s)
+    s = re.sub(r"`([^`]+?)`", r"<code>\1</code>", s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", s)
     s = re.sub(r"\bdoi:(10\.\S+?)(?=[\s<]|$)", r'doi:<a href="https://doi.org/\1">\1</a>', s)
@@ -126,6 +127,14 @@ def main() -> int:
             lvl = min(4, len(ln) - len(ln.lstrip("#")))
             out.append("<h%d>%s</h%d>" % (lvl, inline(ln[lvl:].strip()), lvl))
             i += 1
+            continue
+        if ln.lstrip().startswith(">"):
+            close_lists()
+            bq_lines = []
+            while i < len(lines) and lines[i].lstrip().startswith(">"):
+                bq_lines.append(lines[i].lstrip()[1:].strip())
+                i += 1
+            out.append("<blockquote><p>%s</p></blockquote>" % "<br>".join(inline(x) for x in bq_lines if x))
             continue
         if ln.strip() == "---":
             close_lists()
