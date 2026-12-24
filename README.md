@@ -68,7 +68,7 @@ tools/       论文编译、三向比对、引文机检、清单生成与导出�
 
 | 守卫 | 判据 |
 |---|---|
-| G1 数字溯源 | `tools/check_claims.py`：457/457 断言与结果文件逐项一致，0 禁用越界词 |
+| G1 数字溯源 | `tools/check_claims.py`：449/449 断言与结果文件逐项一致，0 禁用越界词 |
 | G2 引文核验 | `tools/verify_citations.py verify`：448 条离线缓存机检通过（T1+T2 = 79.5%，0 撤稿） |
 | G3 引文闭合 | `tools/update_cited_ids.py`：57 条正文引用与引文库双向闭合 |
 | G4 校验和 | `audit/SHA256SUMS.txt`：全部跟踪交付文件 SHA-256 逐一匹配 |

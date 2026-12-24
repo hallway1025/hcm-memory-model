@@ -33,7 +33,7 @@ def fmt_ref(num: int, r: dict, et_al: str = "等") -> str:
         line += f" doi:{r['doi']}"
     if r.get("pmid"):
         line += f" PMID:{r['pmid']}"
-    return line + f" 〔{r.get('tier')}〕"
+    return line
 
 
 def main() -> int:
@@ -99,65 +99,10 @@ def main() -> int:
     is_en = "PAPER_EN" in os.path.basename(SRC)
     refs_heading = "## References" if is_en else "## 参考文献"
 
-    # 自动计算下一个附录字母，避免与正文已有附录重号（此前硬编码附录 D 导致双附录 D）
-    appx_letters = re.findall(r"^##\s+(?:附录|Appendix)\s+([A-Z])\b", out, re.M)
-    next_letter = chr(ord(max(appx_letters)) + 1) if appx_letters else "A"
-    appx_heading = (
-        f"## Appendix {next_letter}: Module Evidence Base (Auto-Generated)\n"
-        "Per model module, up to 8 representative high-authority sources in the citation bank (T1 first, excluding errata and author-less supplemental items)."
-        if is_en
-        else f"## 附录 {next_letter}：模块证据基座（自动生成）\n"
-    )
-    appx_note = (
-        "This table does NOT claim each reference directly supports a specific claim of this paper; "
-        "it only reports evidence-source coverage per module. Full fields (DOI, PMID, verification "
-        "status, tier) live in `refs/refs.jsonl` and `audit/citations-report.md`.\n"
-        if is_en
-        else (
-            "下表按模型模块列出文献库中代表性的高权威度来源（每模块至多 8 条，T1 优先，自动跳过勘误与无署名补充材料条目）。"
-            "此表**不声称**每篇文献直接支持本文的具体论断，只说明每个模块的证据来源覆盖情况；"
-            "完整字段（DOI、PMID、核验状态、证据等级）见 `refs/refs.jsonl` 与 `audit/citations-report.md`。\n"
-        )
-    )
-
     parts = [out, "\n---\n", refs_heading + "\n"]
     _et = "et al." if is_en else "等"
     for t in order:
         parts.append(fmt_ref(numbering[t], chosen[t], et_al=_et))
-        parts.append("")
-    parts.append("\n---\n")
-    parts.append(appx_heading + "\n")
-    parts.append(appx_note)
-
-    def _clean_one_line(s: str) -> str:
-        return re.sub(r"\s+", " ", (s or "")).strip()
-
-    def _is_displayable(r: dict) -> bool:
-        fa = _clean_one_line(r.get("first_author"))
-        title = _clean_one_line(r.get("title")).lower()
-        if not fa:
-            return False
-        if title.startswith(("erratum", "author correction", "corrigendum", "supplemental material")):
-            return False
-        return True
-
-    mods = {}
-    for r in refs:
-        mods.setdefault(r.get("module") or "UNSORTED", []).append(r)
-    for m in sorted(mods):
-        candidates = [r for r in mods[m] if _is_displayable(r)] or mods[m]
-        rows = sorted(candidates, key=lambda r: (RANK.get(r.get("tier"), 3), -(r.get("year") or 0)))
-        shown = min(8, len(rows))
-        if is_en:
-            parts.append("**%s** (%d entries in bank, %d representative shown)\n" % (m, len(mods[m]), shown))
-        else:
-            parts.append("**%s**（库内 %d 条，列代表性 %d 条）\n" % (m, len(mods[m]), shown))
-        for r in rows[:8]:
-            fa = _clean_one_line(r.get("first_author")) or "Anonymous"
-            title = _clean_one_line(r.get("title")).rstrip(".")
-            journal = _clean_one_line(r.get("journal"))
-            parts.append("- %s (%s). %s. *%s*. 〔%s〕" % (
-                fa, r.get("year"), title, journal, r.get("tier")))
         parts.append("")
 
     open(OUT, "w", encoding="utf-8").write("\n".join(parts))

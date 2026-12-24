@@ -48,10 +48,16 @@ li{margin:3px 0}
 
 def inline(s: str) -> str:
     s = html.escape(s)
-    s = re.sub(r"`([^`]+?)`", r"<code>\1</code>", s)
+    codes = []
+    def _stash(m):
+        codes.append("<code>%s</code>" % m.group(1))
+        return "\x02%d\x03" % (len(codes) - 1)
+    s = re.sub(r"`([^`]+?)`", _stash, s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", s)
     s = re.sub(r"\bdoi:(10\.\S+?)(?=[\s<]|$)", r'doi:<a href="https://doi.org/\1">\1</a>', s)
+    for idx, tag in enumerate(codes):
+        s = s.replace("\x02%d\x03" % idx, tag)
     return s
 
 

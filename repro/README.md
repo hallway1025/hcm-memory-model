@@ -27,7 +27,7 @@ docker run --rm hcm-v15
 
 | 守卫 | 命令 | 判据 |
 |---|---|---|
-| G1 claims | tools/check_claims.py | 457/457 PASS（三向比对全绿） |
+| G1 claims | tools/check_claims.py | 449/449 PASS（三向比对全绿） |
 | G2 citations | tools/verify_citations.py verify | n=448 gate PASS（T1+T2=79.5%） |
 | G3 closure | tools/update_cited_ids.py | entries=57 mapped=57 unmatched=[] |
 | G4 sha256 | audit/SHA256SUMS.txt 对账 | 全部条目哈希一致、无缺失 |

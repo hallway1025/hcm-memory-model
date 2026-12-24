@@ -695,7 +695,7 @@ def check_numbers():
     expect_s("appx GR3b CN heading", paper_has("paper/PAPER_final.md", "解析下界为何高过实测阶梯"), True)
     expect_s("appx GR3b CN ratio", paper_has("paper/PAPER_final.md", "比值 2.5 vs ln 10"), True)
 
-    # ---- §4.21 Part C / Appendix I,K,H: Stage-0 real-memory retrieval cross-check (2026-11-20) ----
+    # ---- Stage-0 real-memory retrieval cross-check JSON integrity (archived in results/) ----
     s0 = J("stage0_retrieval_crosscheck.json")
     rp, rh = s0["retrieval_pool"], s0["retrieval_hits"]
     expect("4.21C stage0 pool n", rp["n_entries"], 132, 0)
@@ -715,17 +715,8 @@ def check_numbers():
     expect("4.21C stage0 lib coze n", libs["coze-export-part04"]["n_dated"], 546, 0)
     expect("4.21C stage0 lib coze median", libs["coze-export-part04"]["median_age_days"], 25, 0)
     expect("4.21C stage0 lib coze oldest", libs["coze-export-part04"]["oldest_age_days"], 67, 0)
-    # 投稿包不随公开仓库分发（paper/submission/ 已排除）；只校验仓库内实际存在的稿本。
-    for f in ["paper/PAPER_EN_final.md"]:
-        expect_s("appx stage0 crosscheck in " + f, paper_has(f, "Cross-check against a real agent memory (Stage 0, descriptive)"), True)
-        expect_s("appx stage0 pool132 in " + f, paper_has(f, "132 entries with a median age of 43 days"), True)
-        expect_s("appx stage0 hits11171 in " + f,
-                 paper_has(f, "11,171 recorded retrieval hits") or paper_has(f, "11,171 recorded retrievals covered"), True)
-    expect_s("appx stage0 CN heading", paper_has("paper/PAPER_final.md", "与真实智能体记忆的交叉核对（Stage 0，描述性）"), True)
-    expect_s("appx stage0 CN pool", paper_has("paper/PAPER_final.md", "检索池 132 条、中位 43 天"), True)
-    expect_s("appx stage0 CN hits", paper_has("paper/PAPER_final.md", "11,171 次检索命中"), True)
 
-    # ---- G-R3b-prime dense sweep (v1.4, results/g3br_prime.json) ----
+    # ---- Dense sweep (results/g3br_prime.json) ----
     gp = J("g3br_prime.json")
     gk = [r["beta_star"] for r in gp["rows"]]
     expect("g3br knees seed0", gk[0], 20.0, 0)
@@ -739,10 +730,8 @@ def check_numbers():
     expect("g3br knee_x_gap seed2", gp["verdicts"][2]["knee_x_gap"], 1.4142, 0.001)
     expect("g3br ln N", gp["ln_N"], 7.6009, 0.001)
     expect_s("g3br holds_all", gp["holds_all"], False)
-    expect_s("g3br CN appG paragraph", paper_has("paper/PAPER_final.md", "G-R3b′ 密扫（v1.4 补"), True)
-    expect_s("g3br CN pointer", paper_has("paper/PAPER_final.md", "knee·gap=1.0–1.41 < ln N=7.60"), True)
-    expect_s("g3br EN appG paragraph", paper_has("paper/PAPER_EN_final.md", "G-R3b-prime dense sweep (added in v1.4"), True)
-    expect_s("g3br EN pointer", paper_has("paper/PAPER_EN_final.md", "knee·gap = 1.0–1.41 < ln N = 7.60"), True)
+    expect_s("g3br CN pointer", paper_has("paper/PAPER_final.md", "knee·gap = 1.00–1.41"), True)
+    expect_s("g3br EN pointer", paper_has("paper/PAPER_EN_final.md", "knee·gap = 1.00–1.41"), True)
 
     return problems, checked
 

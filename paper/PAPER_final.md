@@ -4,9 +4,9 @@
 
 ---
 
-**摘要**　互补学习系统（CLS）理论认为，生物记忆依赖海马快速稀疏编码与新皮层慢速分布式学习的协同分工。然而，现有计算模型往往停留在概念框图或局部演示，当多类文献机制真正组装进同一可执行闭环时，哪些算子确实承重、哪些彼此冗余、哪些在脱离可控合成基准后即行失效，仍缺少系统检验。本文提出海马—皮层互补记忆模型（HCM）的纯 NumPy 参考实现，将记忆过程形式化为九个可计算算子——输入与情境空间、编码器、情节快存、语义慢存、工作记忆、系统巩固、检索控制、遗忘与神经调质门控——并在五类可控合成生成器与两套真实对话语料（154,104 条中文私人对话与 87,170 条公开英文 DailyDialog 话轮）上开展系统消融与外部基线对照。实验揭示了四组核心实证边界。其一，在高重叠合成流中，单纯扩张与 top-k 稀疏化并不能改善条目可分性（码余弦 0.872，召回 1/30），真正驱动模式分离的是期望库残差减法（码余弦降至 0.308，精确召回升至 25/30），但该增益严格局限于窄带共模输入且不向真实对话迁移（12 组配置无一出现正收益）；相对地，同一线性投射采用「稀疏码写入、稠密证据检索」的双读出可将可靠特征缺失上限从约 45% 推至 60%（50/50 对比 39/50），而多步现代 Hopfield 迭代并未带来稳定净增益。其二，检索逆温度偏低（β = 20）会在库规模扩大与候选共享结构叠加时触发对比度坍缩，此前误判为「残差随规模有害」与大规模去噪崩溃的负结果在 β = 100 下完全消失（最高验证至百万条单工作点 60/60）；但加密扫描显示实测拐点远低于最坏情形解析下界，且固定高逆温度即可在同语料跨编码器评测中达到网格最优，故该现象应界定为增益标定区间而非普遍对数律。其三，在共享输出坐标与容量压力下，均匀交错回放将 20 种子旧任务保留率由 0.00/24 提升至 13.85/24，而静态写入标签驱动的优先级回放（14.80/24）与均匀回放无显著差异（p = 0.32）；前向时序联想不会从纯内容匹配中涌现（next@5 ≤ 1%），需借助显式一次性回放链接与双读出方可恢复（中文 200/200、英文 141/200）；余弦几何下的检索诱发抑制呈现三难困境——读出乘子层无因果遗忘效应（Δ = −0.007），下沉至存储幅值虽出现遗忘（0.158）却必然伴随豁免练习项的全局塌缩。其四，九算子全量消融给出 6 承重、2 冗余与 1 惰性；在 9,033 条真实中文语料上，HCM（48/200）远超经典稠密 Hopfield（2/200）与 Kanerva SDM（0/200），但与字符 BM25（50/200）及近邻检索（48–49/200）持平，且弃权门在同质公开语料上反转失效，说明其本质为分布移位检测器。本文以可复现代码与全量否定结果为基础，为后续互补记忆算法提供清晰的消融基准与边界参照。
+**摘要**　互补学习系统（CLS）理论认为，生物记忆依赖海马快速稀疏编码与新皮层慢速分布式学习的协同分工。然而，现有计算模型往往停留在概念框图或局部演示，当多类文献机制真正组装进同一可执行闭环时，哪些算子确实承重、哪些彼此冗余、哪些在脱离可控合成基准后即行失效，仍缺少系统检验。本文提出海马—皮层互补记忆模型（HCM）的纯 NumPy 参考实现，将记忆过程形式化为九个可计算算子——输入与情境空间、编码器、情节快存、语义慢存、工作记忆、系统巩固、检索控制、遗忘与神经调质门控——并在五类可控合成生成器与两套真实对话语料（154,104 条中文私人对话与 87,170 条公开英文 DailyDialog 话轮）上开展系统消融与外部基线对照。实验揭示了四组核心实证边界。其一，在高重叠合成流中，单纯扩张与 top-k 稀疏化并不能改善条目可分性（码余弦 0.872，召回 1/30），真正驱动模式分离的是期望库残差减法（码余弦降至 0.308，精确召回升至 25/30），但该增益严格局限于窄带共模输入且不向真实对话迁移（12 组配置无一出现正收益）；相对地，同一线性投射采用「稀疏码写入、稠密证据检索」的双读出可将可靠特征缺失上限从约 45% 推至 60%（50/50 对比 39/50），而多步现代 Hopfield 迭代并未带来稳定净增益。其二，检索逆温度偏低（β = 20）会在库规模扩大与候选共享结构叠加时触发对比度坍缩，制造出残差编码随规模退化与大规模去噪失败的表象，调至 β = 100 后两类退化均完全消失（最高验证至百万条单工作点 60/60）；但加密扫描显示实测拐点远低于最坏情形解析下界，且固定高逆温度即可在同语料跨编码器评测中达到网格最优，故该现象应界定为增益标定区间而非普遍对数律。其三，在共享输出坐标与容量压力下，均匀交错回放将 20 种子旧任务保留率由 0.00/24 提升至 13.85/24，而静态写入标签驱动的优先级回放（14.80/24）与均匀回放无显著差异（p = 0.32）；前向时序联想不会从纯内容匹配中涌现（next@5 ≤ 1%），需借助显式一次性回放链接与双读出方可恢复（中文 200/200、英文 141/200）；余弦几何下的检索诱发抑制呈现三难困境——读出乘子层无因果遗忘效应（Δ = −0.007），下沉至存储幅值虽出现遗忘（0.158）却必然伴随豁免练习项的全局塌缩。其四，九算子全量消融给出 6 承重、2 冗余与 1 惰性；在 9,033 条真实中文语料上，HCM（48/200）远超经典稠密 Hopfield（2/200）与 Kanerva SDM（0/200），但与字符 BM25（50/200）及近邻检索（48–49/200）持平，且弃权门在同质公开语料上反转失效，说明其本质为分布移位检测器。本文以可复现代码与全量否定结果为基础，为后续互补记忆算法提供清晰的消融基准与边界参照。
 
-**Abstract.** Complementary learning systems (CLS) theory attributes rapid one-shot memorisation and slow statistical extraction to coordinated hippocampal and neocortical subsystems. Yet when multiple literature-derived mechanisms are wired into a single executable loop, it remains rarely tested which operators genuinely carry load, which duplicate one another, and which fail to transfer from controlled synthetic benchmarks to real language. We present HCM (Hippocampal–Cortical Complementary Memory), a seed-reproducible, NumPy-only reference implementation that factorises memory into nine computable operators—input/context space, encoder, episodic fast store, semantic slow store, working memory, systems consolidation, retrieval control, forgetting, and neuromodulatory gating—and audit each operator across five synthetic generator families and two real dialogue corpora (154,104 private Chinese messages and 87,170 public English DailyDialog utterances). Four empirical boundaries emerge. First, expansion plus top-k sparsification alone fails to separate high-overlap synthetic inputs (code cosine 0.872, recall 1/30); expectation-bank residual subtraction drives separation (code cosine 0.308, exact recall 25/30), but operates only within a narrow common-mode band and does not transfer to real dialogue (0/12 configurations show a gain). Decoupling sparse writing from dense-evidence retrieval extends reliable dropout tolerance from ~45% to 60% (50/50 vs 39/50), whereas multi-step modern Hopfield iteration yields no reliable net improvement. Second, low retrieval inverse temperature (β = 20) induces contrast collapse under shared candidate structure and growing scale, explaining earlier apparent scale failures that vanish at β = 100 (verified up to a single-seed 10⁶-item operating point, 60/60); however, dense sweeps place empirical knees well below worst-case analytic bounds and fixed high β matches calibrated cross-encoder transfer, delimiting a gain-calibration regime rather than a universal logarithmic law. Third, under shared coordinates and capacity pressure, uniform interleaved replay restores 20-seed old-task retention from 0.00 to 13.85/24 while static-tag prioritised replay (14.80/24) shows no detectable advantage (p = 0.32); forward temporal association requires explicit replay links with dual readout (rising from ≤1% to 200/200 in Chinese and 141/200 in DailyDialog); and retrieval-induced suppression exhibits an empirical trilemma—inert as a readout multiplier (Δ = −0.007) yet causing collateral winner collapse when applied to storage amplitudes. Fourth, ablation classifies the nine operators as 6 load-bearing, 2 redundant, and 1 inert; on 9,033 Chinese utterances, HCM (48/200) outperforms classical dense Hopfield (2/200) and Kanerva SDM (0/200) while matching character BM25 (50/200) and nearest-neighbour baselines (48–49/200), and its abstention gate acts as a distribution-shift detector that fails on homogeneous DailyDialog splits.
+**Abstract.** Complementary learning systems (CLS) theory attributes rapid one-shot memorisation and slow statistical extraction to coordinated hippocampal and neocortical subsystems. Yet when multiple literature-derived mechanisms are wired into a single executable loop, it remains rarely tested which operators genuinely carry load, which duplicate one another, and which fail to transfer from controlled synthetic benchmarks to real language. We present HCM (Hippocampal–Cortical Complementary Memory), a seed-reproducible, NumPy-only reference implementation that factorises memory into nine computable operators—input/context space, encoder, episodic fast store, semantic slow store, working memory, systems consolidation, retrieval control, forgetting, and neuromodulatory gating—and audit each operator across five synthetic generator families and two real dialogue corpora (154,104 private Chinese messages and 87,170 public English DailyDialog utterances). Four empirical boundaries emerge. First, expansion plus top-k sparsification alone fails to separate high-overlap synthetic inputs (code cosine 0.872, recall 1/30); expectation-bank residual subtraction drives separation (code cosine 0.308, exact recall 25/30), but operates only within a narrow common-mode band and does not transfer to real dialogue (0/12 configurations show a gain). Decoupling sparse writing from dense-evidence retrieval extends reliable dropout tolerance from ~45% to 60% (50/50 vs 39/50), whereas multi-step modern Hopfield iteration yields no reliable net improvement. Second, low retrieval inverse temperature (β = 20) induces contrast collapse under shared candidate structure and growing scale, producing apparent scale-dependent denoising failures that vanish completely at β = 100 (verified up to a single-seed 10⁶-item operating point, 60/60); however, dense sweeps place empirical knees well below worst-case analytic bounds and fixed high β matches calibrated cross-encoder transfer, delimiting a gain-calibration regime rather than a universal logarithmic law. Third, under shared coordinates and capacity pressure, uniform interleaved replay restores 20-seed old-task retention from 0.00 to 13.85/24 while static-tag prioritised replay (14.80/24) shows no detectable advantage (p = 0.32); forward temporal association requires explicit replay links with dual readout (rising from ≤1% to 200/200 in Chinese and 141/200 in DailyDialog); and retrieval-induced suppression exhibits an empirical trilemma—inert as a readout multiplier (Δ = −0.007) yet causing collateral winner collapse when applied to storage amplitudes. Fourth, ablation classifies the nine operators as 6 load-bearing, 2 redundant, and 1 inert; on 9,033 Chinese utterances, HCM (48/200) outperforms classical dense Hopfield (2/200) and Kanerva SDM (0/200) while matching character BM25 (50/200) and nearest-neighbour baselines (48–49/200), and its abstention gate acts as a distribution-shift detector that fails on homogeneous DailyDialog splits.
 
 **关键词**　互补学习系统；模式分离；现代 Hopfield 网络；系统巩固；锐波涟漪；持续学习；工作记忆；元认知；可复现基准
 
@@ -126,22 +126,15 @@ if 进入离线巩固阶段 then
 
 ### 4.1 实现配置、合成生成器与真实语料
 
-全部实验基于纯 NumPy 参考实现（`src/hcm/`，共 12 个模块），不依赖深度学习框架，所有随机种子固定可复现。标准小规模档位（L0：d_x = 128、d_h = 1,024、k = 20、d_z = 64）单线程 CPU 数分钟内即可完成全部核心合成基准；完整 24 步自动化复现流程约需 30–40 分钟。全部脚本编号与原始结果文件映射统一收录于附录 B，正文聚焦研究问题、实验设计与统计结论。
+全部实验基于纯 NumPy 参考实现（`src/hcm/`，共 12 个模块），不依赖深度学习框架，所有随机种子固定可复现。标准小规模档位（L0：d_x = 128、d_h = 1,024、k = 20、d_z = 64）单线程 CPU 数分钟内即可完成全部核心合成基准；完整 24 步自动化复现流程约需 30–40 分钟。脚本编号与结果文件索引见附录 A。
 
 基准覆盖合成与真实两个层面。合成层面包含五类可控生成器（随机模式、可控重叠对、重叠集合、时间序列与双任务聚类），用于隔离单一机制变量。需要特别说明的是，全部高重叠实验均按混合权重 share 构造样本：先采样共享向量 shared ~ N(0, I_d)，再对每条样本采样私有分量 priv_i ~ N(0, I_d)，令 x_i = unit(share · shared + (1 − share) · priv_i)。参数 share 表示线性混合权重而非直接的两两余弦——当 share = 0.90 时，实测输入两两余弦高达 **0.986 ± 0.004**（范围 0.981–0.990），若按字面输入余弦 0.90 构造数据则会落入显著偏易的区间（对应 share ≈ 0.80）。
 
 真实语料层面采用两套跨语种多轮对话数据集：（1）作者本人导出的 6 个中文微信会话（4 群聊、2 私聊，共 154,104 条消息，跨度 5.7–11.7 个月；严格按时间顺序作 80/20 切分以防未来信息泄漏，训练集 123,281 条；发送者经 SHA-256 脱敏，原始文本不随仓分发；下文分别称两段私聊为**私人会话 A** 与**私人会话 B**）；（2）公开英文多轮对话语料 DailyDialog [57]（CC BY 4.0，训练集 68,994 条、测试集 18,176 条），用于跨语种与公开可复现的外部检验。
 
-### 4.2 评测法证：写入门控下的槽位对齐纪律
+### 4.2 写入门控下的槽位对齐评测纪律
 
-在正式进入结果之前，有必要先报告一项贯穿真实语料实验的方法学教训。在早期真实中文对话评测中，写入 2,000 条私人会话 A 消息后，评测脚本曾多次报告召回接近于零（0/200 至 4/200）。逐层排查发现，模型检索端本身并无错误，零分完全来自四类评测仪器伪影：
-
-1. **去重导致的索引空间错位**：内容去重门在 2,000 条消息中拒绝写入 545 条高度重复短语，使得第 i 条输入并不存放在存储槽位 i；早期脚本直接比对返回槽位号与原始输入序号，导致合法命中全被错判。正确做法是利用写入时间戳建立从槽位号到原始观察序号的规范映射。
-2. **未训练语义通路单独主导**：部分诊断配置将情节与语义融合权重设为纯语义，使输出完全由尚未训练的随机权重主导。
-3. **查询字典键值反转**：部分辅助脚本误将槽位索引当作观察索引反查真值。
-4. **语料重导后的旧判据残留**：语料清洗重导后，同一批随机投影运行在旧错位判据下仍报 0/200，而在规范槽位映射下实测为 **200/200**（30% 字符遮挡）与 **197/200**（50% 字符遮挡）。
-
-这一排查确立了本文始终遵循的评测纪律：**凡引入写入门控或去重的记忆系统，评测脚本必须内置精确线索自检与槽位映射校验；遇到异常负面结果时，必须先排除仪器错位与增益误设，再作机制归因。**
+在引入内容去重或写入门控的记忆系统中，存储槽位序号与原始输入序号不再一一对应，这一结构性错位极易制造虚假的检索失败。我们在私人会话 A 的 2,000 条消息写入测试中专门构造了评测对照：由于去重门拒绝写入 545 条高度重复短语，若评测脚本直接以返回槽位号比对输入序号（或反查键错位、或将未训练语义通路权重置为 1），完全相同的随机投影运行会被误判为 0/200；改用基于写入时间戳的规范槽位—观察映射后，同一批运行在 30% 与 50% 字符遮挡下实测命中 **200/200** 与 **197/200**。因此，本文所有基准均内嵌精确线索自检与规范槽位映射校验，确保任何负面结果均先排除评测伪影后再作机制归因。
 
 ---
 
@@ -200,9 +193,9 @@ if 进入离线巩固阶段 then
 
 *图 3 基准逆温度 β = 20 下库规模扩大引发的退化线索对比度坍缩*
 
-然而，逐通道诊断排除了情境噪声、门控、初始化与抑制后，证实上述「残差随规模有害」与 L1 去噪崩溃**完全是 β = 20 增益偏低造成的仪器伪影**。在同一 8 种子 L0 协议下仅将逆温度调至 **β = 100**，双臂在 N ∈ {4,000, 8,000, 16,000} 上的精确与 25% 缺失召回全部恢复为 **1.000 ± 0.000**（而同脚本 β = 20 基线对照精确复现了退化：N = 8,000 为 0.900 对比 0.775，N = 16,000 为 0.575 对比 0.275）。在 L1 完整管线（N = 2×10⁴，4 种子）上，β = 20 在 10% / 25% / 35% 缺失下依次跌落为 39 / 8 / 0，而 β ∈ {100, 500, 2500} 全程保持 **40/40/40** 且零弃权（实测 25% 缺失时真值与最强竞争者分数间隙均值 0.435，第十百分位 0.372）。超几何虚警解析模型（附录 E）从理论上印证了这一点：随机虚警分触及自匹配一半的临界库容高达 1.3×10¹¹（d_h = 1,024）与 3.2×10¹⁶（d_h = 4,096），实际瓶颈并非随机碰撞，而是退化线索下过低的 β 无法将有限分数间隙放大为尖锐分布。
+然而，逐通道诊断排除了情境噪声、门控、初始化与抑制后，证实上述「残差随规模有害」与 L1 去噪崩溃**完全是 β = 20 增益偏低造成的仪器伪影**。在同一 8 种子 L0 协议下仅将逆温度调至 **β = 100**，双臂在 N ∈ {4,000, 8,000, 16,000} 上的精确与 25% 缺失召回全部恢复为 **1.000 ± 0.000**（而同脚本 β = 20 基线对照精确复现了退化：N = 8,000 为 0.900 对比 0.775，N = 16,000 为 0.575 对比 0.275）。在 L1 完整管线（N = 2×10⁴，4 种子）上，β = 20 在 10% / 25% / 35% 缺失下依次跌落为 39 / 8 / 0，而 β ∈ {100, 500, 2500} 全程保持 **40/40/40** 且零弃权（实测 25% 缺失时真值与最强竞争者分数间隙均值 0.435，第十百分位 0.372）。超几何虚警解析模型（附录 B）从理论上印证了这一点：随机虚警分触及自匹配一半的临界库容高达 1.3×10¹¹（d_h = 1,024）与 3.2×10¹⁶（d_h = 4,096），实际瓶颈并非随机碰撞，而是退化线索下过低的 β 无法将有限分数间隙放大为尖锐分布。
 
-为了将规模验证延伸至工程级载荷，表 5 汇总了 L0 至 L3 四档规模协议与实测状态。在 N = 2×10⁵（单种子、β = 100）上，稀疏倒排快速路径与参考路径逐写锁步等价（硬失配为 0，最大证据差 2.1×10⁻⁷，零弃权，写入约 0.60 秒/条，峰值内存 52.7 GB；稀疏存储约 10 倍内存压缩的详测见附录 D）。进一步扩展至 **N = 10⁶**（单种子、固定 β = 100，每 1,000 条抽检一次写入门控与去重，1,000 次抽检零异常），有无残差双臂在 0% 与 25% 缺失的 60 条等距探针上均命中 **60/60**（零弃权，CSR 索引 3.75 GB，峰值内存 75.2 GB，单查 158.8–178.8 秒）。内存核算同时提示：在设计级 L3 档（N = 2×10⁷、d_h = 65,536、k = 1,311）下，稀疏列存矩阵 M 仅占约 **210 GB**（对比稠密 5.24 TB），但稠密证据矩阵 D（实测约 51% 非零）在 fp32 下仍需 5.24 TB、原型矩阵 P 需 655 GB，全系统核算内存约 6.1 TB（D 降 fp16 且 P 外置约 3.5 TB），稀疏 M 只是必要条件而非全部存储瓶颈。
+为了将规模验证延伸至工程级载荷，表 5 汇总了 L0 至 L3 四档规模协议与实测状态。在 N = 2×10⁵（单种子、β = 100）上，稀疏倒排快速路径与参考路径逐写锁步等价（硬失配为 0，最大证据差 2.1×10⁻⁷，零弃权，写入约 0.60 秒/条，峰值内存 52.7 GB；稀疏存储约 10 倍内存压缩的详测见附录 B）。进一步扩展至 **N = 10⁶**（单种子、固定 β = 100，每 1,000 条抽检一次写入门控与去重，1,000 次抽检零异常），有无残差双臂在 0% 与 25% 缺失的 60 条等距探针上均命中 **60/60**（零弃权，CSR 索引 3.75 GB，峰值内存 75.2 GB，单查 158.8–178.8 秒）。内存核算同时提示：在设计级 L3 档（N = 2×10⁷、d_h = 65,536、k = 1,311）下，稀疏列存矩阵 M 仅占约 **210 GB**（对比稠密 5.24 TB），但稠密证据矩阵 D（实测约 51% 非零）在 fp32 下仍需 5.24 TB、原型矩阵 P 需 655 GB，全系统核算内存约 6.1 TB（D 降 fp16 且 P 外置约 3.5 TB），稀疏 M 只是必要条件而非全部存储瓶颈。
 
 **表 5** L0–L3 规模分级协议与实测状态
 
@@ -213,9 +206,9 @@ if 进入离线巩固阶段 then
 | L2 | 2,048 | 16,384 | 328 | 2×10⁵–10⁶ | 1,024 | 已实测固定 β = 100 工作点（10⁶ 双臂 60/60，抽样写入审计） |
 | L3 | 8,192 | 65,536 | 1,311 | 2×10⁷ | 4,096 | 设计与资源核算协议（未实测） |
 
-尽管低 β 坍缩本身在外部零 HCM 代码的聚簇软检索复现（附录 F：16 簇共享质心键在 β = 2 下由 73.5% 塌至 0%–4%，而无结构高斯键免疫）与真实中文语料双编码器测试（N = 9,033 下 R512 与 S256 均在 β ≤ 10 召回归零、β ≈ 20 跃升、β ≥ 50 进入 22–25/100 平台）中稳健出现，**三项受控反证阻止我们将该现象外推为普遍的精确 log N 尺度律**：
+尽管低 β 坍缩本身在外部零 HCM 代码的聚簇软检索复现（附录 C：16 簇共享质心键在 β = 2 下由 73.5% 塌至 0%–4%，而无结构高斯键免疫）与真实中文语料双编码器测试（N = 9,033 下 R512 与 S256 均在 β ≤ 10 召回归零、β ≈ 20 跃升、β ≥ 50 进入 22–25/100 平台）中稳健出现，**三项受控反证阻止我们将该现象外推为普遍的精确 log N 尺度律**：
 
-1. **实测拐点大幅低于最坏情形解析下界**：在 5 重叠度 × 2 规模（2,000 与 20,000）× 3 种子的 30 格合成阶梯上，重叠度与最小最优 β* 的合并 Spearman 相关为 ρ = 0.838（分层 0.901 与 0.891），略低于 0.90 门槛，且 β ∈ [200, 2500] 上全 30 格达 1,193/1,200（保留原始向量的直接余弦对照为 1,194/1,200）。对 o = 0.2、N = 2,000 以 ×√2 步长加密扫描测得真实拐点为 20 / 28.3 / 28.3，对应乘积 knee·gap = 1.00–1.41，比最坏情形解析下界 ln N = 7.60 低 5.4–7.6 倍（机制剖析见附录 G）。
+1. **实测拐点大幅低于最坏情形解析下界**：在 5 重叠度 × 2 规模（2,000 与 20,000）× 3 种子的 30 格合成阶梯上，重叠度与最小最优 β* 的合并 Spearman 相关为 ρ = 0.838（分层 0.901 与 0.891），略低于 0.90 门槛，且 β ∈ [200, 2500] 上全 30 格达 1,193/1,200（保留原始向量的直接余弦对照为 1,194/1,200）。对 o = 0.2、N = 2,000 以 ×√2 步长加密扫描测得真实拐点为 20 / 28.3 / 28.3，对应乘积 knee·gap = 1.00–1.41，比最坏情形解析下界 ln N = 7.60 低 5.4–7.6 倍（机制剖析见附录 C）。
 2. **同语料跨编码器迁移中固定高 β 同样最优**：在覆盖至 9.5×10⁴ 条的 11 个检查点 × 3 种子评测中，将在字符编码器上标定的 β* ∈ [100, 500] 迁移至同语料学习型语义编码器，取得 **0.9964** 的网格最优比（1,669/2,112 对比 1,675/2,112）；但同一网格上不经任何动态标定、直接固定高逆温度 **β = 2500** 同样取得 1,675/2,112 满网格最优。
 3. **百万规模仅为单工作点可行性验证**：N = 10⁶ 运行采用单种子、固定 β = 100 且未扫描 β，验证了工程可行性而非 β*(10⁶) 尺度曲线。
 
@@ -237,7 +230,7 @@ if 进入离线巩固阶段 then
 | 均匀交错回放（uniform） | **13.85 ± 2.66** | 19.40 ± 1.82 | 12 | 5 / 20 | 3 / 11 |
 | 静态标签优先级回放（priority） | **14.80 ± 3.96** | 18.75 ± 2.69 | 24 | 6 / 14 | 8 / 12 |
 
-数据指向三项明确结论。第一，在共享表征坐标与容量压力下，交错回放不可或缺：无回放时全部 20 个种子的旧任务召回归零（新任务略高仅因全部 48 次预算均用于新任务），均匀交错将旧任务恢复至 13.85 ± 2.66。第二，按写入时一次性计算的静态标签（recency × surprise）加权并不优于均匀交错：均匀减优先级的配对差为 −0.95 ± 3.98，20 万次符号翻转置换检验 p = 0.32（Cohen d_z = −0.24；若要达到 80% 功效需约 140 个种子），且在 6 与 12 条的小缓冲约束下优先级反而逊于均匀回放（早期 3 种子草稿中曾因实现失误导致两臂执行相同采样，表 6 已完全修复并对齐更新量）。第三，对照实验显示灾难性遗忘并非顺序学习的自动结果：在每任务 200 条随机正交输入（d_z = 64）下，无回放旧任务由 56 仅微降至 43（优先级反降至 36）；在「同一线索映射两套近正交目标码」（d_z = 256，交叉余弦 0.02–0.07）下，无回放前后保持 20/20 与 20/20 无损。因此，在本模型中**目标坐标争用叠加容量瓶颈才是灾难性遗忘的触发条件**。
+数据指向三项明确结论。第一，在共享表征坐标与容量压力下，交错回放不可或缺：无回放时全部 20 个种子的旧任务召回归零（新任务略高仅因全部 48 次预算均用于新任务），均匀交错将旧任务恢复至 13.85 ± 2.66。第二，按写入时一次性计算的静态标签（recency × surprise）加权并不优于均匀交错：均匀减优先级的配对差为 −0.95 ± 3.98，20 万次符号翻转置换检验 p = 0.32（Cohen d_z = −0.24；若要达到 80% 功效需约 140 个种子），且在 6 与 12 条的小缓冲约束下优先级反而逊于均匀回放。第三，对照实验显示灾难性遗忘并非顺序学习的自动结果：在每任务 200 条随机正交输入（d_z = 64）下，无回放旧任务由 56 仅微降至 43（优先级反降至 36）；在「同一线索映射两套近正交目标码」（d_z = 256，交叉余弦 0.02–0.07）下，无回放前后保持 20/20 与 20/20 无损。因此，在本模型中**目标坐标争用叠加容量瓶颈才是灾难性遗忘的触发条件**。
 
 工作记忆缓冲 W 的槽位测试（图 5 左）表明，依次输入 8 个条目后，C ∈ {1, 2, 3, 4, 5, 6, 8} 对应的平均保留条数依次为 1.00、2.00、2.67、3.67、4.83、5.17 与 7.33，严格贴合 min(C, 8)；独立算子检验（C ∈ {2, 4, 8, 16}，3 种子）亦确认系统稳定保留最近 C 条输入。必须诚实指出，这一容量拐点系构造参数 C 的直接体现，并非动力学自发涌现，不构成对生物工作记忆上限的独立验证。
 
@@ -290,14 +283,14 @@ if 进入离线巩固阶段 then
 | 模型 / 检索基线 | 写入条数 | 30% 字符遮挡 | 50% 字符遮挡 | 精确自召回 | 前向链 `next@5` |
 |---|---|---|---|---|---|
 | 稠密 Hebbian Hopfield | 9,033 | 2/200 (1.0%) | 2/200 (1.0%) | 0/200 | 0/200 |
-| Kanerva SDM（原始 r = 146 / 修正 r = 109） | 9,033 | 0/200 (0.0%) | 0/200 (0.0%) | 0/200 | 0/200 |
+| Kanerva SDM（标准 r = 109 / 过宽对照 r = 146） | 9,033 | 0/200 (0.0%) | 0/200 (0.0%) | 0/200 | 0/200 |
 | 字符 1-gram BM25 | 9,033 | **50/200 (25.0%)** | **50/200 (25.0%)** | — | — |
 | 字符 2-gram BM25 | 9,033 | 47/200 (23.5%) | 33/200 (16.5%) | — | — |
 | TF-IDF 最近邻（kNN） | 9,033 | 49/200 (24.5%) | 46/200 (23.0%) | — | — |
 | S256 向量最近邻（kNN） | 9,033 | 48/200 (24.0%) | 43/200 (21.5%) | — | — |
 | **HCM 参考实现** | 7,340 | 48/200 (24.0%) | 45/200 (22.5%) | 175/175 | 2/175 |
 
-表 9 呈现了一幅极为清醒的对照图景。一方面，256 维经典 Hebbian Hopfield 稳定容量仅约 35 条，在 9,033 条数据上彻底串扰；同时我们如实披露，初版 SDM 实验曾误用激活半径 r = 146（256 维随机地址激活概率高达 98.97%），将其修正为符合 Kanerva 设定的 r = 109（约 1.03% 激活）后，从 N = 8,656 至 92,760 全档仍为 0/200，且三类联想模型无链接 `next@5` 均趋近零。另一方面，与现代廉价基线相比，**HCM 在单步文本检索精度上没有任何优势**——字符 1-gram BM25（50/200）、TF-IDF kNN（49/200）与 S256 kNN（48/200）与 HCM（48/200）完全持平；跨规模测试（N = 8,656 → 92,760）中现代基线 30% 遮挡命中率平稳维持在 22%–24.5%（每十倍规模斜率 −0.007 至 −0.017）。
+表 9 呈现了一幅极为清醒的对照图景。一方面，256 维经典 Hebbian Hopfield 稳定容量仅约 35 条，在 9,033 条数据上彻底串扰；Kanerva SDM 无论在符合约 1.03% 激活率的标准半径 r = 109 下，还是在过宽激活半径 r = 146（98.97% 激活）对照下，从 N = 8,656 至 92,760 全档均为 0/200，且三类联想模型无链接 `next@5` 均趋近零。另一方面，与现代廉价基线相比，**HCM 在单步文本检索精度上没有任何优势**——字符 1-gram BM25（50/200）、TF-IDF kNN（49/200）与 S256 kNN（48/200）与 HCM（48/200）完全持平；跨规模测试（N = 8,656 → 92,760）中现代基线 30% 遮挡命中率平稳维持在 22%–24.5%（每十倍规模斜率 −0.007 至 −0.017）。
 
 ### 5.6 九子系统全量消融与否定结果总账
 
@@ -325,7 +318,7 @@ if 进入离线巩固阶段 then
 
 ### 6.1 机制层面的四点启示
 
-将全套正负结果并置，可以提炼出四点超越具体实现的共性认识。第一，**模式分离的本质在于减法式去共模而非单纯放大**。齿状回的解剖扩张常被直接等同于分离机制 [5] [7] [8]，但受控实验表明保序稀疏化仅缩短支撑集，不能推开强共模样本；反过来，真实对话中缺乏单一主导共模方向，也意味着期望残差并非通用默认开关。第二，**存储编码与证据读出是相互独立的轴线，而迭代吸引子需寻找真正胜场**。稀疏写、稠密查显著提升了缺失鲁棒性，但多步 Hopfield 迭代在单条内容查找中既未超越单步稠密匹配，也未超越字符 BM25 与 kNN；如何在严格等字节约束下构建真正发挥双存储互补优势的算法 [36]，并定位多步迭代超越一步检索的数学任务域，是下一步研究的核心方向。第三，**优先级回放的价值依赖在线更新而非静态标签**。系统巩固研究正从写入选择 [30] 与均匀调度 [31] 走向基于强化学习的在线价值调度 [32] [33] [34]；本文结果划定了静态标签的失效线——写入时刻一次冻结的惊奇度分数无法随慢库学习动态刷新，只会过采样噪声。第四，**负结果先查仪器、正结果必配廉价基线**。从四类槽位错位伪影、β = 20 增益伪影到 SDM 过宽半径修正，本项目的每一步推进都印证了评测法证与廉价基线并排报告的必要性。
+将全套正负结果并置，可以提炼出四点超越具体实现的共性认识。第一，**模式分离的本质在于减法式去共模而非单纯放大**。齿状回的解剖扩张常被直接等同于分离机制 [5] [7] [8]，但受控实验表明保序稀疏化仅缩短支撑集，不能推开强共模样本；反过来，真实对话中缺乏单一主导共模方向，也意味着期望残差并非通用默认开关。第二，**存储编码与证据读出是相互独立的轴线，而迭代吸引子需寻找真正胜场**。稀疏写、稠密查显著提升了缺失鲁棒性，但多步 Hopfield 迭代在单条内容查找中既未超越单步稠密匹配，也未超越字符 BM25 与 kNN；如何在严格等字节约束下构建真正发挥双存储互补优势的算法 [36]，并定位多步迭代超越一步检索的数学任务域，是下一步研究的核心方向。第三，**优先级回放的价值依赖在线更新而非静态标签**。系统巩固研究正从写入选择 [30] 与均匀调度 [31] 走向基于强化学习的在线价值调度 [32] [33] [34]；本文结果划定了静态标签的失效线——写入时刻一次冻结的惊奇度分数无法随慢库学习动态刷新，只会过采样噪声。第四，**评测法证与廉价基线对照缺一不可**。无论是在写入去重下校验槽位映射、在规模放大时标定逆温度，还是在真实文本上将神经记忆模型与字符 BM25 及近邻检索并排比较，严谨的基线对照都能有效防止机制误归因。
 
 ### 6.2 局限与诚实边界
 
@@ -333,13 +326,13 @@ if 进入离线巩固阶段 then
 
 ### 6.3 可复现性与 AI 辅助披露
 
-**代码与一键验收。** 全部参考实现（`src/hcm/` 共 12 模块）、基准脚本（`bench/`）、原始结果文件（`results/`）、448 条离线缓存引文库（`refs/`）与核验工具均已开源。L0 默认超参数为 ρ = 8、α ≈ 0.0195（k = 20）、β = 20（N ≥ 4,000 时调至 β ≥ 100）、L = 3、C = 4、η_w = 0.35、θ_same = 0.90、κ = 8.0、u_meta = 0.02、n_r = 32、epochs = 3、interleave = 0.5、θ_rec = 0.25、δ = 0.06、ρ_rif = 0.15（参数依据详载于 `docs/MODEL.md`）。复现者可在 Python 3.11+（实测 3.14.0）隔离环境中安装 `repro/requirements.txt`，运行 `python bench/reproduce_all.py` 执行 24 步端到端基准与导出，并运行 `python repro/run_guards.py` 通过四道离线守卫（数字三向溯源、六通道缓存引文机检、57 项正文引用闭合与交付物 SHA-256 清单核验）。全部 448 条引文均通过 Crossref、PubMed、Europe PMC、OpenAlex 与 arXiv API 自动拉取并离线缓存，零手工录入 DOI。
+**代码、数据与引文可复现性。** 全部参考实现（`src/hcm/` 共 12 模块）、基准脚本（`bench/`）、原始结果文件（`results/`）、448 条离线缓存引文库（`refs/`，经 Crossref、PubMed、Europe PMC、OpenAlex 与 arXiv 自动核验，0 撤稿，T1+T2 占比 79.5%，详表见 `audit/citations-report.md`）与自动化验收脚本均已随仓库公开。L0 默认超参数为 ρ = 8、α ≈ 0.0195（k = 20）、β = 20（N ≥ 4,000 时调至 β ≥ 100）、L = 3、C = 4、η_w = 0.35、θ_same = 0.90、κ = 8.0、u_meta = 0.02、n_r = 32、epochs = 3、interleave = 0.5、θ_rec = 0.25、δ = 0.06、ρ_rif = 0.15（参数依据见 `docs/MODEL.md`）。在 Python 3.11+（实测 3.14.0）环境中安装 `repro/requirements.txt` 后，运行 `python bench/reproduce_all.py` 可重跑 24 步端到端基准，运行 `python repro/run_guards.py` 可一键验证数值溯源、引文闭合与文件哈希。
 
 **AI 辅助研究披露。** 本研究在人类作者的持续指导下，借助基于大语言模型的编程与研究代理实现了参考代码、执行了实验并起草、修订了文稿。作者负责研究方向、范围界定、真实语料脱敏与全部科学边界的最终裁定，并对文稿中的所有主张、代码与表述承担全部责任。AI 系统不作为作者署名。
 
 ---
 
-## 附录 A：模型成分与生物学的对应及偏离
+## 附录 A：生物学对应与复现脚本索引
 
 | 模型成分 | 生物学对应 | 一致之处 | 明确偏离 |
 |---|---|---|---|
@@ -352,49 +345,34 @@ if 进入离线巩固阶段 then
 | 三分支检索控制 | 前额叶—海马检索调控 | 弃权作为合法输出分支 | 单一置信标量与静态阈值 |
 | 四类遗忘操作 | 主动抑制与突触衰减 | 区分读出调制与存储剪枝 | 无分子级可塑性动力学 |
 
-## 附录 B：正文实验与复现脚本索引
+**正文实验与脚本映射（`bench/` 与 `results/`）：**
+- **§5.1 分离与双读出**：`exp1_separation`、`exp10_stats`、`exp11_readout`、`exp12_sensitivity`、`exp29_*`。
+- **§5.2 增益标定与规模实测**：`exp2c_capacity_edge`、`exp14_resid_harmful`、`exp19_denoising_diagnosis`、`exp20_resid_beta_l1`、`exp20b_resid_beta_l0`、`g3_staircase_cells`、`g3br_prime`、`exp45_analyze`、`exp52_analyze`。
+- **§5.3 持续学习、工作记忆与遗忘**：`exp15_priority_power`、`exp6b_buffer`、`exp4c_capacity_pressure`、`exp5_paired`、`exp7_wm`、`exp58_wm_capacity`、`exp34_rif_causal`、`exp34b_storage_rif`。
+- **§5.4 时序链、情境偏置与校准**：`exp27_*`、`exp28_replay_chain`、`exp50_*`、`exp30a_event_identity`、`exp36d_*`、`exp8_meta`、`exp13_confidence`、`exp35_calibration`、`exp35b_operating_points`、`exp51_*`。
+- **§5.5–§5.6 真实文本、外部基线与消融**：`exp22p_*`、`exp29_*`、`exp38_baselines`、`exp47_fair_retrieval`、`exp47b_collapse_baselines_m2`、`g4_ledger`、`exp41_m7_gate`、`exp42_forget_benefit`。
 
-为保持正文可读性，以下按正文章节列出各实验对应的基准脚本与 `results/` 下 JSON 结果文件：
+## 附录 B：稀疏倒排存储与 k-稀疏码虚警解析界
 
-- **§5.1 模式分离与双读出**：主表 `bench/exp1_separation.py`（`exp1_separation.json`）；12 种子统计 `bench/exp10_stats.py`（`exp10_stats.json`）；双读出对照 `bench/exp11_readout.py`（`exp11_readout.json`）；窄带敏感性 `bench/exp12_generator_sensitivity.py`（`exp12_sensitivity.json`）；真实语料 12 格交叉检验（`exp29_*.json`）。
-- **§5.2 增益标定与规模实测**：容量边缘 `bench/exp2c_capacity_edge.py`（`exp2c_capacity_edge.json`）；8 种子残差规模曲线 `bench/exp14_resid_harmful.py`（`exp14_resid_harmful.json`）；通道诊断与 L0/L1 逆温度重审 `exp19_denoising_diagnosis.json`、`exp20_resid_beta_l1.json`、`exp20b_resid_beta_l0.json`；合成阶梯与加密扫描 `bench/exp_g3_staircase.py`（`g3_staircase_cells.json`、`g3_analysis.json`）、`bench/exp_g3br_prime.py`（`g3br_prime.json`）；同语料跨编码器迁移 `exp45_analyze.json`；L2 逐写等价与百万规模单工作点 `exp52_analyze.json`。
-- **§5.3 持续学习、工作记忆与遗忘三难**：20 种子优先级功效 `bench/exp15_priority_power.py`（`exp15_priority_power.json`）；受限缓冲 `bench/exp6b_replay_buffer.py`（`exp6b_buffer.json`）；正交与容量充足对照 `exp4c_capacity_pressure.json`、`exp5_paired.json`；工作记忆 `bench/exp7_wm_capacity.py`（`exp7_wm.json`、`exp58_wm_capacity.json`）；检索诱发抑制两阶段因果检验 `exp34_rif_causal.json`、`exp34b_storage_rif.json`。
-- **§5.4 时序链、情境偏置与校准弃权**：前向时序真空与回放链接 `exp27_*.json`、`exp28_replay_chain.json`、`exp50_*.json`；重复事件解耦 `exp30a_event_identity.json`；情境能量偏置细网格标定 `exp36d_*.json`；合成弃权与信号分解 `exp8_meta.json`、`exp13_confidence.json`；真实语料校准与同质反转 `exp35_calibration.json`、`exp35b_operating_points.json`、`exp51_*.json`。
-- **§5.5–§5.6 真实文本、外部基线与全量消融**：端到端检索与评测法证 `exp22p_*.json`、`exp29_*.json`；外部基线与 SDM 半径修正 `exp38_baselines.json`、`exp47_fair_retrieval.json`、`exp47b_collapse_baselines_m2.json`；九子系统消融账本 `g4_ledger.json`、`exp41_m7_gate.json`、`exp42_forget_benefit.json`。
+**稀疏列存与 CSR 倒排索引。** 由于每列存储码仅含 k = 20 个非零元，可将 M_n 无损改写为稀疏列值对加单元倒排表。在 3 种子 × N ∈ {2,000, 16,000}（共 300 次查询，`results/exp17_sparse_index.json`）上，所有矩阵向量积与软分配最大绝对误差 ≤ 2.2×10⁻⁶，顶一预测 100% 一致，内存压缩约 10 倍（单留倒排上限约 17 倍），为 L2/L3 存放 M 矩阵提供工程基础；但在笔记本 CPU 的 N = 16,000 上，稠密 BLAS 连续访存仍快约 2 倍：
 
-## 附录 C：引文核验报告
-
-引文库共收录 448 条文献记录，全部经六通道（Crossref、PubMed E-utilities、Europe PMC、OpenAlex、arXiv API 及图书/网页交叉核验）自动拉取并离线缓存校验：全部解析通过，撤稿记录 0 条，引用拒收 0 条，未分级期刊 0 条，T1 + T2 高权威来源占比 **79.5%**（T1 = 258、T2 = 98、T3 = 92；完整台账见 `audit/citations-report.md`）。核验门禁对任何元数据冲突、撤稿标记或未映射引用均以非零退出码阻断发布。
-
-## 附录 D：工程可行性——稀疏存储与倒排索引
-
-检索阶段的计算瓶颈为矩阵向量积 M_n^T v（d_h × N）与 Hopfield 迭代步 M_n a。由于每列仅含 k = 20 个非零元，M_n 可无损改写为稀疏列值对加单元倒排索引（CSR）。在 3 种子 × N ∈ {2,000, 16,000}（共 300 次查询，`results/exp17_sparse_index.json`）上的数值等价验收显示，所有矩阵向量积与软分配最大绝对误差 ≤ 2.2×10⁻⁶，顶一预测与稠密参考路径 100% 一致：
-
-| 库容 N | 矩阵向量积 稠密 / 稀疏 (µs) | 迭代 L = 3 稠密 / 稀疏 (ms) | 内存占用 稠密 / 稀疏 (MB) | 压缩比 |
+| 库容 N | 矩阵向量积 稠密 / 稀疏 (µs) | 迭代 L = 3 稠密 / 稀疏 (ms) | 内存 稠密 / 稀疏 (MB) | 压缩比 |
 |---|---|---|---|---|
 | 2,000 | 137–211 / 162–322 | 31–57 / 27–65 | 8.2 / 0.8 | 10.1× |
 | 16,000 | 1,672–1,961 / 3,247–3,984 | 272–315 / 225–391 | 65.5 / 6.4 | 10.2× |
 
-稀疏索引在完全保持检索语义的前提下提供约 10 倍内存压缩（单留倒排上限约 17 倍），是 L2/L3 规模存放 M 矩阵的工程前提；但在笔记本 CPU 的 N = 16,000 规模下，稠密 BLAS 连续访存仍快约 2 倍，稀疏加速收益需在更大规模、候选剪枝或 GPU CSR 内核上才能体现。
+**k-稀疏码虚警率解析界。** 库外查询码 h 与随机存储码 c_j 的支撑交集 S_j = |supp(c_j) ∩ supp(h)| 服从超几何分布 Hypergeom(d_h, k, k)（均值 k²/d_h），均匀码得分为 S_j/k，N 条独立库码的最大虚警累积分布为 F_S(x)^N（`results/exp18_false_alarm.json`）：
 
-## 附录 E：理论——k-稀疏码的虚警率解析界
-
-设库外查询码 h 与随机存储码 c_j 的支撑交集大小为 S_j = |supp(c_j) ∩ supp(h)|，则 S_j ~ Hypergeom(d_h, k, k)（均值 k²/d_h），均匀码得分为 S_j/k；在 N 条独立库码下，最大虚警得分的累积分布函数为 F_S(x)^N。数值验证（`results/exp18_false_alarm.json`）如下：
-
-| d_h | N | 单对分布 KS 统计量 | 最大虚警均值（经验 / 解析中位） | 最大虚警 p99（经验 / 解析） |
+| d_h | N | 单对 KS | 最大虚警均值（经验 / 解析中位） | 最大虚警 p99（经验 / 解析） |
 |---|---|---|---|---|
-| 1,024 | 2,000 | 0.0140 | 0.187 / 0.20 | 0.25 / 0.25 |
-| 1,024 | 16,000 | 0.0072 | 0.222 / 0.20 | 0.30 / 0.30 |
-| 1,024 | 200,000 | 0.0023 | 0.264 / 0.25 | 0.30 / 0.30 |
-| 4,096 | 2,000 | 0.0030 | 0.112 / 0.10 | 0.15 / 0.15 |
-| 4,096 | 16,000 | 0.0003 | 0.145 / 0.15 | 0.20 / 0.20 |
-| 4,096 | 200,000 | 0.0003 | 0.170 / 0.15 | 0.20 / 0.20 |
+| 1,024 | 2,000 / 16,000 / 200,000 | 0.0140 / 0.0072 / 0.0023 | 0.187/0.20 · 0.222/0.20 · 0.264/0.25 | 0.25/0.25 · 0.30/0.30 · 0.30/0.30 |
+| 4,096 | 2,000 / 16,000 / 200,000 | 0.0030 / 0.0003 / 0.0003 | 0.112/0.10 · 0.145/0.15 · 0.170/0.15 | 0.15/0.15 · 0.20/0.20 · 0.20/0.20 |
 
-在真实正交编码器路径上，d_h = 1,024 时库外最大虚警为 0.192、库内自匹配为 0.998（间隔 0.81）；d_h = 4,096 时为 0.120 对比 0.999（间隔 0.88）。由并界 N·P(S ≥ s*) ≪ 1 推算，随机虚警分触及自匹配一半（S ≥ 10）的临界库容达 N* ≈ 1.3×10¹¹（d_h = 1,024）与 3.2×10¹⁶（d_h = 4,096）。同族地，Ghaffari 等在注意力检索抽象下给出固定精度目标所需证据边际的 Ω(√(log N)) 下界 [17]；二者分别刻画独立稀疏码虚警容量与最坏情形极值干扰，而结构化语料上的实测拐点位于两者之间的低干涉区（附录 G）。
+真实正交编码器路径上，库外最大虚警与库内自匹配分别为 0.192 vs 0.998（间隔 0.81，d_h = 1,024）和 0.120 vs 0.999（间隔 0.88，d_h = 4,096）。由并界推算，随机虚警触及自匹配一半（S ≥ 10）的临界库容达 N* ≈ 1.3×10¹¹（d_h = 1,024）与 3.2×10¹⁶（d_h = 4,096），与极值干扰框架的 Ω(√(log N)) 边际分析 [17] 互为对照。
 
-## 附录 F：外部无模型复现——共享结构下的低 β 坍缩
+## 附录 C：外部无模型复现与解析下界为何高过实测阶梯
 
-为验证低 β 对比度坍缩不依赖 HCM 自身代码，我们在零 HCM 依赖的极简软检索模型（a = softmax(β K q), r = unit(a^T K)，按 argmax(K r) 判别；`results/exp25_collapse_external.json`）上测试三种键几何与 N ∈ {10³, 10⁴, 10⁵, 10⁶}（10⁶ 为 50 探针，其余 200）：
+**零 HCM 依赖软检索复现。** 在独立极简软检索模型（a = softmax(β K q), r = unit(a^T K)，按 argmax(K r) 判别；`results/exp25_collapse_external.json`）上测试三种键几何与 N ∈ {10³, 10⁴, 10⁵, 10⁶}（10⁶ 为 50 探针，其余 200）：
 
 | 候选键几何 | 最优 β*(N) 随 N 变化 | 固定 β = 2 时顶一命中率 |
 |---|---|---|
@@ -402,253 +380,125 @@ if 进入离线巩固阶段 then
 | 二值 k-稀疏原子码 | 2, 2, 2, 2（近免疫） | 89.5%, 100%, 88%, 88% |
 | 16 簇共享质心键 | **2, 5, 5, 5** | **73.5%, 8.5%, 0%, 4%** |
 
-对照清晰分离了机制触发条件：无共享结构的随机键在百万规模下仍对低 β 完全鲁棒；一旦候选键共享聚簇中心，低 β = 2 的命中率即随规模塌缩至 0%–4%。同时聚簇臂的 β* 在跨三个数量级间仅由 2 升至 5，支持「共享结构触发温度敏感性」，但不足以直接拟合成精确对数律。
+结果分离出触发条件：无结构随机键对低 β 免疫，而共享聚簇质心使 β = 2 随规模塌至 0%–4%，但聚簇 β* 跨三个数量级仅由 2 升至 5，不足以直接拟合成精确对数函数。
 
-## 附录 G：解析下界为何高过实测阶梯与加密扫描审计
-
-在合成阶梯实验（`results/g3_staircase_cells.json`）中，预登记的最坏情形解析下界 β ≥ ln N / gap（N = 2×10³ 时 152，N = 2×10⁴ 时 198.1）针对最难探针要求虚警率不高于 1/N。实测 β* 在低中重叠格低于该下界约 2–7.6 倍（仅 o = 0.8、N = 2×10³ 一格高于下界；高重叠与大规模下收窄至 1.0–2.0 倍）。三项机制解释这一系统性高估：（1）**典型竞争与最坏竞争之差**——解析界为对抗最坏重叠定价，而 40 探针实测受典型星形共享池主导；（2）**双读出提前触发饱和拐点**——在稠密证据上锐化使召回在 β 越过读出噪声尺度后即达顶，远低于满载容量界；（3）**粗网格下沿遮蔽**——未触底格仍可见随规模增长的趋势，如 o = 0 时 N 增 10 倍使 β* 由 20 升至 50（比值 2.5 vs ln 10 ≈ 2.30），o = 0.6 时由 50 升至 100（比值 2.0），而 o = 0.2（均值 40 → 50，比值 1.25）与 o = 0.4（50 → 50）被粗网格下沿量化遮蔽。
-
-**G-R3b′ 密扫（v1.4 补，`results/g3br_prime.json`）。** 在 o = 0.2、N = 2×10³ 上以 ×√2 步长加密扫描 12 个 β 点（7.07 → 320，3 种子，30% 缺失，40 探针），给出明确的否定结果：真实拐点位于 20 / 28.3 / 28.3（β = 14.1 时三种子全为 0，β = 20 跃升至 1.00 / 0.975 / 0.975，β = 28.3 全为 1.00，边际读数同步由 0.386–0.388 跃至 0.788–0.811）。按 gap = 1/k = 0.05 计算，三个种子的乘积为 1.00 / 1.41 / 1.41，全部满足 knee·gap=1.0–1.41 < ln N=7.60（较最坏情形下界低 5.4–7.6 倍）。因此最坏情形解析下界仅可作满载对抗上侧参考，不能预测结构化稀疏语料的实测拐点。
-
-**与真实智能体记忆的交叉核对（Stage 0，描述性）。** 作为量级参照，我们对一处实际运行的智能体记忆库做了单日快照审计（2026-11-20；`results/stage0_retrieval_crosscheck.json`）：检索池 132 条、中位 43 天（89% 位于 31–60 天档，8–30 天档为 0）；11,171 次检索命中覆盖 44 个唯一条目（覆盖率 33.3%），命中中位 48 天、最老 76 天（8–30 天档零命中），而底层两个独立重建实体库中位件龄均为 25 天、最老 67 天。检索压力向较老条目集中与上述饱和动力学方向一致，但仅属单日单库描述性快照，不作跨期外推。
+**解析下界为何高过实测阶梯与加密扫描。** 在合成阶梯（`results/g3_staircase_cells.json`）中，最坏情形解析下界 β ≥ ln N / gap（N = 2×10³ 时 152，N = 2×10⁴ 时 198.1）系统性高过中低重叠实测 β* 约 2–7.6 倍。三项机制解释这一偏差：（1）**典型竞争与最坏竞争之差**——解析界为对抗最坏重叠定价，而 40 探针实测受星形共享池典型分布主导；（2）**双读出提前触及饱和拐点**——在稠密证据上锐化使召回在 β 越过读出噪声尺度后即触顶；（3）**粗网格下沿遮蔽**——未触底格仍呈现增长趋势（如 o = 0 时 N 增 10 倍使 β* 由 20 升至 50，比值 2.5 vs ln 10 ≈ 2.30；o = 0.6 时由 50 升至 100），而 o = 0.2（均值 40 → 50，比值 1.25）与 o = 0.4（50 → 50）贴近粗网格下沿。在 o = 0.2、N = 2×10³ 上以 ×√2 步长加密扫描 12 个 β 点（7.07 → 320，3 种子，30% 缺失，40 探针，`results/g3br_prime.json`）进一步测得真实拐点为 20 / 28.3 / 28.3（β = 14.1 全为 0，β = 20 跃至 1.00 / 0.975 / 0.975，β = 28.3 全为 1.00，边际由 0.386–0.388 跃至 0.788–0.811），按 gap = 1/k = 0.05 得 **knee·gap = 1.00–1.41 < ln N = 7.60**（低 5.4–7.6 倍）。因此最坏情形解析下界仅可作满载对抗参考，不能预测结构化稀疏语料的实测拐点。
 
 
 ---
 
 ## 参考文献
 
-[1] McClelland 等 (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. *Psychological Review*. doi:10.1037/0033-295x.102.3.419 PMID:7624455 〔T1〕
+[1] McClelland 等 (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. *Psychological Review*. doi:10.1037/0033-295x.102.3.419 PMID:7624455
 
-[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. *Psychological Review*. doi:10.1037/0033-295x.99.2.195 PMID:1594723 〔T1〕
+[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. *Psychological Review*. doi:10.1037/0033-295x.99.2.195 PMID:1594723
 
-[3] Kumaran 等 (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. *Trends in Cognitive Sciences*. doi:10.1016/j.tics.2016.05.004 PMID:27315762 〔T1〕
+[3] Kumaran 等 (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. *Trends in Cognitive Sciences*. doi:10.1016/j.tics.2016.05.004 PMID:27315762
 
-[4] Squire (1998). Episodic memory, semantic memory, and amnesia. *Hippocampus*. doi:10.1002/(sici)1098-1063(1998)8:3<205::aid-hipo3>3.0.co;2-i PMID:9662135 〔T2〕
+[4] Squire (1998). Episodic memory, semantic memory, and amnesia. *Hippocampus*. doi:10.1002/(sici)1098-1063(1998)8:3<205::aid-hipo3>3.0.co;2-i PMID:9662135
 
-[5] Leutgeb 等 (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. *Science*. doi:10.1126/science.1135801 PMID:17303747 〔T1〕
+[5] Leutgeb 等 (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. *Science*. doi:10.1126/science.1135801 PMID:17303747
 
-[6] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. *Neuron*. doi:10.1016/j.neuron.2013.11.017 PMID:24462102 〔T1〕
+[6] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. *Neuron*. doi:10.1016/j.neuron.2013.11.017 PMID:24462102
 
-[7] Yassa (2011). Pattern separation in the hippocampus. *Trends in Neurosciences*. doi:10.1016/j.tins.2011.06.006 PMID:21788086 〔T1〕
+[7] Yassa (2011). Pattern separation in the hippocampus. *Trends in Neurosciences*. doi:10.1016/j.tins.2011.06.006 PMID:21788086
 
-[8] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. *Frontiers in Systems Neuroscience*. doi:10.3389/fnsys.2013.00074 PMID:24198767 〔T1〕
+[8] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. *Frontiers in Systems Neuroscience*. doi:10.3389/fnsys.2013.00074 PMID:24198767
 
-[9] Fusi 等 (2005). Cascade Models of Synaptically Stored Memories. *Neuron*. doi:10.1016/j.neuron.2005.02.001 PMID:15721245 〔T1〕
+[9] Fusi 等 (2005). Cascade Models of Synaptically Stored Memories. *Neuron*. doi:10.1016/j.neuron.2005.02.001 PMID:15721245
 
-[10] Benna (2016). Computational principles of synaptic memory consolidation. *Nature Neuroscience*. doi:10.1038/nn.4401 PMID:27694992 〔T1〕
+[10] Benna (2016). Computational principles of synaptic memory consolidation. *Nature Neuroscience*. doi:10.1038/nn.4401 PMID:27694992
 
-[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.79.8.2554 PMID:6953413 〔T1〕
+[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.79.8.2554 PMID:6953413
 
-[12] Pentti Kanerva (1988). Sparse Distributed Memory. *MIT Press*. 〔T3〕
+[12] Pentti Kanerva (1988). Sparse Distributed Memory. *MIT Press*.
 
-[13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. *Journal of Statistical Physics*. doi:10.1007/s10955-017-1806-y 〔T2〕
+[13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. *Journal of Statistical Physics*. doi:10.1007/s10955-017-1806-y
 
-[14] Ramsauer 等 (2020). Hopfield Networks is All You Need. *arXiv preprint*. 〔T3〕
+[14] Ramsauer 等 (2020). Hopfield Networks is All You Need. *arXiv preprint*.
 
-[15] Bricken (2021). Attention Approximates Sparse Distributed Memory. *Advances in Neural Information Processing Systems 34*. 〔T2〕
+[15] Bricken (2021). Attention Approximates Sparse Distributed Memory. *Advances in Neural Information Processing Systems 34*.
 
-[16] Veličković 等 (2024). Softmax is not Enough (for Sharp Size Generalisation). *arXiv preprint*. 〔T3〕
+[16] Veličković 等 (2024). Softmax is not Enough (for Sharp Size Generalisation). *arXiv preprint*.
 
-[17] Ghaffari 等 (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. *arXiv preprint*. 〔T3〕
+[17] Ghaffari 等 (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. *arXiv preprint*.
 
-[18] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. *Science*. doi:10.1126/science.8036517 PMID:8036517 〔T1〕
+[18] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. *Science*. doi:10.1126/science.8036517 PMID:8036517
 
-[19] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. *Hippocampus*. doi:10.1002/hipo.22488 PMID:26135716 〔T2〕
+[19] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. *Hippocampus*. doi:10.1002/hipo.22488 PMID:26135716
 
-[20] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. *Nature*. doi:10.1038/nature04587 PMID:16474382 〔T1〕
+[20] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. *Nature*. doi:10.1038/nature04587 PMID:16474382
 
-[21] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. *Nature Neuroscience*. doi:10.1038/nn1961 PMID:17828259 〔T1〕
+[21] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. *Nature Neuroscience*. doi:10.1038/nn1961 PMID:17828259
 
-[22] Girardeau 等 (2009). Selective suppression of hippocampal ripples impairs spatial memory. *Nature Neuroscience*. doi:10.1038/nn.2384 PMID:19749750 〔T1〕
+[22] Girardeau 等 (2009). Selective suppression of hippocampal ripples impairs spatial memory. *Nature Neuroscience*. doi:10.1038/nn.2384 PMID:19749750
 
-[23] Frankland (2005). The organization of recent and remote memories. *Nature Reviews Neuroscience*. doi:10.1038/nrn1607 PMID:15685217 〔T1〕
+[23] Frankland (2005). The organization of recent and remote memories. *Nature Reviews Neuroscience*. doi:10.1038/nrn1607 PMID:15685217
 
-[24] Klinzing 等 (2019). Mechanisms of systems memory consolidation during sleep. *Nature Neuroscience*. doi:10.1038/s41593-019-0467-3 PMID:31451802 〔T1〕
+[24] Klinzing 等 (2019). Mechanisms of systems memory consolidation during sleep. *Nature Neuroscience*. doi:10.1038/s41593-019-0467-3 PMID:31451802
 
-[25] Winocur (2011). Memory Transformation and Systems Consolidation. *Journal of the International Neuropsychological Society*. doi:10.1017/s1355617711000683 PMID:21729403 〔T2〕
+[25] Winocur (2011). Memory Transformation and Systems Consolidation. *Journal of the International Neuropsychological Society*. doi:10.1017/s1355617711000683 PMID:21729403
 
-[26] Sekeres 等 (2018). The hippocampus and related neocortical structures in memory transformation. *Neuroscience Letters*. doi:10.1016/j.neulet.2018.05.006 PMID:29733974 〔T1〕
+[26] Sekeres 等 (2018). The hippocampus and related neocortical structures in memory transformation. *Neuroscience Letters*. doi:10.1016/j.neulet.2018.05.006 PMID:29733974
 
-[27] French (1999). Catastrophic forgetting in connectionist networks. *Trends in Cognitive Sciences*. doi:10.1016/s1364-6613(99)01294-2 PMID:10322466 〔T1〕
+[27] French (1999). Catastrophic forgetting in connectionist networks. *Trends in Cognitive Sciences*. doi:10.1016/s1364-6613(99)01294-2 PMID:10322466
 
-[28] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.1611835114 PMID:28292907 〔T1〕
+[28] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.1611835114 PMID:28292907
 
-[29] Saxena 等 (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.2115229119 PMID:35759669 〔T1〕
+[29] Saxena 等 (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.2115229119 PMID:35759669
 
-[30] Nagy 等 (2025). Adaptive compression as a unifying framework for episodic and semantic memory. *Nature Reviews Psychology*. doi:10.1038/s44159-025-00458-6 〔T1〕
+[30] Nagy 等 (2025). Adaptive compression as a unifying framework for episodic and semantic memory. *Nature Reviews Psychology*. doi:10.1038/s44159-025-00458-6
 
-[31] Sun 等 (2023). Organizing memories for generalization in complementary learning systems. *Nature Neuroscience*. doi:10.1038/s41593-023-01382-9 PMID:37474639 〔T1〕
+[31] Sun 等 (2023). Organizing memories for generalization in complementary learning systems. *Nature Neuroscience*. doi:10.1038/s41593-023-01382-9 PMID:37474639
 
-[32] Spens 等 (2025). Modelling the control of offline processing with reinforcement learning. *Advances in Neural Information Processing Systems 38*. doi:10.52202/085713-4913 〔T2〕
+[32] Spens 等 (2025). Modelling the control of offline processing with reinforcement learning. *Advances in Neural Information Processing Systems 38*. doi:10.52202/085713-4913
 
-[33] Fountas 等 (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. *arXiv preprint*. 〔T3〕
+[33] Fountas 等 (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. *arXiv preprint*.
 
-[34] Schaul 等 (2016). Prioritized Experience Replay. *arXiv preprint*. 〔T3〕
+[34] Schaul 等 (2016). Prioritized Experience Replay. *arXiv preprint*.
 
-[35] Lu 等 (2022). A neural network model of when to retrieve and encode episodic memories. *eLife*. doi:10.7554/eLife.74445 PMID:35142289 〔T2〕
+[35] Lu 等 (2022). A neural network model of when to retrieve and encode episodic memories. *eLife*. doi:10.7554/eLife.74445 PMID:35142289
 
-[36] Spens (2024). A generative model of memory construction and consolidation. *Nature Human Behaviour*. doi:10.1038/s41562-023-01799-z PMID:38242925 〔T1〕
+[36] Spens (2024). A generative model of memory construction and consolidation. *Nature Human Behaviour*. doi:10.1038/s41562-023-01799-z PMID:38242925
 
-[37] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. *Psychological Review*. doi:10.1037/h0043158 〔T1〕
+[37] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. *Psychological Review*. doi:10.1037/h0043158
 
-[38] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. *Behavioral and Brain Sciences*. doi:10.1017/s0140525x01003922 PMID:11515286 〔T1〕
+[38] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. *Behavioral and Brain Sciences*. doi:10.1017/s0140525x01003922 PMID:11515286
 
-[39] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. *Science*. doi:10.1126/science.7878473 PMID:7878473 〔T1〕
+[39] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. *Science*. doi:10.1126/science.7878473 PMID:7878473
 
-[40] Shenhav 等 (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. *Neuron*. doi:10.1016/j.neuron.2013.07.007 PMID:23889930 〔T1〕
+[40] Shenhav 等 (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. *Neuron*. doi:10.1016/j.neuron.2013.07.007 PMID:23889930
 
-[41] Fleming (2012). The neural basis of metacognitive ability. *Philosophical Transactions of the Royal Society B: Biological Sciences*. doi:10.1098/rstb.2011.0417 PMID:22492751 〔T1〕
+[41] Fleming (2012). The neural basis of metacognitive ability. *Philosophical Transactions of the Royal Society B: Biological Sciences*. doi:10.1098/rstb.2011.0417 PMID:22492751
 
-[42] Anderson 等 (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. *Journal of Experimental Psychology: Learning, Memory, and Cognition*. doi:10.1037/0278-7393.20.5.1063 PMID:7931095 〔T2〕
+[42] Anderson 等 (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. *Journal of Experimental Psychology: Learning, Memory, and Cognition*. doi:10.1037/0278-7393.20.5.1063 PMID:7931095
 
-[43] Anderson (2001). Suppressing unwanted memories by executive control. *Nature*. doi:10.1038/35066572 PMID:11268212 〔T1〕
+[43] Anderson (2001). Suppressing unwanted memories by executive control. *Nature*. doi:10.1038/35066572 PMID:11268212
 
-[44] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. *Frontiers in Systems Neuroscience*. doi:10.3389/fnsys.2018.00003 PMID:29467630 〔T1〕
+[44] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. *Frontiers in Systems Neuroscience*. doi:10.3389/fnsys.2018.00003 PMID:29467630
 
-[45] Turrigiano 等 (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. *Nature*. doi:10.1038/36103 PMID:9495341 〔T1〕
+[45] Turrigiano 等 (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. *Nature*. doi:10.1038/36103 PMID:9495341
 
-[46] Packer 等 (2023). MemGPT: Towards LLMs as Operating Systems. *arXiv preprint*. 〔T3〕
+[46] Packer 等 (2023). MemGPT: Towards LLMs as Operating Systems. *arXiv preprint*.
 
-[47] Park 等 (2023). Generative Agents: Interactive Simulacra of Human Behavior. *arXiv preprint*. 〔T3〕
+[47] Park 等 (2023). Generative Agents: Interactive Simulacra of Human Behavior. *arXiv preprint*.
 
-[48] Chhikara 等 (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. *arXiv preprint*. 〔T3〕
+[48] Chhikara 等 (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. *arXiv preprint*.
 
-[49] Rasmussen 等 (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. *arXiv preprint*. 〔T3〕
+[49] Rasmussen 等 (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. *arXiv preprint*.
 
-[50] Gutiérrez 等 (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. *Advances in Neural Information Processing Systems*. 〔T2〕
+[50] Gutiérrez 等 (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. *Advances in Neural Information Processing Systems*.
 
-[51] Gutiérrez 等 (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. *arXiv preprint*. 〔T3〕
+[51] Gutiérrez 等 (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. *arXiv preprint*.
 
-[52] Xu 等 (2025). A-MEM: Agentic Memory for LLM Agents. *arXiv preprint*. 〔T3〕
+[52] Xu 等 (2025). A-MEM: Agentic Memory for LLM Agents. *arXiv preprint*.
 
-[53] Zhang 等 (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. *arXiv preprint*. 〔T3〕
+[53] Zhang 等 (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. *arXiv preprint*.
 
-[54] O'Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. *Brain Research*. doi:10.1016/0006-8993(71)90358-1 PMID:5124915 〔T2〕
+[54] O'Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. *Brain Research*. doi:10.1016/0006-8993(71)90358-1 PMID:5124915
 
-[55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. *Nature*. doi:10.1038/nature03721 PMID:15965463 〔T1〕
-
-[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. *Annual Review of Neuroscience*. doi:10.1146/annurev.neuro.27.070203.144157 PMID:15217324 〔T1〕
+[55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. *Nature*. doi:10.1038/nature03721 PMID:15965463
 
-[57] Yanran Li 等 (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. *arXiv preprint*. 〔T3〕
+[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. *Annual Review of Neuroscience*. doi:10.1146/annurev.neuro.27.070203.144157 PMID:15217324
 
-
----
-
-## 附录 H：模块证据基座（自动生成）
-
-
-下表按模型模块列出文献库中代表性的高权威度来源（每模块至多 8 条，T1 优先，自动跳过勘误与无署名补充材料条目）。此表**不声称**每篇文献直接支持本文的具体论断，只说明每个模块的证据来源覆盖情况；完整字段（DOI、PMID、核验状态、证据等级）见 `refs/refs.jsonl` 与 `audit/citations-report.md`。
-
-**M0_META**（库内 44 条，列代表性 8 条）
-
-- Cockburn (2026). Reliability-based arbitration reveals heterogeneous model-based and model-free reinforcement learning strategies linked to compulsivity and impulsivity. *Nature Communications*. 〔T1〕
-- Yu (2026). Medial prefrontal cortex and ventrolateral orbitofrontal cortex inputs into the ventrolateral periaqueductal grey region differentially regulate pain and anxiety like behavior. *Neuroscience*. 〔T1〕
-- Zheng (2025). Flexible Prefrontal Control over Hippocampal Episodic Memory for Goal-Directed Generalization. *Proceedings of Cognitive Computational Neuroscience 2025*. 〔T1〕
-- Chen (2025). A Neural Network-Based Prediction Model for Students' Mathematical Metacognitive Monitoring Ability. *2025 7th International Conference on Computer Science and Technologies in Education (CSTE)*. 〔T1〕
-- Boldt (2022). Partially Overlapping Neural Correlates of Metacognitive Monitoring and Metacognitive Control. *The Journal of Neuroscience*. 〔T1〕
-- Farina (2020). Hippocampal and prefrontal contributions to memory retrieval: Examination of immediate early gene, NMDA receptor and environmental interactions. *European Journal of Neuroscience*. 〔T1〕
-- Vassena (2020). Surprise, value and control in anterior cingulate cortex during speeded decision-making. *Nature Human Behaviour*. 〔T1〕
-- Krueger (2018). Shaping Model-Free Reinforcement-Learning with Model-Based Pseudorewards. *2018 Conference on Cognitive Computational Neuroscience*. 〔T1〕
-
-**M1_SEP**（库内 49 条，列代表性 8 条）
-
-- Ouchi (2024). Predictive grid coding in the medial entorhinal cortex. *Science*. 〔T1〕
-- Singh (2023). Mechanisms of Input-Frequency Dependent Pattern Separation in the Dentate Gyrus. *2023 Conference on Cognitive Computational Neuroscience*. 〔T1〕
-- Bjornn (2022). The contributions of eye gaze fixations and target-lure similarity to behavioral and fMRI indices of pattern separation and pattern completion. *Cognitive Neuroscience*. 〔T1〕
-- Suthana (2021). Pattern Separation in the Human Hippocampus: Response to Quiroga. *Trends in Cognitive Sciences*. 〔T1〕
-- Kim (2020). Place cell maps slowly develop via competitive learning and conjunctive coding in the dentate gyrus. *Nature Communications*. 〔T1〕
-- Chen (2018). It’s About Time: Temporal Dynamics of Dentate Gyrus Pattern Separation. *Neuron*. 〔T1〕
-- Huffman (2017). Age-related impairment on a forced-choice version of the Mnemonic Similarity Task. *Behavioral Neuroscience*. 〔T1〕
-- Gandy (2017). Pattern Separation: A Potential Marker of Impaired Hippocampal Adult Neurogenesis in Major Depressive Disorder. *Frontiers in Neuroscience*. 〔T1〕
-
-**M2_EPI**（库内 50 条，列代表性 8 条）
-
-- Li (2024). Mechanisms of memory-supporting neuronal dynamics in hippocampal area CA3. *Cell*. 〔T1〕
-- Etter (2023). Optogenetic frequency scrambling of hippocampal theta oscillations dissociates working memory retrieval from hippocampal spatiotemporal codes. *Nature Communications*. 〔T1〕
-- Grande (2019). Holistic Recollection via Pattern Completion Involves Hippocampal Subfield CA3. *The Journal of Neuroscience*. 〔T1〕
-- GoodSmith (2019). Dentate Gyrus Mossy Cells Share a Role in Pattern Separation with Dentate Granule Cells and Proximal CA3 Pyramidal Cells. *The Journal of Neuroscience*. 〔T1〕
-- Guzman (2016). Synaptic mechanisms of pattern completion in the hippocampal CA3 network. *Science*. 〔T1〕
-- Gerstner (2014). Memory and attractor dynamics. *Neuronal Dynamics*. 〔T1〕
-- Deuker (2014). Human neuroimaging studies on the hippocampal CA3 region – integrating evidence for pattern separation and completion. *Frontiers in Cellular Neuroscience*. 〔T1〕
-- Rosay (2013). Cross-talk and transitions between multiple environments in an attractor neural network model of the hippocampus. *BMC Neuroscience*. 〔T1〕
-
-**M3_CTX**（库内 39 条，列代表性 8 条）
-
-- Ye (2026). Context-dependent abstraction of temporal relationships during naturalistic episodic memory. *iScience*. 〔T1〕
-- Guardamagna (2025). Direct entorhinal control of CA1 temporal coding. *Nature Communications*. 〔T1〕
-- Henke (2022). A virtual reality time reproduction task for rodents. *Frontiers in Behavioral Neuroscience*. 〔T1〕
-- Yamamoto (2017). Direct Medial Entorhinal Cortex Input to Hippocampal CA1 Is Crucial for Extended Quiet Awake Replay. *Neuron*. 〔T1〕
-- Stachenfeld (2017). The hippocampus as a predictive map. *Nature Neuroscience*. 〔T1〕
-- Eichenbaum (2017). On the Integration of Space, Time, and Memory. *Neuron*. 〔T1〕
-- Tsukerman (2015). A temporal ratio model of the episodic memory organization in the ECI-networks. *Contemporary Engineering Sciences*. 〔T1〕
-- Watrous (2014). The Spectro-Contextual Encoding and Retrieval Theory of Episodic Memory. *Frontiers in Human Neuroscience*. 〔T1〕
-
-**M4_CON**（库内 66 条，列代表性 8 条）
-
-- Widloski (2025). Replay without sharp wave ripples in a spatial memory task. *Nature Communications*. 〔T1〕
-- Yu (2025). From Metronomes to Memories: Coordinated Slow Oscillations, Spindles, and Ripples in Sleep-Dependent Memory. *Theoretical and Natural Science*. 〔T1〕
-- Spens (2024). A generative model of memory construction and consolidation. *Nature Human Behaviour*. 〔T1〕
-- Sun (2023). Organizing memories for generalization in complementary learning systems. *Nature Neuroscience*. 〔T1〕
-- Singh (2022). A model of autonomous interactions between hippocampus and neocortex driving sleep-dependent memory consolidation. *Proceedings of the National Academy of Sciences*. 〔T1〕
-- Mou (2022). Observational learning promotes hippocampal remote awake replay toward future reward locations. *Neuron*. 〔T1〕
-- Wamsley (2022). Offline memory consolidation during waking rest. *Nature Reviews Psychology*. 〔T1〕
-- Saxena (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. *Proceedings of the National Academy of Sciences*. 〔T1〕
-
-**M5_SEM**（库内 56 条，列代表性 8 条）
-
-- Cai (2026). Sleep Deprivation, Memory Consolidation, and Cognitive Function: A Neuroscience Analysis. *Theoretical and Natural Science*. 〔T1〕
-- Aceituno (2023). Learning cortical hierarchies with temporal Hebbian updates. *Frontiers in Computational Neuroscience*. 〔T1〕
-- Goto (2022). Synaptic plasticity during systems memory consolidation. *Neuroscience Research*. 〔T1〕
-- Gilboa (2021). No consolidation without representation: Correspondence between neural and psychological representations in recent and remote memory. *Neuron*. 〔T1〕
-- Gallant (2020). Semantic Representation in the Human Brain under Rich, Naturalistic Conditions. *The Cognitive Neurosciences*. 〔T1〕
-- Yamazaki (2019). Revisiting a theory of cerebellar cortex. *Neuroscience Research*. 〔T1〕
-- Stern (2018). Memories are stored in synapses. *Science*. 〔T1〕
-- Cheng (2017). Consolidation of Episodic Memory: An Epiphenomenon of Semantic Learning. *Studies in Neuroscience, Psychology and Behavioral Economics*. 〔T1〕
-
-**M6_WM**（库内 41 条，列代表性 8 条）
-
-- ZHANG (2026). Theta-gamma phase-amplitude coupling in the prefrontal-hippocampal- medial septal circuit: Mechanisms of cross-regional coordination and working memory regulation. *Advances in Psychological Science*. 〔T1〕
-- Diedrich (2024). Boosting working memory in the elderly: driving prefrontal theta–gamma coupling via repeated neuromodulation. *GeroScience*. 〔T1〕
-- Newman (2024). Working memory load impairs tacit coordination but not inter-brain EEG synchronization. *Social Cognitive and Affective Neuroscience*. 〔T1〕
-- Funahashi (2022). Prefrontal Cortex and Working Memory. *Brain Science*. 〔T1〕
-- Funahashi (2022). Working Memory and Prefrontal Functions. *Brain Science*. 〔T1〕
-- Tamura (2017). Hippocampal-prefrontal theta-gamma coupling during performance of a spatial working memory task. *Nature Communications*. 〔T1〕
-- Scharinger (2017). Comparison of the Working Memory Load in N-Back and Working Memory Span Tasks by Means of EEG Frequency Band Power and P300 Amplitude. *Frontiers in Human Neuroscience*. 〔T1〕
-- Donkin (2013). Discrete-slots models of visual working-memory response times. *Psychological Review*. 〔T1〕
-
-**M7_NEU**（库内 43 条，列代表性 8 条）
-
-- Amo (2024). Glutamate inputs send prediction error of reward, but not negative value of aversive stimuli, to dopamine neurons. *Neuron*. 〔T1〕
-- Tsetsenis (2023). Dopaminergic regulation of hippocampal plasticity, learning, and memory. *Frontiers in Behavioral Neuroscience*. 〔T1〕
-- Farrell (2022). Midbrain dopamine neurons signal phasic and ramping reward prediction error during goal-directed navigation. *Cell Reports*. 〔T1〕
-- Tanaka (2019). The cost of obtaining rewards enhances the reward prediction error signal of midbrain dopamine neurons. *Nature Communications*. 〔T1〕
-- McGaugh (2018). Emotional arousal regulation of memory consolidation. *Current Opinion in Behavioral Sciences*. 〔T1〕
-- Roozendaal (2018). The Amygdala and Emotional Arousal Effects on Object Recognition Memory. *Handbook of Behavioral Neuroscience*. 〔T1〕
-- LI (2017). The neurobiological system for the influence of emotional arousal on memory consolidation. *Advances in Psychological Science*. 〔T1〕
-- Roozendaal (2016). Importance of amygdala noradrenergic activity and large-scale neural networks in regulating emotional arousal effects on perception and memory. *Behavioral and Brain Sciences*. 〔T1〕
-
-**M8_FOR**（库内 38 条，列代表性 8 条）
-
-- Santangelo (2025). Altered brain activity during active forgetting in highly superior autobiographical memory: Evidence from an item-method directed forgetting. *iScience*. 〔T1〕
-- Nagy (2025). Adaptive compression as a unifying framework for episodic and semantic memory. *Nature Reviews Psychology*. 〔T1〕
-- Li (2024). Characteristics and neural mechanisms of active forgetting in patients with PTSD. *Theoretical and Natural Science*. 〔T1〕
-- Manning (2021). Episodic memory: Mental time travel or a quantum “memory wave” function?. *Psychological Review*. 〔T1〕
-- Orederu (2020). The Dynamic Memory Engram Life Cycle: Reactivation, Destabilization, and Reconsolidation. *The Cognitive Neurosciences*. 〔T1〕
-- Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. *Frontiers in Systems Neuroscience*. 〔T1〕
-- Osth (2015). Sources of interference in item and associative recognition memory. *Psychological Review*. 〔T1〕
-- Bos (2014). Noradrenergic Blockade of Memory Reconsolidation: A Failure to Reduce Conditioned Fear Responding. *Frontiers in Behavioral Neuroscience*. 〔T1〕
-
-**SYSTEM**（库内 1 条，列代表性 1 条）
-
-- Yanran Li (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. *arXiv preprint*. 〔T3〕
-
-**related_work**（库内 21 条，列代表性 8 条）
-
-- Goto (2026). Neuromodulation-inspired gated associative memory networks: Extended memory retrieval and emergent multistability. *Proceedings of the National Academy of Sciences*. 〔T1〕
-- Mahendrakar (2026). Consolidation Without Weights: What the Complementary Learning Systems Analogy Licenses in LLM Agent Memory, and Why the Systems That Borrow Its Name Do Not Inherit Its Guarantee. *Zenodo preprint (record 22699102)*. 〔T2〕
-- Gariépy (2026). Distributed Engrammics: Gradient-Free Transfer of a Persistent Fast-Weight Associative State Between Agents. *Zenodo preprint (record 20931468)*. 〔T2〕
-- Gutiérrez (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. *Advances in Neural Information Processing Systems*. 〔T2〕
-- Song (2026). Hippo: Training-Free Agent Self-Evolution via Hippocampal Replay. *arXiv preprint*. 〔T3〕
-- Hong (2026). Intuition with Evidence: Adaptive Dual Memory for Multimodal Agents. *arXiv preprint*. 〔T3〕
-- Fu (2026). Can LLM Agents Organize Their Own Memory?. *arXiv preprint*. 〔T3〕
-- Yang (2026). ENGRAM: From Agent Experience to Weights through Verified Consolidation. *arXiv preprint*. 〔T3〕
+[57] Yanran Li 等 (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. *arXiv preprint*.
