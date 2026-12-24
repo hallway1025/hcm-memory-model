@@ -1,5 +1,5 @@
 # HCM deliverables SHA256 manifest
-# generated: 2026-12-24T12:38:19+00:00
+# generated: 2026-12-24T13:17:17+00:00
 # files: 620
 # scope: project deliverables only (src/bench/results/tools/refs/tests/docs/repro/paper/audit/notes + README.md);
 #        third-party virtualenvs and OS caches are excluded by construction
@@ -192,8 +192,8 @@ c0387caddaebaf1a2eea5b1e7d3ebc9a17653e3f277c27e873116006a101ef2f  notes/lit/SURV
 9962b16874b22037679e57dcc4377d944f07ad013b971a66288e6a3b0522657b  notes/lit/llm-memory-systems-routes.md
 8331dc238286b82c45db9963108960d4edf0f8c3f91e1cc75101e07343a45bff  notes/section417-draft.md
 b40888f9af7054ffad467f3ed03f307687ba673055b9568661535cd5481bd45c  notes/section418-draft.md
-026f0c3089dfb8060e5ed56269caea88067318bbc73bbbd9473db4e1fb675b54  paper/PAPER.md
-f4791be76d1975c386966daadabc414ebc83796dc55c371a1df94ec0b06d0603  paper/PAPER_EN.md
+0f0022220adb39f5287219ae30e165febcf172c095eb7eeffb1ab2d8678bcd95  paper/PAPER.md
+6a52e1d766b2c28fdafd61051f1c0b678b01057e462749618cc02dc520e2bb1b  paper/PAPER_EN.md
 162d8f523067355d455105b166ef60d7b27d6c8bc08510815b0f9d794a119dfc  paper/figures/fig1_architecture.png
 ce4a44617d0ec91fc7f8329e665b64c53309328197e233f0c449ee918962dfc0  paper/figures/fig2_separation.png
 98e5c5eb7d3bf1a1f9deafc5b292c8192c17521078a54ec1f747dc0502102d93  paper/figures/fig3_capacity.png
@@ -602,14 +602,14 @@ c9d85c11a396ae0f5b3152ab59d45ca8471f2030842718e1e96b080d4c7a7f2e  tests/verify_r
 67c32811ad3168e9aa3614945fcd6ee7a05a44154ff20bebd6e079ae91b9ce26  tests/wire13.py
 528ad9b71d576780b3c1d06c9d4fe57831663f3def755dacb4753c34b0fa4f38  tools/analyze_g3_staircase.py
 14bb00ab3fcff05ee636361c3562608e6a330ac1a11a967043f6f21b2987ebef  tools/backfill_verified.py
-c866d303c8aa5b2cce44a547014b8bcc09e824b37437122fde7f17e7877f36c4  tools/build_paper.py
+f05df88791b718a36c4f31709b297c791f8416ea4d18f2cabc409d17eb199b60  tools/build_paper.py
 c0c6147de1cf290a1ba877b91b7bc2a13881d89c90c796e1090c647c98b17a8e  tools/check_claims.py
 4d62cc014ce76ca942e865592ba88875f868e089cbb49f88b32c958c0ad10a43  tools/check_p10_clipping.py
 71e3c76fe697a572ae648b0563ffae4c4aa5ca98654618f658d35c5a84ca6e27  tools/collect.py
 8ef6e75fc14ed8b39936558edb31b194c743dadc1882f0163b57054457fb776c  tools/collect_arxiv.py
 b29b0ce13593363bd236b82adb144d16d63f4a59e29bc0dcbbe83e3e4376d3bb  tools/collect_arxiv_survey.py
 1b8e075cd3e5144cf01a6eddc31a6cf8b0bb60ebeda4cd65bf57568ce7fb5489  tools/export_docx.py
-78b133dcd1201c43d36127fc3a990f5e955226502bd86052b0168eba85c6aad2  tools/export_html.py
+73d72e4649162eac1ef3552a2f88594428d131986cb501bfd443dab39ccaf57c  tools/export_html.py
 ae3cd25e97491b04126d0ff24a33d95a4dd96afcc710d876c2ee77530d6d1fc1  tools/export_html_arxiv.py
 ffff23c522d798ad18990827087d87eb41424fd9a93e204d71bc7de6277adf62  tools/export_refs_ris.py
 e17cd0f9be6690fb7fe6192088a24333985092315837547cf676183972333d9d  tools/fix_refs_entities.py

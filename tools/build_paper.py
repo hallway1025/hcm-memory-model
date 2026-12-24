@@ -24,10 +24,17 @@ def load_refs() -> list:
 
 
 def fmt_ref(num: int, r: dict, et_al: str = "等") -> str:
-    fa = r.get("first_author") or ""
+    fa = (r.get("first_author") or "").strip()
+    # Normalise occasional "First Last" entries (e.g., "Pentti Kanerva", "Yanran Li") to surname
+    if " " in fa and not any(fa.lower().startswith(p) for p in ("van ", "von ", "de ", "del ", "da ", "di ", "la ", "le ")):
+        fa = fa.split()[-1]
     n = r.get("n_authors") or 0
     who = f"{fa} {et_al}" if n and n > 2 else fa
     title = (r.get("title") or "").strip().rstrip(".")
+    # Normalise ALL-CAPS journal titles from Crossref metadata into sentence case
+    letters = [c for c in title if c.isalpha()]
+    if len(letters) >= 12 and sum(1 for c in letters if c.isupper()) / len(letters) > 0.85:
+        title = title[0].upper() + title[1:].lower()
     line = f"[{num}] {who} ({r.get('year')}). {title}. *{r.get('journal')}*."
     if r.get("doi"):
         line += f" doi:{r['doi']}"

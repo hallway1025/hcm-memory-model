@@ -324,9 +324,13 @@ if 进入离线巩固阶段 then
 
 本文结论须在六项明确局限内解读：（1）**语料范围**：真实文本仅涵盖中文微信对话与英文 DailyDialog，尚未检验视觉表征、长文档或跨任务真实连续流，且残差分离、学习型编码检索增益与同质弃权均未向真实对话迁移；（2）**增益标定界限**：现有证据确立了共享结构下的低 β 坍缩与增益标定需求，但不足以宣称普遍精确的 log N 尺度律；（3）**无单步检索优势**：在单步内容查找上，多步迭代无净收益，整体命中率仅与字符 BM25 和 kNN 持平；（4）**架构失衡与等字节互补未闭合**：九算子中有两冗余一惰性、工作记忆为显式参数、慢存尚未对接深层骨干，且严格等字节总预算下「双层巩固优于最强单缓冲基线」的互补验证及分支时序链压力测试仍待后续工作闭合；（5）**默认写入复杂度**：逐条去重扫描使默认写入复杂度为 O(N²)，倒排快速路径仍为显式可选接口，L3 档仍属资源核算协议；（6）**无独立第三方人工复现**：全部代码、实验与自动验收守卫均在作者指导的自动化工作流内完成，属于工程质量保证，不替代独立同行评审与外部实验室复现。
 
-### 6.3 可复现性与 AI 辅助披露
+### 6.3 声明与可复现信息
 
-**代码、数据与引文可复现性。** 全部参考实现（`src/hcm/` 共 12 模块）、基准脚本（`bench/`）、原始结果文件（`results/`）、448 条离线缓存引文库（`refs/`，经 Crossref、PubMed、Europe PMC、OpenAlex 与 arXiv 自动核验，0 撤稿，T1+T2 占比 79.5%，详表见 `audit/citations-report.md`）与自动化验收脚本均已随仓库公开。L0 默认超参数为 ρ = 8、α ≈ 0.0195（k = 20）、β = 20（N ≥ 4,000 时调至 β ≥ 100）、L = 3、C = 4、η_w = 0.35、θ_same = 0.90、κ = 8.0、u_meta = 0.02、n_r = 32、epochs = 3、interleave = 0.5、θ_rec = 0.25、δ = 0.06、ρ_rif = 0.15（参数依据见 `docs/MODEL.md`）。在 Python 3.11+（实测 3.14.0）环境中安装 `repro/requirements.txt` 后，运行 `python bench/reproduce_all.py` 可重跑 24 步端到端基准，运行 `python repro/run_guards.py` 可一键验证数值溯源、引文闭合与文件哈希。
+**代码、数据与版本说明。** 全部参考实现（`src/hcm/` 共 12 模块）、基准脚本（`bench/`）、脱敏聚合结果文件（`results/`）、448 条离线缓存引文库（`refs/`，经 Crossref、PubMed、Europe PMC、OpenAlex 与 arXiv 自动核验，0 撤稿，T1+T2 占比 79.5%，详表见 `audit/citations-report.md`）与自动化验收脚本均已公开于 GitHub（https://github.com/hallway1025/hcm-memory-model）并归档于 Zenodo（doi:10.5281/zenodo.24359580）。本模型的早期基准报告与代码曾归档于同一 Zenodo 概念 DOI；本 v1.5 版本对全文结构做了系统重写，按实测边界收窄了理论宣称，补充了现代词法与近邻基线及 20 种子与事件身份解耦对照。L0 默认超参数为 ρ = 8、α ≈ 0.0195（k = 20）、β = 20（N ≥ 4,000 时调至 β ≥ 100）、L = 3、C = 4、η_w = 0.35、θ_same = 0.90、κ = 8.0、u_meta = 0.02、n_r = 32、epochs = 3、interleave = 0.5、θ_rec = 0.25、δ = 0.06、ρ_rif = 0.15（参数依据见 `docs/MODEL.md`）。在 Python 3.11+（实测 3.14.0）环境中安装 `repro/requirements.txt` 后，运行 `python bench/reproduce_all.py` 可重跑 24 步端到端基准，运行 `python repro/run_guards.py` 可一键验证数值溯源、引文闭合与文件哈希。
+
+**伦理、知情同意与数据隐私。** 私有中文对话语料仅包含作者本人从个人账号导出的离线聊天记录；全部发送者标识在实验前均经不可逆 SHA-256 哈希脱敏，本文及公开仓库均不包含任何原始聊天文本、真实姓名或联系方式。本研究未涉及人类受试者干预、临床数据采集或第三方网络抓取；全部公开可复现实验均依托合成生成器与公开 CC BY 4.0 数据集 DailyDialog [57]。
+
+**资助与利益冲突声明。** 本研究未接受任何外部经费资助；作者声明不存在任何潜在的经济或非经济利益冲突。
 
 **AI 辅助研究披露。** 本研究在人类作者的持续指导下，借助基于大语言模型的编程与研究代理实现了参考代码、执行了实验并起草、修订了文稿。作者负责研究方向、范围界定、真实语料脱敏与全部科学边界的最终裁定，并对文稿中的所有主张、代码与表述承担全部责任。AI 系统不作为作者署名。
 
@@ -411,7 +415,7 @@ if 进入离线巩固阶段 then
 
 [11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. *Proceedings of the National Academy of Sciences*. doi:10.1073/pnas.79.8.2554 PMID:6953413
 
-[12] Pentti Kanerva (1988). Sparse Distributed Memory. *MIT Press*.
+[12] Kanerva (1988). Sparse Distributed Memory. *MIT Press*.
 
 [13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. *Journal of Statistical Physics*. doi:10.1007/s10955-017-1806-y
 
@@ -499,6 +503,6 @@ if 进入离线巩固阶段 then
 
 [55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. *Nature*. doi:10.1038/nature03721 PMID:15965463
 
-[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. *Annual Review of Neuroscience*. doi:10.1146/annurev.neuro.27.070203.144157 PMID:15217324
+[56] McGaugh (2004). The amygdala modulates the consolidation of memories of emotionally arousing experiences. *Annual Review of Neuroscience*. doi:10.1146/annurev.neuro.27.070203.144157 PMID:15217324
 
-[57] Yanran Li 等 (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. *arXiv preprint*.
+[57] Li 等 (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. *arXiv preprint*.

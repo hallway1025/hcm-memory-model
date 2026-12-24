@@ -20,9 +20,9 @@ IMG = re.compile(r"!\[(.*?)\]\((.*?)\)")
 # Explicit math subscript tokens (safe allowlist so filenames/prose identifiers never mangle)
 MATH_SUB_RE = re.compile(
     r"(?<![A-Za-z0-9_/])"
-    r"(d|x|u|s|h|c|r|g|b|W|M|S|F|p|n|m|a|z|A|B|e|k|v|recency|surprise|reward|"
+    r"(d|x|u|s|h|c|r|g|b|W|M|S|F|I|p|n|m|a|z|A|B|e|k|v|priv|recency|surprise|reward|"
     r"μ|θ|η|ω|ν|ε|τ|ρ|κ|λ)"
-    r"_(x|h|z|t|q|j|i|e|w|r|f|n|B|1|2|0|ij|bias|ctx|meta|same|rec|rif|dup|abst|S)\b"
+    r"_(x|h|z|t|q|j|i|d|e|w|r|f|n|B|1|2|0|ij|bias|ctx|meta|same|rec|rif|dup|abst|S)\b"
 )
 
 CSS_TEMPLATE = """
@@ -480,7 +480,7 @@ def main() -> int:
         i += 1
 
     doc = (
-        '<!doctype html><html lang="%s"><meta charset="utf-8">'
+        '<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="author" content="Haowei Wang">'
         '<title>%s</title><style>%s</style><body class="%s">%s</body></html>'
     ) % (lang, html.escape(title), css, body_cls, "\n".join(out))
     open(outp, "w", encoding="utf-8").write(doc)
