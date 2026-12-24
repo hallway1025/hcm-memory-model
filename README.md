@@ -2,8 +2,7 @@
 
 一个九算子的计算记忆模型，配固定种子、纯 NumPy 参考实现（`src/hcm/`，12 个模块）与系统化消融基准套件（`exp1`–`exp59`）。本项目用于检验互补学习系统（CLS）的核心机制在**工程实现中究竟承重、冗余还是失效**——包括全部已确认的否定结果与廉价基线对照。
 
-> **论文与补充材料**：当前中文精修稿见 [`paper/PAPER_final.md`](paper/PAPER_final.md)（源码 [`paper/PAPER.md`](paper/PAPER.md)，含导出 DOCX/HTML）；历史发布版见 [Zenodo](https://doi.org/10.5281/zenodo.24359580)（概念 DOI）。
-> 注：v1.5 现已完成中文主稿精修与仓库清理；英文主稿 `paper/PAPER_EN.md` 待中文稿确认后同步更新。
+> **论文与补充材料**：当前中英文精修稿见 [`paper/PAPER_final.md`](paper/PAPER_final.md)（源码 [`paper/PAPER.md`](paper/PAPER.md)）与 [`paper/PAPER_EN_final.md`](paper/PAPER_EN_final.md)（源码 [`paper/PAPER_EN.md`](paper/PAPER_EN.md)），含同步重建的 DOCX / HTML / PDF 产物；历史发布版见 [Zenodo](https://doi.org/10.5281/zenodo.24359580)（概念 DOI）。
 
 ## 模型与核心实证边界
 
@@ -34,13 +33,16 @@ python -m venv .venv-repro
 .venv-repro/Scripts/python bench/reproduce_all.py
 ```
 
-**只重新编译中文论文与导出文档**：
+**只重新编译中英文论文与导出文档**：
 
 ```bash
 python tools/build_paper.py
+python tools/build_paper.py --src paper/PAPER_EN.md --out paper/PAPER_EN_final.md
 python tools/check_claims.py
 python tools/export_docx.py
+python tools/export_docx.py paper/PAPER_EN_final.md paper/HCM_PAPER_EN.docx
 python tools/export_html.py
+python tools/export_html.py paper/PAPER_EN_final.md paper/HCM_PAPER_EN.html
 ```
 
 > ⚠️ 单跑某个 `bench/exp*.py` 会覆写 `results/*.json` 导致后续哈希或断言失配；单跑后请重跑 `bench/reproduce_all.py` 或用 `git checkout -- results/` 恢复。

@@ -127,8 +127,7 @@ def main() -> int:
         parts.append("")
     parts.append("\n---\n")
     parts.append(appx_heading + "\n")
-    if not is_en:
-        parts.append(appx_note)
+    parts.append(appx_note)
 
     def _clean_one_line(s: str) -> str:
         return re.sub(r"\s+", " ", (s or "")).strip()

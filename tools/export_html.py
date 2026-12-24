@@ -24,6 +24,15 @@ code{font-family:Consolas,monospace;font-size:12.5px}
 hr{border:0;border-top:1px solid #ddd;margin:26px 0}
 blockquote{color:#555;border-left:3px solid #ccc;margin:10px 0;padding-left:12px}
 ul,ol{margin:8px 0 8px 22px}
+@media print{
+  @page{margin:16mm 14mm}
+  body{max-width:none;margin:0;padding:0;font-size:11pt;line-height:1.55}
+  h1{font-size:18pt}
+  h2{font-size:13.5pt;break-after:avoid}
+  h3{font-size:11.5pt;break-after:avoid}
+  table,figure,pre,blockquote{break-inside:avoid}
+  img{max-height:115mm;width:auto}
+}
 """
 
 
@@ -102,7 +111,7 @@ def main() -> int:
         if m:
             close_lists()
             out.append('<figure><img src="%s" alt="%s">' % (m.group(2), html.escape(m.group(1))))
-            if i + 1 < len(lines) and lines[i + 1].strip().startswith("*图"):
+            if i + 1 < len(lines) and lines[i + 1].strip().startswith(("*图", "*Figure")):
                 out.append("<figcaption>%s</figcaption>" % inline(lines[i + 1].strip().strip("*")))
                 i += 1
             out.append("</figure>")

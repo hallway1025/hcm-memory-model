@@ -1,6 +1,6 @@
-# HCM v1.4 一键复现环境
+# HCM v1.5 一键复现环境
 
-**目标**（主人批准件 3 的底线）：外部实验室拿到仓库后，**一条命令**重建环境、跑完全部实验与守卫，得到与本机一致的全绿 verdict。
+**目标**：外部实验室拿到仓库后，**一条命令**重建环境、跑完全部实验与守卫，得到与本机一致的全绿 verdict。
 
 ## 入口（三选一）
 
@@ -18,8 +18,8 @@ bash repro/run_repro.sh    # 一键：25 步全流程 + 三守卫 + 哈希对账
 
 **C. 容器（Docker）**
 ```bash
-docker build -t hcm-v14 repro/
-docker run --rm hcm-v14
+docker build -t hcm-v15 repro/
+docker run --rm hcm-v15
 ```
 容器路径本机无 docker、未实测，外部实验室首次构建时自证。
 

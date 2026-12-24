@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "paper", "PAPER_final.md")
 OUT = os.path.join(ROOT, "paper", "HCM_PAPER.docx")
 IMG = re.compile(r"!\[(.*?)\]\((.*?)\)")
-BOLD = re.compile(r"\*\*(.+?)\*\*")
+INLINE_TOKEN = re.compile(r"(\*\*(.+?)\*\*|`([^`]+?)`)")
 
 
 def set_font(run, name="Microsoft YaHei", size=None, bold=None, italic=None):
@@ -28,27 +28,33 @@ def set_font(run, name="Microsoft YaHei", size=None, bold=None, italic=None):
         run.italic = italic
 
 
-def add_runs(par, text, base_size=10.5):
+def add_runs(par, text, base_size=10.5, font_name="Microsoft YaHei"):
     pos = 0
-    for m in BOLD.finditer(text):
+    for m in INLINE_TOKEN.finditer(text):
         if m.start() > pos:
             r = par.add_run(text[pos:m.start()])
-            set_font(r, size=base_size)
-        r = par.add_run(m.group(1))
-        set_font(r, size=base_size, bold=True)
+            set_font(r, name=font_name, size=base_size)
+        if m.group(2) is not None:
+            r = par.add_run(m.group(2))
+            set_font(r, name=font_name, size=base_size, bold=True)
+        else:
+            r = par.add_run(m.group(3))
+            set_font(r, name="Consolas", size=max(8.0, base_size - 1.0))
         pos = m.end()
     if pos < len(text):
         r = par.add_run(text[pos:])
-        set_font(r, size=base_size)
+        set_font(r, name=font_name, size=base_size)
 
 
 def main() -> int:
     src = sys.argv[1] if len(sys.argv) > 1 else SRC
     outp = sys.argv[2] if len(sys.argv) > 2 else OUT
+    is_en = "EN" in os.path.basename(src)
+    body_font = "Calibri" if is_en else "Microsoft YaHei"
     lines = open(src, encoding="utf-8").read().split("\n")
     doc = Document()
     st = doc.styles["Normal"]
-    st.font.name = "Microsoft YaHei"
+    st.font.name = body_font
     st.font.size = Pt(10.5)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
@@ -66,10 +72,10 @@ def main() -> int:
                 doc.add_picture(path, width=Cm(15.5))
                 doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
             i += 1
-            if i < len(lines) and lines[i].strip().startswith("*图"):
+            if i < len(lines) and lines[i].strip().startswith(("*图", "*Figure")):
                 p = doc.add_paragraph()
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                add_runs(p, lines[i].strip().strip("*"), base_size=9)
+                add_runs(p, lines[i].strip().strip("*"), base_size=9, font_name=body_font)
                 i += 1
             continue
 
@@ -129,16 +135,26 @@ def main() -> int:
                                 r_.bold = True
             continue
 
+        if ln.lstrip().startswith(">"):
+            bq = []
+            while i < len(lines) and lines[i].lstrip().startswith(">"):
+                bq.append(lines[i].lstrip()[1:].strip())
+                i += 1
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.8)
+            add_runs(p, " ".join(x for x in bq if x), base_size=9.5, font_name=body_font)
+            continue
+
         if re.match(r"^\s*[-*]\s+", ln) or re.match(r"^\d+\.\s+", ln):
             p = doc.add_paragraph(style="List Bullet" if not re.match(r"^\d", ln.strip()) else "List Number")
-            add_runs(p, re.sub(r"^\s*([-*]|\d+\.)\s+", "", ln))
+            add_runs(p, re.sub(r"^\s*([-*]|\d+\.)\s+", "", ln), font_name=body_font)
             i += 1
             continue
 
         p = doc.add_paragraph()
         p.paragraph_format.first_line_indent = Cm(0)
         p.paragraph_format.space_after = Pt(4)
-        add_runs(p, ln.strip())
+        add_runs(p, ln.strip(), font_name=body_font)
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         i += 1
 
