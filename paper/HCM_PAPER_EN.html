@@ -1,44 +1,177 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Hippocampal–Cortical Complementary Memory (HCM): An Executable Reference Implementation, Mechanism Ablations, and Failure Boundaries</title><style>
-body{max-width:840px;margin:34px auto;padding:0 24px;line-height:1.72;color:#1a1a1a;font-size:15px}
-body.lang-zh{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
-body.lang-en{font-family:"Cambria","Georgia","Times New Roman",serif;font-size:15.5px;line-height:1.68}
-h1,h2,h3,h4{font-family:"Segoe UI","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#111}
-h1{font-size:23px;text-align:center;margin:6px 0 10px;line-height:1.35}
-p.author{text-align:center;color:#444;font-size:13.5px;margin:0 0 16px}
-h2{font-size:18px;margin:28px 0 10px;border-bottom:1px solid #d0d7de;padding-bottom:4px}
-h3{font-size:15.5px;margin:20px 0 8px}
-p{text-align:justify;margin:8px 0}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;border-top:1.5px solid #222;border-bottom:1.5px solid #222}
-th,td{border:none;padding:5px 7px;text-align:left;vertical-align:top}
-thead tr, tr:first-child th{border-bottom:1px solid #333;background:transparent;font-weight:600}
-tbody tr:nth-child(even) td{background:#fafbfc}
-img{max-width:100%;display:block;margin:12px auto}
-figure{text-align:center;font-size:12.5px;color:#444;margin:16px 0}
-pre{background:#f7f8fa;border:1px solid #e1e4e8;border-radius:4px;padding:10px 12px;overflow-x:auto;font-size:12.5px;line-height:1.55}
-pre.eq{background:#fafbfd;border:none;border-left:2.5px solid #b8c4d0;padding:7px 14px;margin:10px 18px;font-family:"Cambria Math","Consolas",monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
-code{font-family:Consolas,"Courier New",monospace;font-size:12.5px}
-hr{border:0;border-top:1px solid #d8dee4;margin:22px 0}
-blockquote{color:#444;border-left:3px solid #c5cdd6;margin:10px 0;padding-left:12px}
-ul,ol{margin:8px 0 8px 22px}
-li{margin:3px 0}
-@media print{
-  @page{margin:17mm 15mm}
-  body{max-width:none;margin:0;padding:0;font-size:10.5pt;line-height:1.58}
-  body.lang-en{font-size:10.8pt;line-height:1.52}
-  h1{font-size:16.5pt}
-  p.author{font-size:9.8pt}
-  h2{font-size:13pt;break-after:avoid}
-  h3{font-size:11pt;break-after:avoid}
-  table,figure,pre,blockquote{break-inside:avoid}
-  table{font-size:9pt}
-  pre.eq{font-size:9.8pt;margin:8px 12px}
-  img{max-height:110mm;width:auto}
+:root{
+  --accent:#1b3b6f;
+  --accent-soft:#f5f7fa;
+  --rule:#222;
+  --muted:#555;
+  --border:#d4dbe3;
 }
-</style><body class="lang-en"><h1>Hippocampal–Cortical Complementary Memory (HCM): An Executable Reference Implementation, Mechanism Ablations, and Failure Boundaries</h1>
+body{
+  max-width:820px;margin:36px auto;padding:0 26px;
+  color:#1c1e21;font-size:15px;line-height:1.72;
+  font-variant-numeric:tabular-nums;
+}
+body.lang-zh{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+body.lang-en{font-family:"Cambria","Georgia","Times New Roman",serif;font-size:15.2px;line-height:1.66}
+.paper-kicker{
+  text-align:center;font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+  font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--accent);font-weight:600;
+  border-top:2.2px solid var(--accent);padding-top:10px;margin:0 0 10px;
+}
+h1,h2,h3,h4{font-family:"Segoe UI","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#111}
+h1{font-size:22px;text-align:center;margin:0 0 10px;line-height:1.34;font-weight:700;letter-spacing:-0.1px}
+p.author{
+  text-align:center;color:#333;font-size:13px;margin:0 0 18px;
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+.abstract-box{
+  background:var(--accent-soft);border-left:3.2px solid var(--accent);
+  border-top:1px solid #e4e9f0;border-bottom:1px solid #e4e9f0;
+  padding:13px 17px;margin:14px 0 14px;border-radius:0 3px 3px 0;
+}
+.abstract-box p{margin:6px 0;font-size:0.94em;line-height:1.62;text-align:justify}
+.abstract-box p:first-child{margin-top:0}
+.abstract-box p:last-child{margin-bottom:0}
+p.keywords{font-size:0.9em;color:#333;margin:8px 0 18px;text-align:left}
+h2{
+  font-size:16.5px;margin:26px 0 10px;padding-bottom:4px;
+  border-bottom:1.2px solid var(--accent);color:var(--accent);
+  font-weight:700;letter-spacing:0.1px;
+}
+h3{font-size:14.2px;margin:18px 0 7px;color:#1a1a1a;font-weight:700}
+p{text-align:justify;margin:7.5px 0;orphans:3;widows:3}
+.table-wrap{margin:15px 0;break-inside:avoid}
+p.tbl-cap{
+  font-size:12.3px;color:#222;margin:0 0 5px;text-align:left;
+  line-height:1.45;break-after:avoid;
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+table{
+  border-collapse:collapse;width:100%;margin:0;font-size:12px;
+  border-top:1.6px solid var(--rule);border-bottom:1.6px solid var(--rule);
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+th,td{border:none;padding:5.5px 7px;text-align:left;vertical-align:top;line-height:1.4}
+thead th{border-bottom:0.9px solid #333;background:#f8f9fb;font-weight:600;color:#111}
+tbody tr:nth-child(even) td{background:#fafbfd}
+figure{
+  text-align:center;margin:16px 0;padding:8px 10px 4px;
+  border:1px solid #eaedf2;border-radius:3px;background:#fff;
+  break-inside:avoid;
+}
+img{max-width:100%;display:block;margin:4px auto 8px}
+figcaption{
+  font-size:12px;color:#333;line-height:1.45;margin:4px 6px 4px;
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+.eq-box{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#fafbfd;border-left:2.4px solid #9ab0cc;
+  padding:8px 14px;margin:10px 14px;border-radius:0 2px 2px 0;
+  break-inside:avoid;
+}
+.eq-body{
+  font-family:"Cambria Math","Cambria","Times New Roman",serif;
+  font-size:13.8px;line-height:1.68;white-space:pre-wrap;flex:1;
+}
+.eq-num{
+  font-family:"Cambria","Times New Roman",serif;
+  font-size:12.5px;color:#555;margin-left:16px;white-space:nowrap;
+}
+.alg-box{
+  margin:14px 0;border-top:1.6px solid var(--rule);border-bottom:1.6px solid var(--rule);
+  padding:0;background:#fcfdff;break-inside:avoid;
+}
+.alg-title{
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+  font-size:12.5px;font-weight:700;color:#111;
+  padding:6px 10px;border-bottom:0.8px solid #555;background:#f5f7fa;
+}
+.alg-body{
+  margin:0;padding:8px 12px;border:none;background:transparent;
+  font-family:"Consolas","Courier New",monospace;font-size:11.8px;line-height:1.55;
+  white-space:pre-wrap;
+}
+.alg-kw{color:var(--accent);font-weight:700}
+pre{
+  background:#f7f8fa;border:1px solid #e1e4e8;border-radius:3px;
+  padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.5;break-inside:avoid;
+}
+code{
+  font-family:Consolas,"Courier New",monospace;font-size:0.88em;
+  background:#f3f5f8;padding:0.5px 3.5px;border-radius:2.5px;color:#1f2d3d;
+}
+pre code{background:transparent;padding:0}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+blockquote{color:#444;border-left:3px solid #b5c3d3;margin:10px 0;padding-left:12px}
+ul,ol{margin:7px 0 9px 22px}
+li{margin:3.5px 0;line-height:1.6;orphans:2;widows:2}
+p.ref-item{
+  padding-left:2.5em;text-indent:-2.5em;margin:4.5px 0;
+  font-size:12.2px;line-height:1.48;text-align:left;color:#222;
+}
+p.ref-item a{color:var(--accent);text-decoration:none}
+sub,sup{font-size:0.74em;line-height:0}
+var.mv{font-style:italic;font-family:"Cambria Math","Cambria","Times New Roman",serif}
+@page{
+  size:A4;
+  margin:19mm 17mm 19mm 17mm;
+  @top-left{
+    content:"Hippocampal–Cortical Complementary Memory (HCM)";
+    font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+    font-size:7.8pt;color:#666;border-bottom:0.4pt solid #d0d7de;
+    padding-bottom:3pt;margin-bottom:6pt;white-space:nowrap;
+  }
+  @top-right{
+    content:"Haowei Wang";
+    font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+    font-size:7.8pt;color:#666;border-bottom:0.4pt solid #d0d7de;
+    padding-bottom:3pt;margin-bottom:6pt;white-space:nowrap;
+  }
+  @bottom-center{
+    content:counter(page);
+    font-family:"Segoe UI","Cambria",Arial,sans-serif;
+    font-size:8.5pt;color:#555;
+  }
+}
+@page :first{
+  margin-top:15mm;
+  @top-left{content:none;border:none}
+  @top-right{content:none;border:none}
+}
+@media print{
+  body{max-width:none;margin:0;padding:0;font-size:10.1pt;line-height:1.58}
+  body.lang-en{font-size:10.3pt;line-height:1.52}
+  h1{font-size:15.5pt}
+  body.lang-zh h1{font-size:14pt}
+  p.author{font-size:9.3pt;margin-bottom:13pt}
+  .paper-kicker{font-size:7.5pt;padding-top:6pt;margin-bottom:7pt}
+  .abstract-box{padding:9pt 12pt;margin:9pt 0 10pt}
+  .abstract-box p{font-size:9.1pt;line-height:1.48}
+  p.keywords{font-size:8.8pt;margin:6pt 0 12pt}
+  h2{font-size:12.2pt;margin:18pt 0 7pt;break-after:avoid}
+  h3{font-size:10.6pt;margin:13pt 0 5pt;break-after:avoid}
+  p{margin:5.5pt 0}
+  table{font-size:8.4pt}
+  th,td{padding:3.8pt 5.5pt}
+  p.tbl-cap{font-size:8.8pt}
+  figure{margin:11pt 0;padding:5pt 7pt 3pt}
+  img{max-height:92mm;width:auto}
+  figcaption{font-size:8.6pt}
+  .eq-box{padding:5.5pt 10pt;margin:7pt 10pt}
+  .eq-body{font-size:9.6pt}
+  .eq-num{font-size:8.8pt}
+  .alg-title{font-size:9pt;padding:4.5pt 8pt}
+  .alg-body{font-size:8.3pt;padding:6pt 9pt;line-height:1.45}
+  p.ref-item{font-size:8.5pt;line-height:1.42;margin:3.2pt 0}
+}
+</style><body class="lang-en"><div class="paper-kicker">COMPUTATIONAL MEMORY &middot; REFERENCE IMPLEMENTATION &amp; ABLATION BENCHMARK</div>
+<h1>Hippocampal–Cortical Complementary Memory (HCM): An Executable Reference Implementation, Mechanism Ablations, and Failure Boundaries</h1>
 <p class="author"><strong>Haowei Wang</strong> (Independent Researcher · ORCID: 0009-0004-2241-5511 · wanghaowei37@gmail.com)</p>
 <hr>
-<p><strong>Abstract.</strong> Complementary learning systems (CLS) theory attributes rapid one-shot memorisation and slow statistical extraction to coordinated hippocampal and neocortical subsystems. Yet when multiple literature-derived memory mechanisms are assembled into one executable loop, it is seldom tested which operators genuinely carry load, which duplicate one another, and which fail to transfer from controlled synthetic streams to real language. We present HCM (Hippocampal–Cortical Complementary Memory), a seed-reproducible, NumPy-only reference implementation that formalises memory as nine computable operators—input/context space, encoder, episodic fast store, semantic slow store, working memory, systems consolidation, retrieval control, forgetting, and neuromodulatory gating—and audits each operator across five synthetic generator families and two real dialogue corpora (154,104 private Chinese messages and 87,170 public English DailyDialog utterances). Four empirical boundaries stand out. First, expansion plus top-k sparsification alone fails to separate high-overlap synthetic inputs (code cosine 0.872, recall 1/30); expectation-bank residual subtraction drives separation (code cosine 0.308, exact recall 25/30), but operates only within a narrow common-mode band and fails to transfer to real dialogue (0/12 configurations show a gain). Reading out the same projection as a sparse code for writing and dense evidence for retrieval extends reliable dropout tolerance from ~45% to 60% (50/50 vs 39/50), whereas multi-step modern Hopfield iteration adds no reliable net benefit. Second, low retrieval inverse temperature (β = 20) triggers contrast collapse as library size and shared candidate structure grow, producing apparent scale-dependent denoising failures that vanish completely at β = 100 (verified up to a single-seed 10⁶-item operating point, 60/60); however, dense sweeps place empirical knees 5.4–7.6× below worst-case analytic bounds and fixed large β matches calibrated cross-encoder transfer, delimiting a gain-calibration regime rather than a universal logarithmic law. Third, under shared coordinates and capacity pressure, uniform interleaved replay lifts 20-seed old-task retention from 0.00 to 13.85/24 while static-tag prioritised replay (14.80/24) shows no detectable advantage (p = 0.32); forward temporal association does not emerge from content matching alone (≤1%) and requires explicit one-shot replay links with dual readout (200/200 in Chinese, 141/200 in DailyDialog); and retrieval-induced suppression faces an empirical trilemma—inert as a readout multiplier (Δ = −0.007) yet causing collateral winner collapse when moved to storage amplitudes. Fourth, ablation classifies the nine operators as 6 load-bearing, 2 redundant, and 1 inert; on 9,033 Chinese utterances, HCM (48/200) outperforms classical dense Hopfield (2/200) and Kanerva SDM (0/200) while matching character BM25 (50/200) and nearest-neighbour baselines (48–49/200), and its abstention gate behaves as a distribution-shift detector that inverts on homogeneous DailyDialog splits.</p>
-<p><strong>Keywords.</strong> complementary learning systems; pattern separation; modern Hopfield networks; systems consolidation; sharp-wave ripples; continual learning; working memory; metacognition; reproducible benchmarking</p>
+<div class="abstract-box"><p><strong>Abstract.</strong> Complementary learning systems (CLS) theory attributes rapid one-shot memorisation and slow statistical extraction to coordinated hippocampal and neocortical subsystems. Yet when multiple literature-derived memory mechanisms are assembled into one executable loop, it is seldom tested which operators genuinely carry load, which duplicate one another, and which fail to transfer from controlled synthetic streams to real language. We present HCM (Hippocampal–Cortical Complementary Memory), a seed-reproducible, NumPy-only reference implementation that formalises memory as nine computable operators—input/context space, encoder, episodic fast store, semantic slow store, working memory, systems consolidation, retrieval control, forgetting, and neuromodulatory gating—and audits each operator across five synthetic generator families and two real dialogue corpora (154,104 private Chinese messages and 87,170 public English DailyDialog utterances). Four empirical boundaries stand out. First, expansion plus top-k sparsification alone fails to separate high-overlap synthetic inputs (code cosine 0.872, recall 1/30); expectation-bank residual subtraction drives separation (code cosine 0.308, exact recall 25/30), but operates only within a narrow common-mode band and fails to transfer to real dialogue (0/12 configurations show a gain). Reading out the same projection as a sparse code for writing and dense evidence for retrieval extends reliable dropout tolerance from ~45% to 60% (50/50 vs 39/50), whereas multi-step modern Hopfield iteration adds no reliable net benefit. Second, low retrieval inverse temperature (β = 20) triggers contrast collapse as library size and shared candidate structure grow, producing apparent scale-dependent denoising failures that vanish completely at β = 100 (verified up to a single-seed 10⁶-item operating point, 60/60); however, dense sweeps place empirical knees 5.4–7.6× below worst-case analytic bounds and fixed large β matches calibrated cross-encoder transfer, delimiting a gain-calibration regime rather than a universal logarithmic law. Third, under shared coordinates and capacity pressure, uniform interleaved replay lifts 20-seed old-task retention from 0.00 to 13.85/24 while static-tag prioritised replay (14.80/24) shows no detectable advantage (p = 0.32); forward temporal association does not emerge from content matching alone (≤1%) and requires explicit one-shot replay links with dual readout (200/200 in Chinese, 141/200 in DailyDialog); and retrieval-induced suppression faces an empirical trilemma—inert as a readout multiplier (Δ = −0.007) yet causing collateral winner collapse when moved to storage amplitudes. Fourth, ablation classifies the nine operators as 6 load-bearing, 2 redundant, and 1 inert; on 9,033 Chinese utterances, HCM (48/200) outperforms classical dense Hopfield (2/200) and Kanerva SDM (0/200) while matching character BM25 (50/200) and nearest-neighbour baselines (48–49/200), and its abstention gate behaves as a distribution-shift detector that inverts on homogeneous DailyDialog splits.</p></div>
+<p class="keywords"><strong>Keywords.</strong> complementary learning systems; pattern separation; modern Hopfield networks; systems consolidation; sharp-wave ripples; continual learning; working memory; metacognition; reproducible benchmarking</p>
 <hr>
 <h2>1 Introduction</h2>
 <p>Any system built for long-term memory faces a fundamental structural tension: <strong>how can one architecture memorise an individual episode after a single exposure while slowly extracting statistical regularities across many episodes without letting the two processes destroy each other?</strong> Complementary learning systems (CLS) theory offers a classic functional answer: the hippocampus rapidly encodes sparse, low-overlap episodic traces, the neocortex slowly extracts shared structure in overlapping distributed representations, and offline replay coordinates knowledge transfer between the two [1] [2] [3]. Over three decades, this framework has explained key phenomena in amnesia, sleep-dependent consolidation, and semanticisation.</p>
@@ -56,12 +189,13 @@ li{margin:3px 0}
 <h2>3 The HCM Reference Architecture</h2>
 <h3>3.1 Formal specification</h3>
 <p>HCM formalises encoding, storage, consolidation, retrieval, and control as a nine-tuple:</p>
-<pre class="eq">M = ⟨X, Φ, E, S, W, Ψ, Π, Γ, G⟩</pre>
+<div class="eq-box"><div class="eq-body">M = ⟨X, Φ, E, S, W, Ψ, Π, Γ, G⟩</div><div class="eq-num">(1)</div></div>
 <p>comprising input/context space X, encoder Φ, episodic fast store E, semantic slow store S, working-memory buffer W, consolidation operator Ψ, retrieval controller Π, forgetting operator Γ, and neuromodulatory gate G. Figure 1 illustrates the closed-loop data flow, and Table 1 summarises each operator&#x27;s computational form and biological counterpart (explicit alignments and departures are tabulated in Appendix A).</p>
 <figure><img src="figures/fig1_architecture.png" alt="Figure 1: The nine operators of HCM and their data flow">
+<figcaption>Figure 1. Closed-loop architecture and information flow across the nine operators of HCM.</figcaption>
 </figure>
-<p><em>Figure 1. Closed-loop architecture and information flow across the nine operators of HCM.</em></p>
-<p><strong>Table 1.</strong> Computational entities, biological counterparts, and key references for the nine operators of HCM.</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 1.</strong> Computational entities, biological counterparts, and key references for the nine operators of HCM.</p>
 <table>
 <thead><tr><th>Operator</th><th>Computational entity</th><th>Biological counterpart</th><th>Key references</th></tr></thead><tbody>
 <tr><td>Input space X</td><td>Content vector + context c + time index τ</td><td>Entorhinal grid/border and temporal inputs</td><td>[54] [55]</td></tr>
@@ -74,48 +208,45 @@ li{margin:3px 0}
 <tr><td>Forgetting Γ</td><td>Importance pruning + retrieval-induced suppression</td><td>Prefrontal active suppression and synaptic decay</td><td>[44]</td></tr>
 <tr><td>Write gate G</td><td>Four-channel novelty/reward/salience/activation gate</td><td>VTA, amygdala, and locus coeruleus</td><td>[39] [56]</td></tr>
 </tbody>
-</table>
+</table></div>
 <h3>3.2 Encoder Φ: expectation-bank residual, sparse expansion, and dual readout</h3>
 <p>The encoder executes three sequential stages designed to decouple common-mode subtraction, sparse storage, and dense cue matching.</p>
-<p><strong>Expectation-bank residual.</strong> Given an input stream x_t, the model maintains a small bank of up to B = 8 templates MU = {μ_1, …, μ_B} (typically 2–3 active), each tracking a stationary stretch via an exponential moving average:</p>
-<pre class="eq">u_t = unit(x_t − μ_j),    μ_j ← γ μ_j + (1 − γ) x_t   (γ = 0.9; selected template only)</pre>
-<p>With γ = 0.9, the decay time constant is τ = 1/(1 − γ) = 10 samples (~29 samples for 95% admixture); &quot;slowly varying&quot; is relative to one-shot episodic writing rather than biological seconds-to-minutes timescales. A new template is opened upon a distance jump ||x_t − μ_j|| &gt; 1.5·ν̄ (where ν̄ is the template&#x27;s error EMA) or a directional shift cos(x_t, μ_j) &lt; 0.3 with ||μ_j|| &gt; 0.3. Using a template bank rather than a single global mean prevents cross-task drift: on a two-task stream (20 items per task, task means separated by 94°), a single mean drifts toward the second task, lowering write–query cosine on the first task from 1.000 to 0.290 (recall 13/20), whereas the bank maintains 20/20 on both tasks at 25% feature dropout.</p>
-<p><strong>Expansion projection and frozen homeostasis.</strong> The residual u_t is expanded ρ-fold through a fixed random orthogonal projection (d_h = ρ·d_x, default ρ = 8), shifted by a frozen homeostatic threshold θ, and truncated to its top-k positive coordinates:</p>
-<pre class="eq">s_t = W_e u_t + b_e
-h_t = unit(ReLU_topk(s_t − θ, k)),    k = ⌈α d_h⌉,  α = 0.02</pre>
+<p><strong>Expectation-bank residual.</strong> Given an input stream <var class="mv">x</var><sub><i>t</i></sub>, the model maintains a small bank of up to B = 8 templates MU = {μ<sub>1</sub>, …, μ<sub><i>B</i></sub>} (typically 2–3 active), each tracking a stationary stretch via an exponential moving average:</p>
+<div class="eq-box"><div class="eq-body"><var class="mv">u</var><sub><i>t</i></sub> = unit(<var class="mv">x</var><sub><i>t</i></sub> − μ<sub><i>j</i></sub>),    μ<sub><i>j</i></sub> ← γ μ<sub><i>j</i></sub> + (1 − γ) <var class="mv">x</var><sub><i>t</i></sub>   (γ = 0.9; selected template only)</div><div class="eq-num">(2)</div></div>
+<p>With γ = 0.9, the decay time constant is τ = 1/(1 − γ) = 10 samples (~29 samples for 95% admixture); &quot;slowly varying&quot; is relative to one-shot episodic writing rather than biological seconds-to-minutes timescales. A new template is opened upon a distance jump ||<var class="mv">x</var><sub><i>t</i></sub> − μ<sub><i>j</i></sub>|| &gt; 1.5·ν̄ (where ν̄ is the template&#x27;s error EMA) or a directional shift cos(<var class="mv">x</var><sub><i>t</i></sub>, μ<sub><i>j</i></sub>) &lt; 0.3 with ||μ<sub><i>j</i></sub>|| &gt; 0.3. Using a template bank rather than a single global mean prevents cross-task drift: on a two-task stream (20 items per task, task means separated by 94°), a single mean drifts toward the second task, lowering write–query cosine on the first task from 1.000 to 0.290 (recall 13/20), whereas the bank maintains 20/20 on both tasks at 25% feature dropout.</p>
+<p><strong>Expansion projection and frozen homeostasis.</strong> The residual <var class="mv">u</var><sub><i>t</i></sub> is expanded ρ-fold through a fixed random orthogonal projection (<var class="mv">d</var><sub><i>h</i></sub> = ρ·<var class="mv">d</var><sub><i>x</i></sub>, default ρ = 8), shifted by a frozen homeostatic threshold θ, and truncated to its top-k positive coordinates:</p>
+<div class="eq-box"><div class="eq-body"><var class="mv">s</var><sub><i>t</i></sub> = <var class="mv">W</var><sub><i>e</i></sub> <var class="mv">u</var><sub><i>t</i></sub> + <var class="mv">b</var><sub><i>e</i></sub>
+<var class="mv">h</var><sub><i>t</i></sub> = unit(ReLU_topk(<var class="mv">s</var><sub><i>t</i></sub> − θ, k)),    k = ⌈α <var class="mv">d</var><sub><i>h</i></sub>⌉,  α = 0.02</div><div class="eq-num">(3)</div></div>
 <p>Updating θ online invalidates previously written codes by shifting coordinate baselines; θ is therefore fitted once during a developmental pass and frozen (or fixed at θ ≡ 0 in controls without developmental homeostasis).</p>
-<p><strong>Dual readout from a single projection.</strong> Writing commits the k-sparse code h_t to keep storage compact and support overlap small, whereas retrieval reads the un-thresholded dense evidence s_t to preserve sub-threshold signal under cue corruption. Section 5.1 quantifies where these two readouts diverge.</p>
+<p><strong>Dual readout from a single projection.</strong> Writing commits the k-sparse code <var class="mv">h</var><sub><i>t</i></sub> to keep storage compact and support overlap small, whereas retrieval reads the un-thresholded dense evidence <var class="mv">s</var><sub><i>t</i></sub> to preserve sub-threshold signal under cue corruption. Section 5.1 quantifies where these two readouts diverge.</p>
 <h3>3.3 Episodic fast store E and semantic slow store S</h3>
-<p><strong>Episodic store E.</strong> Each admitted experience is appended as a column record E ← E ∪ {(h_t, t, g_t, r_t, s_t, c_t, τ_t)} holding the normalised sparse code, timestamp, gate value, external reward, dense evidence, context vector, and time-cell code. Retrieval initialises continuous modern Hopfield dynamics from dense evidence:</p>
-<pre class="eq">z^(0) = unit(ReLU(s_q)),        a^(0) = softmax_β(M^T z^(0))
-z^(l+1) = unit(M a^(l)),        a^(l+1) = softmax_β(M^T z^(l+1) + e_bias),   l = 0, …, L − 1</pre>
-<p>where columns of M are normalised stored codes and e_bias = 0 by default (when context guidance is enabled, e_bias = κ·z(b_ctx); Sec. 5.4). Standard small-library settings use β = 20 and L = 3; libraries with N ≥ 4,000 require β ≥ 100 (Sec. 5.2). Three implementation choices strongly govern convergence: initialising from dense evidence rather than sparse codes lifts high-overlap degraded recall from 17/30 to 27/30; re-applying top-k truncation inside the loop induces metastable drift; and annealing upward from low β degrades single-pattern convergence.</p>
-<p><strong>Semantic store S.</strong> The slow store is a two-layer low-rank network f(x) = B tanh(A x) (A ∈ R^(d_z × d_x), B ∈ R^(d_h × d_z), d_z ≪ d_h) trained by per-sample backpropagation modulated by a scalar proxy ω for Benna–Fusi cascade plasticity:</p>
-<pre class="eq">η_ij = η / (1 + κ ω_ij),    ω_ij ← ω_ij + u_meta · 1[|ΔA_ij| &gt; 0] · (1 − ω_ij)</pre>
-<p>Numerical stability is maintained by clipping residuals to ±3 and weight updates to ±1, plus synaptic turnover that resets ω_ij to zero whenever ω_ij &gt; 0.9 persists under continued drive.</p>
+<p><strong>Episodic store E.</strong> Each admitted experience is appended as a column record E ← E ∪ {(<var class="mv">h</var><sub><i>t</i></sub>, t, <var class="mv">g</var><sub><i>t</i></sub>, <var class="mv">r</var><sub><i>t</i></sub>, <var class="mv">s</var><sub><i>t</i></sub>, <var class="mv">c</var><sub><i>t</i></sub>, τ<sub><i>t</i></sub>)} holding the normalised sparse code, timestamp, gate value, external reward, dense evidence, context vector, and time-cell code. Retrieval initialises continuous modern Hopfield dynamics from dense evidence:</p>
+<div class="eq-box"><div class="eq-body"><var class="mv">z</var><sup>(0)</sup> = unit(ReLU(<var class="mv">s</var><sub><i>q</i></sub>)),        <var class="mv">a</var><sup>(0)</sup> = softmax<sub>β</sub>(<var class="mv">M</var><sup>&#8868;</sup> <var class="mv">z</var><sup>(0)</sup>)
+<var class="mv">z</var><sup>(l+1)</sup> = unit(M <var class="mv">a</var><sup>(l)</sup>),        <var class="mv">a</var><sup>(l+1)</sup> = softmax<sub>β</sub>(<var class="mv">M</var><sup>&#8868;</sup> <var class="mv">z</var><sup>(l+1)</sup> + <var class="mv">e</var><sub>bias</sub>),   l = 0, …, L − 1</div><div class="eq-num">(4)</div></div>
+<p>where columns of M are normalised stored codes and <var class="mv">e</var><sub>bias</sub> = 0 by default (when context guidance is enabled, <var class="mv">e</var><sub>bias</sub> = κ·z(<var class="mv">b</var><sub>ctx</sub>); Sec. 5.4). Standard small-library settings use β = 20 and L = 3; libraries with N ≥ 4,000 require β ≥ 100 (Sec. 5.2). Three implementation choices strongly govern convergence: initialising from dense evidence rather than sparse codes lifts high-overlap degraded recall from 17/30 to 27/30; re-applying top-k truncation inside the loop induces metastable drift; and annealing upward from low β degrades single-pattern convergence.</p>
+<p><strong>Semantic store S.</strong> The slow store is a two-layer low-rank network f(x) = B tanh(A x) (A ∈ <var class="mv">R</var><sup>(<var class="mv">d</var><sub><i>z</i></sub> × <var class="mv">d</var><sub><i>x</i></sub>)</sup>, B ∈ <var class="mv">R</var><sup>(<var class="mv">d</var><sub><i>h</i></sub> × <var class="mv">d</var><sub><i>z</i></sub>)</sup>, <var class="mv">d</var><sub><i>z</i></sub> ≪ <var class="mv">d</var><sub><i>h</i></sub>) trained by per-sample backpropagation modulated by a scalar proxy ω for Benna–Fusi cascade plasticity:</p>
+<div class="eq-box"><div class="eq-body">η<sub><i>ij</i></sub> = η / (1 + κ ω<sub><i>ij</i></sub>),    ω<sub><i>ij</i></sub> ← ω<sub><i>ij</i></sub> + <var class="mv">u</var><sub>meta</sub> · 1[|Δ<var class="mv">A</var><sub><i>ij</i></sub>| &gt; 0] · (1 − ω<sub><i>ij</i></sub>)</div><div class="eq-num">(5)</div></div>
+<p>Numerical stability is maintained by clipping residuals to ±3 and weight updates to ±1, plus synaptic turnover that resets ω<sub><i>ij</i></sub> to zero whenever ω<sub><i>ij</i></sub> &gt; 0.9 persists under continued drive.</p>
 <h3>3.4 Control operators and execution loop</h3>
-<p>Five auxiliary operators close the loop. <strong>Working memory W</strong> holds C competitive slots (default C = 4, following Cowan [38]), blending an incoming code into the nearest slot at rate η_w = 0.35 if cosine exceeds θ_same = 0.90, and otherwise displacing the weakest slot. <strong>Write gate G</strong> combines normalised novelty mismatch ν_t, reward proxy r_t, salience ε_t, and activation a_t = ||h||_1 / √k via g_t = σ(w · [ν_t, r_t, ε_t, a_t] + b) (default w = (2.2, 1.4, 0.6, 0.8), b = −1.2), staying nearly open on novel inputs (mean activation 0.947 under default settings) and closing on repetition. <strong>Consolidation Ψ</strong> samples n_r = 32 episodic traces with probability p_i ∝ recency_i · surprise_i · reward_i (or uniformly in controls), interleaves them at ratio 0.5 with a recent rehearsal buffer, and updates S for 3 mini-epochs. <strong>Retrieval controller Π</strong> maps confidence and top-two margin into RECALL, SEPARATE, or ABSTAIN (default θ_rec = 0.25, δ = 0.06). <strong>Forgetting Γ</strong> provides importance pruning ordered by g·exp(−Δt/τ_f)·(1 + use), readout-level competitor suppression sup ← (1 − ρ_rif)·sup (default ρ_rif = 0.15), semantic plasticity restoration, and disinhibition. Algorithm 1 summarises the full online and offline cycle.</p>
-<pre><code>
-Algorithm 1: Online Encoding/Retrieval and Offline Consolidation Loop
-Init: orthogonal random W_e; fit and freeze θ (or set θ = 0); MU ← ∅, E ← ∅, random S
-for each time step t do
-    observe (x_t, c_t, r_t)
-    select or allocate expectation template μ_j; update μ_j; compute u_t = unit(x_t − μ_j)
-    project s_t ← W_e u_t + b_e and h_t ← unit(ReLU_topk(s_t − θ, k))
-    compute four-channel gate g_t; if g_t &gt; 0.5 and not duplicate, append trace to E
-    update competitive working-memory buffer W with h_t
-    if query q arrives then
-        pass q read-only through expectation bank to obtain dense evidence s_q
-        run L modern Hopfield steps to obtain distribution a and reconstruction evidence
+<p>Five auxiliary operators close the loop. <strong>Working memory W</strong> holds C competitive slots (default C = 4, following Cowan [38]), blending an incoming code into the nearest slot at rate η<sub><i>w</i></sub> = 0.35 if cosine exceeds θ<sub>same</sub> = 0.90, and otherwise displacing the weakest slot. <strong>Write gate G</strong> combines normalised novelty mismatch ν<sub><i>t</i></sub>, reward proxy <var class="mv">r</var><sub><i>t</i></sub>, salience ε<sub><i>t</i></sub>, and activation <var class="mv">a</var><sub><i>t</i></sub> = ‖<var class="mv">h</var>‖<sub>1</sub> / √k via <var class="mv">g</var><sub><i>t</i></sub> = σ(w · [ν<sub><i>t</i></sub>, <var class="mv">r</var><sub><i>t</i></sub>, ε<sub><i>t</i></sub>, <var class="mv">a</var><sub><i>t</i></sub>] + b) (default w = (2.2, 1.4, 0.6, 0.8), b = −1.2), staying nearly open on novel inputs (mean activation 0.947 under default settings) and closing on repetition. <strong>Consolidation Ψ</strong> samples <var class="mv">n</var><sub><i>r</i></sub> = 32 episodic traces with probability <var class="mv">p</var><sub><i>i</i></sub> ∝ recency<sub><i>i</i></sub> · surprise<sub><i>i</i></sub> · reward<sub><i>i</i></sub> (or uniformly in controls), interleaves them at ratio 0.5 with a recent rehearsal buffer, and updates S for 3 mini-epochs. <strong>Retrieval controller Π</strong> maps confidence and top-two margin into RECALL, SEPARATE, or ABSTAIN (default θ<sub>rec</sub> = 0.25, δ = 0.06). <strong>Forgetting Γ</strong> provides importance pruning ordered by g·exp(−Δt/τ_f)·(1 + use), readout-level competitor suppression sup ← (1 − ρ<sub>rif</sub>)·sup (default ρ<sub>rif</sub> = 0.15), semantic plasticity restoration, and disinhibition. Algorithm 1 summarises the full online and offline cycle.</p>
+<div class="alg-box"><div class="alg-title">Algorithm 1: Online Encoding/Retrieval and Offline Consolidation Loop</div><pre class="alg-body"><span class="alg-kw">Init</span>: orthogonal random <var class="mv">W</var><sub><i>e</i></sub>; fit <span class="alg-kw">and</span> freeze θ (or set θ = 0); MU ← ∅, E ← ∅, random S
+<span class="alg-kw">for</span> <span class="alg-kw">each</span> time step t <span class="alg-kw">do</span>
+    observe (<var class="mv">x</var><sub><i>t</i></sub>, <var class="mv">c</var><sub><i>t</i></sub>, <var class="mv">r</var><sub><i>t</i></sub>)
+    select or allocate expectation template μ<sub><i>j</i></sub>; update μ<sub><i>j</i></sub>; compute <var class="mv">u</var><sub><i>t</i></sub> = unit(<var class="mv">x</var><sub><i>t</i></sub> − μ<sub><i>j</i></sub>)
+    project <var class="mv">s</var><sub><i>t</i></sub> ← <var class="mv">W</var><sub><i>e</i></sub> <var class="mv">u</var><sub><i>t</i></sub> + <var class="mv">b</var><sub><i>e</i></sub> <span class="alg-kw">and</span> <var class="mv">h</var><sub><i>t</i></sub> ← unit(ReLU_topk(<var class="mv">s</var><sub><i>t</i></sub> − θ, k))
+    compute four-channel gate <var class="mv">g</var><sub><i>t</i></sub>; <span class="alg-kw">if</span> <var class="mv">g</var><sub><i>t</i></sub> &gt; 0.5 <span class="alg-kw">and</span> <span class="alg-kw">not</span> duplicate, append trace to E
+    update competitive working-memory buffer W with <var class="mv">h</var><sub><i>t</i></sub>
+    <span class="alg-kw">if</span> query q arrives <span class="alg-kw">then</span>
+        pass q read-only through expectation bank to obtain dense evidence <var class="mv">s</var><sub><i>q</i></sub>
+        run L modern Hopfield steps to obtain distribution a <span class="alg-kw">and</span> reconstruction evidence
         route via Π to RECALL (argmax a), SEPARATE (ambiguity), or ABSTAIN
-if offline consolidation phase then
-    repeat over consolidation cycles: sample n_r episodes, interleave with rehearsal buffer,
-    update S, prune E if over budget, decay semantic usage, and disinhibit competitors
-</code></pre>
+<span class="alg-kw">if</span> offline consolidation phase <span class="alg-kw">then</span>
+    <span class="alg-kw">repeat</span> over consolidation cycles: sample <var class="mv">n</var><sub><i>r</i></sub> episodes, interleave with rehearsal buffer,
+    update S, prune E <span class="alg-kw">if</span> over budget, decay semantic usage, <span class="alg-kw">and</span> disinhibit competitors</pre></div>
 <hr>
 <h2>4 Experimental Design and Evaluation Protocol</h2>
 <h3>4.1 Implementation, synthetic generators, and real dialogue corpora</h3>
-<p>All experiments run on the pure-NumPy reference implementation (<code>src/hcm/</code>, 12 modules) with fixed random seeds and no deep-learning dependencies. At the default small scale (L0: d_x = 128, d_h = 1,024, k = 20, d_z = 64), core synthetic suites finish in minutes on a single CPU thread, and the complete 24-step reproduction pipeline runs in ~30–40 minutes. Exact script and result mappings are indexed in Appendix A.</p>
+<p>All experiments run on the pure-NumPy reference implementation (<code>src/hcm/</code>, 12 modules) with fixed random seeds and no deep-learning dependencies. At the default small scale (L0: <var class="mv">d</var><sub><i>x</i></sub> = 128, <var class="mv">d</var><sub><i>h</i></sub> = 1,024, k = 20, <var class="mv">d</var><sub><i>z</i></sub> = 64), core synthetic suites finish in minutes on a single CPU thread, and the complete 24-step reproduction pipeline runs in ~30–40 minutes. Exact script and result mappings are indexed in Appendix A.</p>
 <p>Our evaluation spans synthetic and real-text regimes. Five synthetic generator families (random patterns, controlled overlap pairs, overlap sets, temporal sequences, and two-task clusters) isolate individual mechanisms. In all high-overlap suites, inputs are constructed via a linear mixing weight <code>share</code>: drawing a shared vector <code>shared ~ N(0, I_d)</code> and item-specific vectors <code>priv_i ~ N(0, I_d)</code>, we set <code>x_i = unit(share · shared + (1 − share) · priv_i)</code>. Crucially, <code>share</code> is a mixing weight rather than a literal pairwise cosine: at <code>share = 0.90</code>, realised pairwise input cosine is <strong>0.986 ± 0.004</strong> (range 0.981–0.990), whereas constructing inputs with literal cosine 0.90 lands in a markedly easier regime (near <code>share ≈ 0.80</code>).</p>
 <p>Real-text transfer is tested on two multi-turn dialogue corpora: (1) six author-exported Chinese WeChat conversations (4 group chats and 2 private chats, 154,104 messages spanning 5.7–11.7 months; strict chronological 80/20 split giving 123,281 training items; sender identities SHA-256 anonymised; raw personal text withheld from public distribution; the two private threads are referred to below as <strong>Private Session A</strong> and <strong>Private Session B</strong>); and (2) the public English multi-turn corpus DailyDialog [57] (CC BY 4.0, 68,994 training and 18,176 test utterances) for cross-lingual, publicly reproducible external verification.</p>
 <h3>4.2 Slot-alignment discipline under write gating</h3>
@@ -123,11 +254,12 @@ if offline consolidation phase then
 <hr>
 <h2>5 Empirical Findings and Mechanism Boundaries</h2>
 <h3>5.1 Pattern separation, dual readout, and the limits of iterative attractors</h3>
-<p>We begin on the L0 synthetic benchmark (d_x = 128, d_h = 1,024, k = 20, 30 stored items), sweeping mixing weight share ∈ {0, 0.50, 0.75, 0.90} and feature dropout {0%, 20%, 35%} across three retrieval paths: no residual single-step (L = 0), residual single-step (L = 0), and residual plus 3-step modern Hopfield iteration (L = 3) (Figure 2, Table 2).</p>
+<p>We begin on the L0 synthetic benchmark (<var class="mv">d</var><sub><i>x</i></sub> = 128, <var class="mv">d</var><sub><i>h</i></sub> = 1,024, k = 20, 30 stored items), sweeping mixing weight share ∈ {0, 0.50, 0.75, 0.90} and feature dropout {0%, 20%, 35%} across three retrieval paths: no residual single-step (L = 0), residual single-step (L = 0), and residual plus 3-step modern Hopfield iteration (L = 3) (Figure 2, Table 2).</p>
 <figure><img src="figures/fig2_separation.png" alt="Figure 2: Overlap, residual subtraction, and recall">
+<figcaption>Figure 2. Joint effect of input overlap, expectation-bank residual subtraction, and cue dropout on top-1 recall.</figcaption>
 </figure>
-<p><em>Figure 2. Joint effect of input overlap, expectation-bank residual subtraction, and cue dropout on top-1 recall.</em></p>
-<p><strong>Table 2.</strong> Top-1 recall out of 30 across overlap weights and feature dropout (triplets = 0% / 20% / 35% dropout).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 2.</strong> Top-1 recall out of 30 across overlap weights and feature dropout (triplets = 0% / 20% / 35% dropout).</p>
 <table>
 <thead><tr><th>Mixing weight <code>share</code></th><th>Code cosine (off → on)</th><th>Residual off (L = 0)</th><th>Residual on (L = 0)</th><th>Residual on + Hopfield (L = 3)</th></tr></thead><tbody>
 <tr><td>0.00</td><td>0.020 → 0.016</td><td>30 / 30 / 30</td><td>30 / 30 / 30</td><td>30 / 30 / 30</td></tr>
@@ -135,9 +267,10 @@ if offline consolidation phase then
 <tr><td>0.75</td><td>0.581 → 0.084</td><td>3 / 3 / 2</td><td>30 / 17 / 6</td><td>30 / 17 / 4</td></tr>
 <tr><td>0.90</td><td>0.872 → 0.308</td><td>1 / 0 / 1</td><td>25 / 0 / 0</td><td>20 / 0 / 0</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>The contrast relocates pattern separation cleanly. Once inputs share a strong common component (share ≥ 0.75), eight-fold expansion plus top-20 truncation cannot pull representations apart: at share = 0.90, pairwise code cosine remains 0.872 without residuals and exact recall falls to 1/30; subtracting the expectation-bank residual drops code cosine to 0.308 and restores exact recall to 25/30. Across 12 independent random seeds (Table 3), the main effect is cleanly separated: 1.08 ± 0.16 (95% CI) without residuals versus 24.42 ± 1.61 with residuals at share = 0.90.</p>
-<p><strong>Table 3.</strong> Twelve-seed statistical summary of pattern separation (mean ± 95% CI out of 30).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 3.</strong> Twelve-seed statistical summary of pattern separation (mean ± 95% CI out of 30).</p>
 <table>
 <thead><tr><th>Condition</th><th>Top-1 recall (mean ± 95% CI)</th><th>Mean items written</th></tr></thead><tbody>
 <tr><td>share = 0.90, residual off, exact cue</td><td><strong>1.08 ± 0.16</strong></td><td>23.1</td></tr>
@@ -147,9 +280,10 @@ if offline consolidation phase then
 <tr><td>share = 0.75, residual on, 20% dropout</td><td>17.25 ± 1.66</td><td>30.0</td></tr>
 <tr><td>share = 0.75, residual on + Hopfield (L = 3), 20% dropout</td><td>15.33 ± 2.12</td><td>30.0</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Fine-grained sensitivity sweeps (Table 4, left) and real-dialogue cross-checks (Table 4, right), however, impose two strict limits on residual separation. On synthetic streams, the positive effect is confined to a narrow band of realised input cosine near <strong>[0.96, 0.99]</strong> (exact recall viable at share 0.85–0.90), collapsing to 0/30 by share = 0.92 and triggering write-deduplication rejection above 0.95; moreover, the no-residual 1/30 conflates code crowding with rejected writes (only 18/30 stored). More decisively, across 12 configurations on 9,033 Chinese utterances—crossing two encoders (random projection R512 and learned S256), three sparsities (α ∈ {0.01, 0.02, 0.04}), and two sizes (4,000 and 9,033)—<strong>disabling residuals matches or outperforms enabling them in all 12 configurations</strong> (mean difference ~2/100 on 30% character-masked queries, while residuals inflate write volume by 21%–40% by loosening deduplication). Because natural conversation lacks a single dominant common-mode vector, subtractive residuals should not be enabled by default on real text.</p>
-<p><strong>Table 4.</strong> Narrow synthetic operating band of residual separation (left, out of 30) and 12-configuration real-dialogue check (right, out of 100 at 30% character masking).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 4.</strong> Narrow synthetic operating band of residual separation (left, out of 30) and 12-configuration real-dialogue check (right, out of 100 at 30% character masking).</p>
 <table>
 <thead><tr><th><code>share</code> (input cos)</th><th>Off recall / written</th><th>On recall / written</th><th>Real-text setting (encoder / α)</th><th>N = 4,000 (on / off)</th><th>N = 9,033 (on / off)</th></tr></thead><tbody>
 <tr><td>0.80 (0.933)</td><td>1 / 30</td><td>30 / 30</td><td>R512 / 0.01</td><td>22 / 25</td><td>22 / 25</td></tr>
@@ -159,51 +293,54 @@ if offline consolidation phase then
 <tr><td>0.95 (0.997)</td><td>1 / 6</td><td>0 / 27</td><td>S256 / 0.02</td><td>21 / 23</td><td>20 / 22</td></tr>
 <tr><td>0.98 (1.000)</td><td>1 / 3</td><td>1 / 18</td><td>S256 / 0.04</td><td>21 / 22</td><td>21 / 22</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Dual readout and iterative attractors diverge sharply in the same benchmark family. On an independent 60-item dropout test (50 queries per level), sparse-code readout scores 50/50, 48/50, <strong>39/50</strong>, and 36/50 at 30%, 45%, 60%, and 70% feature dropout, whereas both single-step dense evidence and dense evidence followed by 3-step Hopfield iteration score identically at 50/50, 49/50, <strong>50/50</strong>, and 44/50. Dense readout thus extends the reliable dropout ceiling from ~45% to 60%, whereas multi-step Hopfield iteration (L = 3) produces no reliable net improvement over single-step dense retrieval across Table 2, Table 3 (15.33 vs 17.25), or the dropout sweep.</p>
 <h3>5.2 Retrieval gain calibration, scale stress tests, and analytic bounds</h3>
-<p>As library size N grows, an under-scaled inverse temperature β creates misleading negative results. Sweeping N from 30 to 16,000 at L0 with baseline β = 20 and θ ≡ 0 (Figure 3) preserves 20/20 exact recall throughout, yet 25% dropout recall drops sharply at N = 8,000 and 16,000 (from 19/20 to 8/20 without residuals, and from 15/20 to 3/20 with residuals). An 8-seed sweep on unstructured random items widens the gap: at N = 4,000 / 8,000 / 16,000, 25% dropout recall falls as 0.997 / 0.938 / 0.569 without residuals versus 0.975 / 0.822 / 0.291 with residuals (exact recall with residuals dipping to 0.972), and an L1 pilot (N = 2×10⁴, d_h = 4,096) at β = 20 drops to 8–12/40 without residuals and 1–2/40 with residuals.</p>
+<p>As library size N grows, an under-scaled inverse temperature β creates misleading negative results. Sweeping N from 30 to 16,000 at L0 with baseline β = 20 and θ ≡ 0 (Figure 3) preserves 20/20 exact recall throughout, yet 25% dropout recall drops sharply at N = 8,000 and 16,000 (from 19/20 to 8/20 without residuals, and from 15/20 to 3/20 with residuals). An 8-seed sweep on unstructured random items widens the gap: at N = 4,000 / 8,000 / 16,000, 25% dropout recall falls as 0.997 / 0.938 / 0.569 without residuals versus 0.975 / 0.822 / 0.291 with residuals (exact recall with residuals dipping to 0.972), and an L1 pilot (N = 2×10⁴, <var class="mv">d</var><sub><i>h</i></sub> = 4,096) at β = 20 drops to 8–12/40 without residuals and 1–2/40 with residuals.</p>
 <figure><img src="figures/fig3_capacity.png" alt="Figure 3: Capacity sweep under baseline β = 20">
+<figcaption>Figure 3. Contrast collapse on degraded queries as library size grows under baseline β = 20.</figcaption>
 </figure>
-<p><em>Figure 3. Contrast collapse on degraded queries as library size grows under baseline β = 20.</em></p>
-<p>Channel-by-channel diagnostics eliminated context noise, gating, initialisation, and suppression, proving that both &quot;residual harm with scale&quot; and L1 denoising collapse were <strong>purely artifacts of setting β = 20</strong>. Raising only the inverse temperature to <strong>β = 100</strong> under the identical 8-seed L0 protocol restored both arms to <strong>1.000 ± 0.000</strong> across exact and 25% dropout cues at N ∈ {4,000, 8,000, 16,000}, while the script&#x27;s paired β = 20 baseline control reproduced the original drop (0.900 vs 0.775 at N = 8,000; 0.575 vs 0.275 at N = 16,000). On the full L1 pipeline (N = 2×10⁴, 4 seeds), β = 20 fell across 10%/25%/35% dropout as 39/8/0, whereas β ∈ {100, 500, 2500} held <strong>40/40/40</strong> with zero abstention (measured true-vs-top-competitor score gap at 25% dropout: mean 0.435, 10th percentile 0.372). Our hypergeometric false-alarm analysis (Appendix B) explains why: random false alarms do not approach half self-match until N* ≈ 1.3×10¹¹ (d_h = 1,024) or 3.2×10¹⁶ (d_h = 4,096); the failure was simply insufficient softmax sharpness to amplify a finite score gap over tens of thousands of candidates.</p>
-<p>Table 5 summarises engineering scale tests from L0 to L3. At N = 2×10⁵ (seed 0, β = 100), the sparse inverted-index fastpath matches the reference implementation item-by-item (zero hard mismatches, max evidence discrepancy 2.1×10⁻⁷, zero abstention, ~0.60 s/item write, 52.7 GB peak RAM; see Appendix B for ~10× memory compression benchmarks). Scaling to <strong>N = 10⁶</strong> (single seed, fixed β = 100, sampled write/deduplication audit every 1,000 items with 0 anomalies in 1,000 checks) achieved <strong>60/60</strong> in both residual arms at 0% and 25% dropout (zero abstention, 3.75 GB CSR index, 75.2 GB peak RAM, 158.8–178.8 s/query). Full-system memory accounting for design tier L3 (N = 2×10⁷, d_h = 65,536, k = 1,311) shows that while sparse storage trims M from 5.24 TB to <strong>~210 GB</strong>, the dense evidence matrix D (~51% non-zero) still occupies ~5.24 TB in fp32 and prototypes P ~655 GB (~6.1 TB total, or ~3.5 TB with fp16 D and externalised P), making sparse M necessary but not the sole bottleneck.</p>
-<p><strong>Table 5.</strong> Scale protocol tiers L0–L3 and current execution status.</p>
+<p>Channel-by-channel diagnostics eliminated context noise, gating, initialisation, and suppression, proving that both &quot;residual harm with scale&quot; and L1 denoising collapse were <strong>purely artifacts of setting β = 20</strong>. Raising only the inverse temperature to <strong>β = 100</strong> under the identical 8-seed L0 protocol restored both arms to <strong>1.000 ± 0.000</strong> across exact and 25% dropout cues at N ∈ {4,000, 8,000, 16,000}, while a paired β = 20 baseline control reproduced the original drop (0.900 vs 0.775 at N = 8,000; 0.575 vs 0.275 at N = 16,000). On the full L1 pipeline (N = 2×10⁴, 4 seeds), β = 20 fell across 10%/25%/35% dropout as 39/8/0, whereas β ∈ {100, 500, 2500} held <strong>40/40/40</strong> with zero abstention (measured true-vs-top-competitor score gap at 25% dropout: mean 0.435, 10th percentile 0.372). Our hypergeometric false-alarm analysis (Appendix B) explains why: random false alarms do not approach half self-match until N<sup>*</sup> ≈ 1.3×10¹¹ (<var class="mv">d</var><sub><i>h</i></sub> = 1,024) or 3.2×10¹⁶ (<var class="mv">d</var><sub><i>h</i></sub> = 4,096); the failure was simply insufficient softmax sharpness to amplify a finite score gap over tens of thousands of candidates.</p>
+<p>Table 5 summarises engineering scale tests from L0 to L3. At N = 2×10⁵ (seed 0, β = 100), the sparse inverted-index fastpath matches the reference implementation item-by-item (zero hard mismatches, max evidence discrepancy 2.1×10⁻⁷, zero abstention, ~0.60 s/item write, 52.7 GB peak RAM; see Appendix B for ~10× memory compression benchmarks). Scaling to <strong>N = 10⁶</strong> (single seed, fixed β = 100, sampled write/deduplication audit every 1,000 items with 0 anomalies in 1,000 checks) achieved <strong>60/60</strong> in both residual arms at 0% and 25% dropout (zero abstention, 3.75 GB CSR index, 75.2 GB peak RAM, 158.8–178.8 s/query). Full-system memory accounting for design tier L3 (N = 2×10⁷, <var class="mv">d</var><sub><i>h</i></sub> = 65,536, k = 1,311) shows that while sparse storage trims M from 5.24 TB to <strong>~210 GB</strong>, the dense evidence matrix D (~51% non-zero) still occupies ~5.24 TB in fp32 and prototypes P ~655 GB (~6.1 TB total, or ~3.5 TB with fp16 D and externalised P), making sparse M necessary but not the sole bottleneck.</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 5.</strong> Scale protocol tiers L0–L3 and current execution status.</p>
 <table>
-<thead><tr><th>Tier</th><th>d_x</th><th>d_h</th><th>k</th><th>Episodic size N</th><th>Semantic d_z</th><th>Execution status and key metrics</th></tr></thead><tbody>
+<thead><tr><th>Tier</th><th><var class="mv">d</var><sub><i>x</i></sub></th><th><var class="mv">d</var><sub><i>h</i></sub></th><th>k</th><th>Episodic size N</th><th>Semantic <var class="mv">d</var><sub><i>z</i></sub></th><th>Execution status and key metrics</th></tr></thead><tbody>
 <tr><td>L0</td><td>128</td><td>1,024</td><td>20</td><td>2×10³–1.6×10⁴</td><td>64</td><td>Executed (laptop CPU, 100% at β = 100)</td></tr>
 <tr><td>L1</td><td>512</td><td>4,096</td><td>82</td><td>2×10⁴</td><td>256</td><td>Executed (4 seeds, 40/40 at β = 100; 448–453 s write, 2.5 s/query)</td></tr>
 <tr><td>L2</td><td>2,048</td><td>16,384</td><td>328</td><td>2×10⁵–10⁶</td><td>1,024</td><td>Executed at fixed β = 100 (10⁶ both arms 60/60, sampled write audit)</td></tr>
 <tr><td>L3</td><td>8,192</td><td>65,536</td><td>1,311</td><td>2×10⁷</td><td>4,096</td><td>Design and memory-accounting protocol (not executed)</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>While low-β collapse itself replicates reliably—both in a zero-HCM clustered soft-retrieval model (Appendix C: 16-cluster shared-centroid keys drop from 73.5% to 0%–4% at β = 2, whereas iid Gaussian keys stay near 100%) and across two encoders on 9,033 Chinese utterances (both R512 and S256 give zero hits at β ≤ 10, transition near β ≈ 20, and plateau at 22–25/100 for β ≥ 50)—<strong>three controlled counter-findings rule out claiming a universal, exact log N scaling law</strong>:</p>
 <ol>
-<li><strong>Empirical knees sit far below worst-case analytic bounds.</strong> Across a 30-cell synthetic staircase (5 overlaps × 2 sizes: 2,000 and 20,000 × 3 seeds), pooled Spearman correlation between overlap and minimal optimal β* is ρ = 0.838 (0.901 at 2,000; 0.891 at 20,000), narrowly below 0.90, with β ∈ [200, 2500] reaching 1,193/1,200 across all 30 cells (1,194/1,200 for direct raw cosine on retained inputs). A dense ×√2 sweep at o = 0.2, N = 2,000 locates true knees at 20 / 28.3 / 28.3, giving knee·gap = 1.00–1.41 versus ln N = 7.60—5.4–7.6× below the worst-case lower bound (analysed in Appendix C).</li>
-<li><strong>Fixed large β matches calibrated cross-encoder transfer.</strong> Across 11 incremental checkpoints up to 9.5×10⁴ items (3 seeds) on a shared training corpus, transferring β* ∈ [100, 500] from a character encoder to a learned semantic encoder achieves a <strong>0.9964</strong> ratio to grid-optimal performance (1,669/2,112 vs 1,675/2,112)—yet an uncalibrated fixed <strong>β = 2500</strong> attains the exact same 1,675/2,112 grid optimum across all 33 cells.</li>
-<li><strong>The 10⁶ test is a single operating point.</strong> Because N = 10⁶ uses one seed and a fixed β = 100 without sweeping β, it verifies engineering feasibility rather than a β*(10⁶) curve.</li>
+<li><strong>Empirical knees sit far below worst-case analytic bounds.</strong> Across a 30-cell synthetic staircase (5 overlaps × 2 sizes: 2,000 and 20,000 × 3 seeds), pooled Spearman correlation between overlap and minimal optimal β<sup>*</sup> is ρ = 0.838 (0.901 at 2,000; 0.891 at 20,000), narrowly below 0.90, with β ∈ [200, 2500] reaching 1,193/1,200 across all 30 cells (1,194/1,200 for direct raw cosine on retained inputs). A dense ×√2 sweep at o = 0.2, N = 2,000 locates true knees at 20 / 28.3 / 28.3, giving knee·gap = 1.00–1.41 versus ln N = 7.60—5.4–7.6× below the worst-case lower bound (analysed in Appendix C).</li>
+<li><strong>Fixed large β matches calibrated cross-encoder transfer.</strong> Across 11 incremental checkpoints up to 9.5×10⁴ items (3 seeds) on a shared training corpus, transferring β<sup>*</sup> ∈ [100, 500] from a character encoder to a learned semantic encoder achieves a <strong>0.9964</strong> ratio to grid-optimal performance (1,669/2,112 vs 1,675/2,112)—yet an uncalibrated fixed <strong>β = 2500</strong> attains the exact same 1,675/2,112 grid optimum across all 33 cells.</li>
+<li><strong>The 10⁶ test is a single operating point.</strong> Because N = 10⁶ uses one seed and a fixed β = 100 without sweeping β, it verifies engineering feasibility rather than a β<sup>*</sup>(10⁶) curve.</li>
 </ol>
 <p>Accordingly, we bound this finding conservatively as a <strong>shared-structure gain-calibration regime</strong>: practitioners must avoid the low-β collapse cliff, without inferring an exact universal logarithmic law.</p>
 <h3>5.3 Continual learning, working memory, and the active-forgetting trilemma</h3>
-<p>To test systems consolidation in S (d_z = 64), we train sequentially on two four-class tasks (12 noisy samples per class, noise 0.35, 24 held-out items per task) for 12 cycles while strictly equalising total updates per cycle to 48 across all strategies over 20 independent seeds (Figure 4, Table 6).</p>
+<p>To test systems consolidation in S (<var class="mv">d</var><sub><i>z</i></sub> = 64), we train sequentially on two four-class tasks (12 noisy samples per class, noise 0.35, 24 held-out items per task) for 12 cycles while strictly equalising total updates per cycle to 48 across all strategies over 20 independent seeds (Figure 4, Table 6).</p>
 <figure><img src="figures/fig4_replay.png" alt="Figure 4: Interleaved replay and continual learning">
+<figcaption>Figure 4. Old- and new-task retention across continual-learning strategies under shared coordinates and capacity pressure.</figcaption>
 </figure>
-<p><em>Figure 4. Old- and new-task retention across continual-learning strategies under shared coordinates and capacity pressure.</em></p>
-<p><strong>Table 6.</strong> Twenty-seed continual-learning accuracy out of 24 (left, 48 updates/cycle in every arm) and constrained-buffer comparison (right).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 6.</strong> Twenty-seed continual-learning accuracy out of 24 (left, 48 updates/cycle in every arm) and constrained-buffer comparison (right).</p>
 <table>
 <thead><tr><th>Strategy</th><th>Task A (old, /24)</th><th>Task B (new, /24)</th><th>Buffer size</th><th>Uniform (A / B)</th><th>Priority (A / B)</th></tr></thead><tbody>
 <tr><td>Blocked (no replay)</td><td><strong>0.00 ± 0.00</strong></td><td>21.90 ± 1.02</td><td>6</td><td>6 / 19</td><td>3 / 11</td></tr>
 <tr><td>Uniform interleaved replay</td><td><strong>13.85 ± 2.66</strong></td><td>19.40 ± 1.82</td><td>12</td><td>5 / 20</td><td>3 / 11</td></tr>
 <tr><td>Static-tag prioritised replay</td><td><strong>14.80 ± 3.96</strong></td><td>18.75 ± 2.69</td><td>24</td><td>6 / 14</td><td>8 / 12</td></tr>
 </tbody>
-</table>
-<p>Three clear conclusions emerge. First, interleaving is indispensable under coordinate contention and capacity pressure: blocked training drives old-task retention to 0.00 ± 0.00 across all 20 seeds (its higher Task B score simply reflects dedicating all 48 updates to B), whereas uniform interleaving retains 13.85 ± 2.66. Second, weighting replay by static write-time tags (recency × surprise) yields no detectable gain over uniform interleaving: the paired difference uniform − priority is −0.95 ± 3.98 (200,000 sign-flip permutations, p = 0.32, Cohen d_z = −0.24; achieving 80% power would require ~140 seeds), and priority trails uniform in tight 6- and 12-item buffers. Third, catastrophic forgetting is conditional rather than automatic: with 200 random orthogonal items per task (d_z = 64), blocked training drops old retention only mildly from 56 to 43 (priority drops it to 36), and mapping identical cues to two near-orthogonal target codebooks (d_z = 256, cross-cosine 0.02–0.07) suffers zero collapse (20/20 before and after). Catastrophic forgetting in this model therefore requires <strong>shared target coordinates coupled with capacity pressure</strong>.</p>
+</table></div>
+<p>Three clear conclusions emerge. First, interleaving is indispensable under coordinate contention and capacity pressure: blocked training drives old-task retention to 0.00 ± 0.00 across all 20 seeds (its higher Task B score simply reflects dedicating all 48 updates to B), whereas uniform interleaving retains 13.85 ± 2.66. Second, weighting replay by static write-time tags (recency × surprise) yields no detectable gain over uniform interleaving: the paired difference uniform − priority is −0.95 ± 3.98 (200,000 sign-flip permutations, p = 0.32, Cohen <var class="mv">d</var><sub><i>z</i></sub> = −0.24; achieving 80% power would require ~140 seeds), and priority trails uniform in tight 6- and 12-item buffers. Third, catastrophic forgetting is conditional rather than automatic: with 200 random orthogonal items per task (<var class="mv">d</var><sub><i>z</i></sub> = 64), blocked training drops old retention only mildly from 56 to 43 (priority drops it to 36), and mapping identical cues to two near-orthogonal target codebooks (<var class="mv">d</var><sub><i>z</i></sub> = 256, cross-cosine 0.02–0.07) suffers zero collapse (20/20 before and after). Catastrophic forgetting in this model therefore requires <strong>shared target coordinates coupled with capacity pressure</strong>.</p>
 <p>Working-memory slot sweeps (Figure 5, left) show that presenting 8 sequential items across C ∈ {1, 2, 3, 4, 5, 6, 8} yields mean retentions of 1.00, 2.00, 2.67, 3.67, 4.83, 5.17, and 7.33, closely tracking min(C, 8); standalone operator tests (C ∈ {2, 4, 8, 16}, 3 seeds) confirm retention of the most recent C items. This elbow is directly enforced by the structural parameter C rather than emerging from dynamics and does not independently test biological capacity limits.</p>
 <figure><img src="figures/fig5_wm_confidence.png" alt="Figure 5: Working-memory capacity and synthetic risk-coverage curve">
+<figcaption>Figure 5. Left: working-memory retention tracks slot limit C. Right: risk–coverage curve on heterogeneous synthetic probes.</figcaption>
 </figure>
-<p><em>Figure 5. Left: working-memory retention tracks slot limit C. Right: risk–coverage curve on heterogeneous synthetic probes.</em></p>
 <p>To audit active forgetting, we adapt the retrieval-practice paradigm [42] [43] at N = 2,000 across Private Session B and synthetic overlaps 0.3 / 0.6 / 0.9 (96 runs across 12 seeds), testing readout-level multipliers and storage-amplitude decay in two pre-registered stages (Table 7).</p>
-<p><strong>Table 7.</strong> Two-stage pre-registered causal audit of retrieval-induced suppression (Private Session B, N = 2,000, 12 seeds).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 7.</strong> Two-stage pre-registered causal audit of retrieval-induced suppression (Private Session B, N = 2,000, 12 seeds).</p>
 <table>
 <thead><tr><th>Suppression level and setting</th><th>Measured outcome</th><th>Control / interval</th><th>Verdict</th></tr></thead><tbody>
 <tr><td><strong>Readout multiplier</strong> (ρ = 0.15, top-5 competitors)</td><td>Observed deficit −0.157; off placebo −0.150; <strong>paired causal Δ = −0.007</strong></td><td>95% CI [−0.050, +0.037] (includes 0); reversibility 1.000</td><td>No causal forgetting</td></tr>
@@ -211,11 +348,12 @@ if offline consolidation phase then
 <tr><td><strong>Storage amplitude</strong> (ρ = 0.30, exempt collateral)</td><td>Practised-winner collapse <strong>0.157 ± 0.039</strong></td><td>95% CI [0.137, 0.178]</td><td>Collateral collapse</td></tr>
 <tr><td><strong>Storage amplitude</strong> (dose curve ρ = 0.15 / 0.30 / 0.50)</td><td>Deficit 0.158 → 0.290 → 0.705; winners 0.880 → 0.800 → 0.723 → 0.450</td><td>Full inverse restoration 0.880 (gap 0.000); hub share 0.085–0.102 &lt; 0.180</td><td>Empirical trilemma</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Together, these two stages reveal an <strong>empirical trilemma</strong> for active forgetting in cosine-geometry stores: (1) readout multipliers are cleanly reversible yet produce zero causal forgetting under high-β forced selection (Δ = −0.007 on Private Session B; ceiling at synthetic overlap 0.3/0.6 and Δ = −0.023 spanning zero at 0.9; negative observational deficits reflect baseline memorability of strong competitors); (2) storage-amplitude decay yields real below-baseline forgetting (0.158), but its ratio of global collateral damage to selective forgetting worsens monotonically with dose (0.38 → 0.46 → 0.62), and any post-decay renormalisation erases the effect completely (geometrically isomorphic to homeostatic synaptic scaling [45]); and (3) modifying code directions reduces to permanent deletion. Exact inverse-amplitude restoration (gap 0.000) confirms that the damage is 100% amplitude-driven.</p>
 <h3>5.4 Temporal chaining, context energy bias, and metacognitive calibration</h3>
-<p><strong>Temporal association vacuum and one-shot replay links.</strong> Sampling 200 cross-speaker temporally adjacent message pairs (gap ≤ 30 s) from Private Session B (9,033 training items, 7,340 stored, corpus-fit PPMI-SVD), pure content completion yields 200/200 self-recall but only 1/200 (0.5%) forward <code>next@5</code> (random control 0/200, median successor rank 2,666) across β ∈ {100, 500} and 0%/30% masking; on 200 adjacent turns in public English DailyDialog, link-free <code>next@5</code> is likewise 1–2/200. <strong>Forward temporal recall does not emerge from content similarity.</strong> Strengthening directed replay links once during offline replay (W[s_j, s_i] ← W[s_j, s_i] + 1) and separating current readout a_1 from successor readout a_2 = softmax(β·(scores + w·W·a_1)) (Table 8) preserves 200/200 self-recall without interference while lifting <code>next@1</code> to <strong>200/200</strong> at w = 1.0, following the parameter-free flip threshold w* ≈ self_score − cos(h_j, h_i) (where 30% masking lowers self-match so w = 0.5 already flips 115/200). Transferred untouched to DailyDialog, the same mechanism raises <code>next@5</code> to <strong>141/200 (70.5%, Δ = +0.695, 200,000-permutation p = 0; 96/200 at 30% masking)</strong>. This is an explicit transition-readout interface rather than link-free emergence; branching and missing-link stress tests remain open.</p>
-<p><strong>Table 8.</strong> Dose–response of one-shot replay links with dual readout on Private Session B (out of 200).</p>
+<p><strong>Temporal association vacuum and one-shot replay links.</strong> Sampling 200 cross-speaker temporally adjacent message pairs (gap ≤ 30 s) from Private Session B (9,033 training items, 7,340 stored, corpus-fit PPMI-SVD), pure content completion yields 200/200 self-recall but only 1/200 (0.5%) forward <code>next@5</code> (random control 0/200, median successor rank 2,666) across β ∈ {100, 500} and 0%/30% masking; on 200 adjacent turns in public English DailyDialog, link-free <code>next@5</code> is likewise 1–2/200. <strong>Forward temporal recall does not emerge from content similarity.</strong> Strengthening directed replay links once during offline replay (W[<var class="mv">s</var><sub><i>j</i></sub>, <var class="mv">s</var><sub><i>i</i></sub>] ← W[<var class="mv">s</var><sub><i>j</i></sub>, <var class="mv">s</var><sub><i>i</i></sub>] + 1) and separating current readout <var class="mv">a</var><sub>1</sub> from successor readout <var class="mv">a</var><sub>2</sub> = softmax(β·(scores + w·W·<var class="mv">a</var><sub>1</sub>)) (Table 8) preserves 200/200 self-recall without interference while lifting <code>next@1</code> to <strong>200/200</strong> at w = 1.0, following the parameter-free flip threshold w<sup>*</sup> ≈ self_score − cos(<var class="mv">h</var><sub><i>j</i></sub>, <var class="mv">h</var><sub><i>i</i></sub>) (where 30% masking lowers self-match so w = 0.5 already flips 115/200). Transferred untouched to DailyDialog, the same mechanism raises <code>next@5</code> to <strong>141/200 (70.5%, Δ = +0.695, 200,000-permutation p = 0; 96/200 at 30% masking)</strong>. This is an explicit transition-readout interface rather than link-free emergence; branching and missing-link stress tests remain open.</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 8.</strong> Dose–response of one-shot replay links with dual readout on Private Session B (out of 200).</p>
 <table>
 <thead><tr><th>Link gain w</th><th>Masking</th><th>Self recall <code>self@1</code></th><th>Successor <code>next@1</code></th><th>Successor <code>next@5</code></th><th>Joint (self &amp; next)</th></tr></thead><tbody>
 <tr><td>0.0</td><td>0% / 30%</td><td>200 / 200</td><td>0 / 0</td><td>3 / 1</td><td>0 / 0</td></tr>
@@ -223,15 +361,16 @@ if offline consolidation phase then
 <tr><td>1.0</td><td>0% / 30%</td><td>200 / 200</td><td><strong>200 / 200</strong></td><td><strong>200 / 200</strong></td><td><strong>200 / 200</strong></td></tr>
 <tr><td>2.0</td><td>0% / 30%</td><td>200 / 200</td><td>200 / 200</td><td>200 / 200</td><td>200 / 200</td></tr>
 </tbody>
-</table>
-<p><strong>Event-identity decoupling and context energy bias.</strong> Within the first 3,000 messages of Private Session A, the repeated utterance &quot;OK&quot; appears 155 times with pairwise content cosine 1.0, causing default deduplication to collapse all occurrences into one trace. Storing 40 occurrences without deduplication (chance 2.5%), uncued retrieval scores 0/40 (all routed to SEPARATE), exact context recovers 40/40, time-cell cues 38/40, 3-turn truncated EMA cues 6/40, and swapped-neighbour context 0/40 (100% hitting the cued neighbour). Decoupling <strong>reusable content codes from append-only event records</strong> (recording timestamp, sender, and session pointers) resolves duplicate-event collapse cleanly, recovering 100/100 duplicate pairs and 20/20 triplets in their target time windows (vs 0/100 under deduplication). Across 200 cross-era content-neighbour pairs in Private Session A (8,844 items), injecting context into pre-retrieval evidence scores 0/135 for era anchoring even at gain 32 because iterative content dynamics wash out pre-bias; injecting per-iteration <strong>energy bias</strong> e_bias = κ·z(b_ctx) activates the channel within κ ∈ [0.03, 0.08] at β = 100. Fine-grid calibration (51 dev probes, 93 test probes × 3 seeds) shows that single-slow-scale context (γ = 0.95, κ = 0.05) reaches test era anchoring of 0.806 / 0.806 / 0.774 with content protection ≥ 0.946, whereas multi-timescale context (τ ∈ {1, 10, 100, 1000}) amplifies cross-era score variance, dropping content protection to 0.353 at κ = 0.05 and yielding only 0.247 / 0.194 / 0.183 era anchoring at its sole admissible point κ* = 0.03 (~59 pp worse).</p>
-<p><strong>Metacognitive abstention: calibration gains and homogeneous-corpus inversion.</strong> On heterogeneous synthetic probes (60 in-store + 60 novel, 35% dropout; Figure 5, right), lowering coverage from 1.000 to 0.500 reduces error monotonically from 0.500 to 0.000 (risk 0.322 at coverage 0.738; 0.024 at 0.512). Signal decomposition reveals that the blended score m_1 is uninformative (correlation −0.0697, AUC = 0.458), whereas attractor reconstruction match <code>raw_evidence</code> carries the signal (correlation 0.9745, synthetic AUC = 1.000, in-store mean 0.809 vs novel 0.412, d′ = 7.12).</p>
+</table></div>
+<p><strong>Event-identity decoupling and context energy bias.</strong> Within the first 3,000 messages of Private Session A, the repeated utterance &quot;OK&quot; appears 155 times with pairwise content cosine 1.0, causing default deduplication to collapse all occurrences into one trace. Storing 40 occurrences without deduplication (chance 2.5%), uncued retrieval scores 0/40 (all routed to SEPARATE), exact context recovers 40/40, time-cell cues 38/40, 3-turn truncated EMA cues 6/40, and swapped-neighbour context 0/40 (100% hitting the cued neighbour). Decoupling <strong>reusable content codes from append-only event records</strong> (recording timestamp, sender, and session pointers) resolves duplicate-event collapse cleanly, recovering 100/100 duplicate pairs and 20/20 triplets in their target time windows (vs 0/100 under deduplication). Across 200 cross-era content-neighbour pairs in Private Session A (8,844 items), injecting context into pre-retrieval evidence scores 0/135 for era anchoring even at gain 32 because iterative content dynamics wash out pre-bias; injecting per-iteration <strong>energy bias</strong> <var class="mv">e</var><sub>bias</sub> = κ·z(<var class="mv">b</var><sub>ctx</sub>) activates the channel within κ ∈ [0.03, 0.08] at β = 100. Fine-grid calibration (51 dev probes, 93 test probes × 3 seeds) shows that single-slow-scale context (γ = 0.95, κ = 0.05) reaches test era anchoring of 0.806 / 0.806 / 0.774 with content protection ≥ 0.946, whereas multi-timescale context (τ ∈ {1, 10, 100, 1000}) amplifies cross-era score variance, dropping content protection to 0.353 at κ = 0.05 and yielding only 0.247 / 0.194 / 0.183 era anchoring at its sole admissible point κ<sup>*</sup> = 0.03 (~59 pp worse).</p>
+<p><strong>Metacognitive abstention: calibration gains and homogeneous-corpus inversion.</strong> On heterogeneous synthetic probes (60 in-store + 60 novel, 35% dropout; Figure 5, right), lowering coverage from 1.000 to 0.500 reduces error monotonically from 0.500 to 0.000 (risk 0.322 at coverage 0.738; 0.024 at 0.512). Signal decomposition reveals that the blended score <var class="mv">m</var><sub>1</sub> is uninformative (correlation −0.0697, AUC = 0.458), whereas attractor reconstruction match <code>raw_evidence</code> carries the signal (correlation 0.9745, synthetic AUC = 1.000, in-store mean 0.809 vs novel 0.412, d′ = 7.12).</p>
 <p>On real Chinese dialogue (Private Session B, 550 probes: 150 clean, 150 30%-masked, 150 out-of-store, 100 paraphrases; stratified 275/275 dev/eval split), however, raw evidence is severely overconfident (uncalibrated ECE = 0.283), and single-feature logistic calibration reaches eval AUC = 0.8713, ECE = 0.0633 (hard subset AUC = 0.883), showing that synthetic AUC = 1.000 reflected an unrealistically wide distribution gap. Adding 5×15% perturbation statistics worsens ECE to 0.1149 (AUC = 0.8754), whereas adding parameter-free <strong>top-5 code coherence</strong> (mean pairwise cosine among top-5 activated codes) raises eval AUC to <strong>0.9140</strong> and lowers ECE to <strong>0.0509</strong> (Brier 0.117). At an explicit cost operating point (error cost 1.0, abstention cost 0.25), the calibrated threshold 0.768 reduces expected eval cost by 55% from 0.408 (coverage 0.909, risk 0.424) to 0.182 (coverage 0.418, risk 0.087, ECE = 0.047), though it fails a stricter pointwise non-inferiority check across the full coverage grid (strong risk reduction for coverage ≤ 0.4, e.g., 0.200 → 0.0625 at coverage 0.2, but up to +0.043 degradation at coverages 0.5–0.7 and 0.9). Crucially, on public English DailyDialog (100 degraded in-store probes vs 100 unseen same-source test turns), Mann–Whitney AUC for <code>raw_evidence</code> inverts to <strong>0.335</strong> on the learned encoder (in-store mean 0.857 &lt; out-of-store 0.894) and <strong>0.063</strong> on R512 (0.768 vs 0.933); top-two margin at N = 8,000 likewise stays near chance (AUC 0.408 at 30% masking, p = 0.999; 0.541 at 50%, p = 0.132). The abstention gate therefore functions as a <strong>distribution-shift detector rather than an in-store membership test</strong> and fails on homogeneous splits.</p>
 <h3>5.5 Real-text retrieval, learned character encoders, and external baselines</h3>
 <p>Under canonical slot alignment on 2,000 messages from Private Session A (200 probes with &lt; 0.5 character overlap to the store), random projection R512 achieves <strong>200/200</strong> at 30% character masking and <strong>197/200</strong> at 50% (identical with semantic blending), while a corpus-fit SVD-256 encoder scores 199/200 and 181/200. Scaling to the full <strong>92,760-item</strong> store lowers 30% masked recall to <strong>129/200</strong> (156/200 unmasked). On public English DailyDialog (N ∈ {2,000, 8,000, 20,000}, 100 probes at 30% masking), English&#x27;s 99-character alphabet induces heavy surface overlap, yielding 3 / 14 / 27 hits for the learned encoder and 3 / 11 / 20 for R512 (50% masking: 3/12/24 vs 2/9/17).</p>
 <p>Testing whether learned representations overcome frozen random projections, we fit a character co-occurrence PPMI + truncated SVD encoder (r = 256) on all 123,281 Chinese training messages and observe a sharp dissociation between <strong>representation-level semantics and retrieval accuracy</strong>. Fitting on only 2,000 items yields no synonym gain over random projections (0.3598 vs 0.3568, n = 12, t = 0.08) and exposes zero-support dead rows for emoji-only messages (resolved via deterministic unit-vector fallback). Full-corpus fitting does separate synonym pairs (0.4656 vs 0.3568, t = 2.26) and zero-character-overlap pairs (0.0952 vs 0.0439, t = 2.78); yet across 300 paraphrase queries × 3 seeds, although target cosine rises +0.206 (t = 28.3, p ≈ 10⁻⁸⁶; 0.703 vs 0.497), 83% is common-mode inflation across all candidates, leaving a net margin gain of just +0.035 (vs per-query SD 0.38), exact-hit Δ = −0.01 (p = 0.648), and 11–27 pp worse degradation robustness (post-write code cosine 0.094 vs 0.027). On 100 paraphrase queries, character bigrams (hit@1 38 / hit@5 50), trigrams (32/40), and lightweight BM25 (41/54) match both HCM arms (hit@1 41–43), losing only on zero-character-overlap pairs.</p>
 <p>Table 9 compares HCM directly against both classical associative memories (dense Hebbian Hopfield [11] and Kanerva SDM [12]) and inexpensive modern retrieval baselines (character 1-gram/2-gram BM25, TF-IDF kNN, and S256 vector kNN) on identical Private Session B data (N = 9,033, S256 encoding, 200 degraded probes).</p>
-<p><strong>Table 9.</strong> External baseline comparison on N = 9,033 real Chinese utterances (out of 200).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 9.</strong> External baseline comparison on N = 9,033 real Chinese utterances (out of 200).</p>
 <table>
 <thead><tr><th>Model / baseline</th><th>Items stored</th><th>30% masking</th><th>50% masking</th><th>Exact self@1</th><th>Forward <code>next@5</code></th></tr></thead><tbody>
 <tr><td>Dense Hebbian Hopfield</td><td>9,033</td><td>2/200 (1.0%)</td><td>2/200 (1.0%)</td><td>0/200</td><td>0/200</td></tr>
@@ -242,11 +381,12 @@ if offline consolidation phase then
 <tr><td>S256 vector nearest neighbour (kNN)</td><td>9,033</td><td>48/200 (24.0%)</td><td>43/200 (21.5%)</td><td>—</td><td>—</td></tr>
 <tr><td><strong>HCM reference implementation</strong></td><td>7,340</td><td>48/200 (24.0%)</td><td>45/200 (22.5%)</td><td>175/175</td><td>2/175</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Two sobering conclusions follow. First, HCM strongly outperforms classical dense associative memories: 256-d Hebbian Hopfield saturates near ~35 items and collapses completely at N = 9,033, while Kanerva SDM scores 0/200 across all scale tiers from N = 8,656 to 92,760 both at Kanerva&#x27;s standard ~1.03% activation radius (r = 109) and under an over-wide activation control (r = 146, 98.97% activation). Second, <strong>HCM offers no single-step retrieval accuracy advantage over cheap lexical or nearest-neighbour baselines</strong>: character 1-gram BM25 (50/200), TF-IDF kNN (49/200), and S256 kNN (48/200) match or slightly edge out HCM (48/200), remaining flat at 22%–24.5% across N = 8,656 → 92,760 (slope −0.007 to −0.017 per decade).</p>
 <h3>5.6 Nine-subsystem ablation audit and summary of negative findings</h3>
 <p>Evaluating each operator across four shared metrics (separation, denoising, continual learning, working memory) and dedicated subsystem readouts produces the nine-operator audit in Table 10: <strong>6 Load-bearing, 2 Redundant, and 1 Inert</strong>.</p>
-<p><strong>Table 10.</strong> Nine-operator ablation audit (6 Load-bearing, 2 Redundant, 1 Inert).</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>Table 10.</strong> Nine-operator ablation audit (6 Load-bearing, 2 Redundant, 1 Inert).</p>
 <table>
 <thead><tr><th>Operator</th><th>Mechanism</th><th>Verdict</th><th>Primary quantitative evidence</th></tr></thead><tbody>
 <tr><td>Encoder Φ</td><td>Expectation residual + sparse expansion</td><td>Load-bearing</td><td>Synthetic high overlap drops 20/30 → 1/30 without residual; 0/30 without sparsity (does not transfer to real text)</td></tr>
@@ -255,11 +395,11 @@ if offline consolidation phase then
 <tr><td>Consolidation Ψ</td><td>Interleaved replay</td><td>Load-bearing</td><td>Old task drops 13.85/24 → 0.00/24 without interleaving (20 seeds)</td></tr>
 <tr><td>Semantic store S</td><td>Low-rank slow learning</td><td>Load-bearing</td><td>Freezing S after A yields old 13/24, new 8/24 vs unfrozen old 15/24, new 23/24</td></tr>
 <tr><td>Working memory W</td><td>Competitive slot buffer</td><td>Load-bearing</td><td>Setting C = 1 lowers retention 3.75 → 1.00 (parametric limit, not emergent)</td></tr>
-<tr><td>Write gate G</td><td>Four-channel neuromodulatory gate</td><td><strong>Redundant</strong></td><td>Fully redundant with deduplication θ_dup (5-seed 2×2 writes 1/1/1/10); reward selectivity 0.05 &lt; 0.15</td></tr>
+<tr><td>Write gate G</td><td>Four-channel neuromodulatory gate</td><td><strong>Redundant</strong></td><td>Fully redundant with deduplication θ<sub>dup</sub> (5-seed 2×2 writes 1/1/1/10); reward selectivity 0.05 &lt; 0.15</td></tr>
 <tr><td>Forgetting Γ</td><td>Retrieval suppression &amp; pruning</td><td><strong>Inert</strong></td><td>Readout suppression unchanged top-1 (20 → 20) and zero causal forgetting; 4 pruning rules do not beat random (N = 180 → 60, 5 seeds)</td></tr>
-<tr><td>Retrieval control Π</td><td>Metacognitive abstention</td><td>Load-bearing (conditional)</td><td>Synthetic risk-adjusted score 27.3 → 0.0 (at c_abst = 0.3); inverts on homogeneous splits</td></tr>
+<tr><td>Retrieval control Π</td><td>Metacognitive abstention</td><td>Load-bearing (conditional)</td><td>Synthetic risk-adjusted score 27.3 → 0.0 (at <var class="mv">c</var><sub>abst</sub> = 0.3); inverts on homogeneous splits</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>To keep falsified routes visible alongside positive findings, ten confirmed negative results are summarised here: (1) expansion plus top-k truncation alone does not reduce high-overlap code cosine; (2) reconstruction-trained sparse autoencoders worsen code cosine from 0.883 to 1.000 by preserving shared components; (3) whitening degenerates to near-identity under singular high-overlap covariances (eigenvalues ~10⁻³); (4) online competitive learning / k-means collapses onto a single 8-unit subset at k = 8 (cosine 1.000); (5) online homeostatic thresholds create a short-code illusion (cosine 0.226 while using only 49/1,024 units); (6) static-tag prioritised replay fails to beat uniform replay (p = 0.32); (7) extreme overlap (share ≥ 0.90) fails completely at ≥ 20% dropout; (8) expectation residuals do not transfer to real dialogue (0/12 configurations show a gain); (9) readout-level retrieval-induced suppression produces zero below-baseline forgetting (Δ = −0.007); and (10) storage-amplitude suppression cannot achieve selective forgetting without collateral collapse of practised winners.</p>
 <hr>
 <h2>6 Discussion, Limitations, and Reproducibility</h2>
@@ -268,10 +408,11 @@ if offline consolidation phase then
 <h3>6.2 Limitations and honest scope</h3>
 <p>Six explicit boundaries govern the interpretation of this study: (1) <strong>corpus scope</strong>—real-text experiments cover only personal Chinese chat logs and English DailyDialog, omitting visual embeddings, long documents, and real multi-task continual streams, and neither residual separation, learned-encoder retrieval gains, nor homogeneous abstention transferred from synthetic benchmarks to dialogue; (2) <strong>gain-calibration boundary</strong>—our data establish low-β collapse under shared structure without supporting an exact universal log N law; (3) <strong>no single-step retrieval advantage</strong>—multi-step Hopfield iteration adds no reliable net gain and overall real-text accuracy merely matches character BM25 and kNN; (4) <strong>architectural imbalance and unclosed equal-byte complementarity</strong>—two operators are redundant, one is inert, working memory is hard-coded, the slow store is a two-layer low-rank net rather than a deep backbone, and strict equal-byte complementarity against the strongest single-buffer baselines plus branching-chain stress tests remain open; (5) <strong>write complexity and scale</strong>—default linear deduplication makes writes O(N²), the inverted-index fastpath remains opt-in, and tier L3 is a resource-accounting protocol rather than an executed run; and (6) <strong>no independent third-party human reproduction</strong>—all code, experiments, and verification guards were developed within an author-directed automated workflow and represent engineering QA rather than independent peer review.</p>
 <h3>6.3 Reproducibility and AI-assisted research disclosure</h3>
-<p><strong>Code, data, and citation reproducibility.</strong> The complete reference implementation (<code>src/hcm/</code>, 12 modules), benchmark suite (<code>bench/</code>), raw JSON logs (<code>results/</code>), 448 offline-cached bibliography entries (<code>refs/</code>, programmatically verified via Crossref, PubMed, Europe PMC, OpenAlex, and arXiv with 0 retractions and 79.5% T1+T2 share; full log in <code>audit/citations-report.md</code>), and verification scripts are publicly archived. Default L0 hyperparameters are ρ = 8, α ≈ 0.0195 (k = 20), β = 20 (raise to β ≥ 100 for N ≥ 4,000), L = 3, C = 4, η_w = 0.35, θ_same = 0.90, κ = 8.0, u_meta = 0.02, n_r = 32, epochs = 3, interleave = 0.5, θ_rec = 0.25, δ = 0.06, and ρ_rif = 0.15 (rationales in <code>docs/MODEL.md</code>). In a Python 3.11+ environment (tested on 3.14.0) with <code>repro/requirements.txt</code>, <code>python bench/reproduce_all.py</code> reproduces the 24-step benchmark pipeline and <code>python repro/run_guards.py</code> validates numeric traceability, citation closure, and deliverable hashes.</p>
+<p><strong>Code, data, and citation reproducibility.</strong> The complete reference implementation (<code>src/hcm/</code>, 12 modules), benchmark suite (<code>bench/</code>), raw JSON logs (<code>results/</code>), 448 offline-cached bibliography entries (<code>refs/</code>, programmatically verified via Crossref, PubMed, Europe PMC, OpenAlex, and arXiv with 0 retractions and 79.5% T1+T2 share; full log in <code>audit/citations-report.md</code>), and verification scripts are publicly archived. Default L0 hyperparameters are ρ = 8, α ≈ 0.0195 (k = 20), β = 20 (raise to β ≥ 100 for N ≥ 4,000), L = 3, C = 4, η<sub><i>w</i></sub> = 0.35, θ<sub>same</sub> = 0.90, κ = 8.0, <var class="mv">u</var><sub>meta</sub> = 0.02, <var class="mv">n</var><sub><i>r</i></sub> = 32, epochs = 3, interleave = 0.5, θ<sub>rec</sub> = 0.25, δ = 0.06, and ρ<sub>rif</sub> = 0.15 (rationales in <code>docs/MODEL.md</code>). In a Python 3.11+ environment (tested on 3.14.0) with <code>repro/requirements.txt</code>, <code>python bench/reproduce_all.py</code> reproduces the 24-step benchmark pipeline and <code>python repro/run_guards.py</code> validates numeric traceability, citation closure, and deliverable hashes.</p>
 <p><strong>AI-assisted research disclosure.</strong> Under the human author&#x27;s continuous direction, LLM-based coding and research agents were used to implement reference code, execute benchmarks, and draft and revise the manuscript. The human author determined the research direction, scope, real-corpus anonymisation, and all final scientific boundary decisions, and takes full responsibility for all claims, code, and exposition. AI systems are not listed as authors.</p>
 <hr>
 <h2>Appendix A: Biological Correspondences and Reproducibility Index</h2>
+<div class="table-wrap">
 <table>
 <thead><tr><th>Model component</th><th>Biological counterpart</th><th>Alignment</th><th>Explicit departure</th></tr></thead><tbody>
 <tr><td>Expectation-bank residual</td><td>Sensory adaptation / habituation / feedforward inhibition</td><td>Subtractive decorrelation</td><td>Max 8 templates; no cortical hierarchy</td></tr>
@@ -283,7 +424,7 @@ if offline consolidation phase then
 <tr><td>Three-way retrieval control</td><td>Prefrontal–hippocampal control</td><td>Abstention as a first-class output</td><td>Single confidence scalar and static thresholds</td></tr>
 <tr><td>Four forgetting operations</td><td>Active suppression and synaptic decay</td><td>Separates readout modulation from pruning</td><td>No molecular plasticity mechanism</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Section-to-script index (<code>bench/</code> and <code>results/</code>):</strong></p>
 <ul>
 <li><strong>Sec. 5.1 (Separation and dual readout):</strong> <code>exp1_separation</code>, <code>exp10_stats</code>, <code>exp11_readout</code>, <code>exp12_sensitivity</code>, <code>exp29_*</code>.</li>
@@ -293,88 +434,91 @@ if offline consolidation phase then
 <li><strong>Secs. 5.5–5.6 (Real text, external baselines, ablations):</strong> <code>exp22p_*</code>, <code>exp29_*</code>, <code>exp38_baselines</code>, <code>exp47_fair_retrieval</code>, <code>exp47b_collapse_baselines_m2</code>, <code>g4_ledger</code>, <code>exp41_m7_gate</code>, <code>exp42_forget_benefit</code>.</li>
 </ul>
 <h2>Appendix B: Sparse Storage Benchmarks and Analytic False-Alarm Bound</h2>
-<p><strong>Sparse column store and CSR inverted index.</strong> Because every stored column contains exactly k = 20 non-zeros, M_n admits a lossless CSR representation. Across 3 seeds × N ∈ {2,000, 16,000} (300 queries; <code>results/exp17_sparse_index.json</code>), max absolute discrepancy is ≤ 2.2×10⁻⁶ with 100% top-1 identity and ~10× memory compression (~17× inverted-only), although dense BLAS streaming remains ~2× faster on laptop CPU at N = 16,000:</p>
+<p><strong>Sparse column store and CSR inverted index.</strong> Because every stored column contains exactly k = 20 non-zeros, <var class="mv">M</var><sub><i>n</i></sub> admits a lossless CSR representation. Across 3 seeds × N ∈ {2,000, 16,000} (300 queries; <code>results/exp17_sparse_index.json</code>), max absolute discrepancy is ≤ 2.2×10⁻⁶ with 100% top-1 identity and ~10× memory compression (~17× inverted-only), although dense BLAS streaming remains ~2× faster on laptop CPU at N = 16,000:</p>
+<div class="table-wrap">
 <table>
 <thead><tr><th>N</th><th>matvec dense / sparse (µs)</th><th>Hopfield L = 3 dense / sparse (ms)</th><th>RAM dense / sparse (MB)</th><th>Compression</th></tr></thead><tbody>
 <tr><td>2,000</td><td>137–211 / 162–322</td><td>31–57 / 27–65</td><td>8.2 / 0.8</td><td>10.1×</td></tr>
 <tr><td>16,000</td><td>1,672–1,961 / 3,247–3,984</td><td>272–315 / 225–391</td><td>65.5 / 6.4</td><td>10.2×</td></tr>
 </tbody>
-</table>
-<p><strong>Analytic false-alarm bound for k-sparse codes.</strong> Support overlap S_j = |supp(c_j) ∩ supp(h)| between a novel query code h and a random stored code c_j follows S_j ~ Hypergeom(d_h, k, k) (mean k²/d_h), giving uniform score S_j/k and max false-alarm CDF F_S(x)^N over N items (<code>results/exp18_false_alarm.json</code>):</p>
+</table></div>
+<p><strong>Analytic false-alarm bound for k-sparse codes.</strong> Support overlap <var class="mv">S</var><sub><i>j</i></sub> = |supp(<var class="mv">c</var><sub><i>j</i></sub>) ∩ supp(h)| between a novel query code h and a random stored code <var class="mv">c</var><sub><i>j</i></sub> follows <var class="mv">S</var><sub><i>j</i></sub> ~ Hypergeom(<var class="mv">d</var><sub><i>h</i></sub>, k, k) (mean k²/d_h), giving uniform score <var class="mv">S</var><sub><i>j</i></sub>/k and max false-alarm CDF <var class="mv">F</var><sub>S</sub>(<var class="mv">x</var>)<sup><var class="mv">N</var></sup> over N items (<code>results/exp18_false_alarm.json</code>):</p>
+<div class="table-wrap">
 <table>
-<thead><tr><th>d_h</th><th>N</th><th>Single-pair KS</th><th>Max mean (emp / analytic median)</th><th>Max p99 (emp / analytic)</th></tr></thead><tbody>
+<thead><tr><th><var class="mv">d</var><sub><i>h</i></sub></th><th>N</th><th>Single-pair KS</th><th>Max mean (emp / analytic median)</th><th>Max p99 (emp / analytic)</th></tr></thead><tbody>
 <tr><td>1,024</td><td>2,000 / 16,000 / 200,000</td><td>0.0140 / 0.0072 / 0.0023</td><td>0.187/0.20 · 0.222/0.20 · 0.264/0.25</td><td>0.25/0.25 · 0.30/0.30 · 0.30/0.30</td></tr>
 <tr><td>4,096</td><td>2,000 / 16,000 / 200,000</td><td>0.0030 / 0.0003 / 0.0003</td><td>0.112/0.10 · 0.145/0.15 · 0.170/0.15</td><td>0.15/0.15 · 0.20/0.20 · 0.20/0.20</td></tr>
 </tbody>
-</table>
-<p>On the orthogonal encoder path, max out-of-store score vs in-store self-match is 0.192 vs 0.998 (margin 0.81) at d_h = 1,024 and 0.120 vs 0.999 (margin 0.88) at d_h = 4,096. By union bound, random false alarms do not reach half self-match (S ≥ 10) until N* ≈ 1.3×10¹¹ (d_h = 1,024) and 3.2×10¹⁶ (d_h = 4,096), complementing the Ω(√(log N)) extreme-value margin analysis of [17].</p>
+</table></div>
+<p>On the orthogonal encoder path, max out-of-store score vs in-store self-match is 0.192 vs 0.998 (margin 0.81) at <var class="mv">d</var><sub><i>h</i></sub> = 1,024 and 0.120 vs 0.999 (margin 0.88) at <var class="mv">d</var><sub><i>h</i></sub> = 4,096. By union bound, random false alarms do not reach half self-match (S ≥ 10) until N<sup>*</sup> ≈ 1.3×10¹¹ (<var class="mv">d</var><sub><i>h</i></sub> = 1,024) and 3.2×10¹⁶ (<var class="mv">d</var><sub><i>h</i></sub> = 4,096), complementing the Ω(√(log N)) extreme-value margin analysis of [17].</p>
 <h2>Appendix C: Model-Free Low-β Replication and Scaling-Bound Analysis</h2>
-<p><strong>Standalone soft-retrieval replication.</strong> Testing a zero-HCM soft retriever (a = softmax(β K q), r = unit(a^T K), predicting argmax(K r); <code>results/exp25_collapse_external.json</code>) across three key geometries and N ∈ {10³, 10⁴, 10⁵, 10⁶} (50 probes at 10⁶, 200 elsewhere):</p>
+<p><strong>Standalone soft-retrieval replication.</strong> Testing a zero-HCM soft retriever (a = softmax(β K q), r = unit(<var class="mv">a</var><sup>&#8868;</sup> K), predicting argmax(K r); <code>results/exp25_collapse_external.json</code>) across three key geometries and N ∈ {10³, 10⁴, 10⁵, 10⁶} (50 probes at 10⁶, 200 elsewhere):</p>
+<div class="table-wrap">
 <table>
-<thead><tr><th>Key geometry</th><th>Optimal β*(N) across N</th><th>Top-1 accuracy at fixed β = 2</th></tr></thead><tbody>
+<thead><tr><th>Key geometry</th><th>Optimal β<sup>*</sup>(N) across N</th><th>Top-1 accuracy at fixed β = 2</th></tr></thead><tbody>
 <tr><td>iid Gaussian keys (unstructured)</td><td>2, 2, 2, 2 (no collapse)</td><td>98.5%, 100%, 100%, 100%</td></tr>
 <tr><td>Binary k-sparse atomic codes</td><td>2, 2, 2, 2 (near-immune)</td><td>89.5%, 100%, 88%, 88%</td></tr>
 <tr><td>16-cluster shared-centroid keys</td><td><strong>2, 5, 5, 5</strong></td><td><strong>73.5%, 8.5%, 0%, 4%</strong></td></tr>
 </tbody>
-</table>
-<p>Unstructured keys remain immune up to N = 10⁶, whereas shared cluster centroids cause β = 2 recall to collapse from 73.5% to 0%–4% with scale; yet clustered β* shifts only from 2 to 5 over three decades, supporting shared-structure gain sensitivity rather than a tight logarithmic fit.</p>
+</table></div>
+<p>Unstructured keys remain immune up to N = 10⁶, whereas shared cluster centroids cause β = 2 recall to collapse from 73.5% to 0%–4% with scale; yet clustered β<sup>*</sup> shifts only from 2 to 5 over three decades, supporting shared-structure gain sensitivity rather than a tight logarithmic fit.</p>
 <p><strong>Why the analytic lower bound overshoots the empirical staircase.</strong> In the synthetic staircase (<code>results/g3_staircase_cells.json</code>), the worst-case bound β ≥ ln N / gap (152 at N = 2×10³; 198.1 at N = 2×10⁴) overshoots empirical β<em> by 2–7.6× across low- and mid-overlap cells. Three mechanisms explain why the analytic lower bound overshoots: (1) <strong>typical vs worst-case competition</strong>—the bound prices adversarial overlap while typical star-shaped pools leave most distractors far from the cue; (2) <strong>dual readout shifts the saturation knee</strong>—sharpening dense evidence reaches ceiling at a <strong>saturation knee</strong> once β exceeds readout noise; and (3) <strong>coarse-grid floor masking</strong>—away from the grid floor, growth tracks the expected direction (at o = 0, a 10× jump in N shifts β</em> from 20 to 50, <strong>ratio 2.5 vs ln 10</strong> ≈ 2.30; at o = 0.6, from 50 to 100), whereas o = 0.2 (mean 40 → 50, ratio 1.25) and o = 0.4 (50 → 50) sit against the floor. A dense ×√2 sweep of 12 β values (7.07 → 320) at o = 0.2, N = 2×10³ (3 seeds, 30% dropout, 40 probes; <code>results/g3br_prime.json</code>) locates true knees at 20 / 28.3 / 28.3 (0.0 recall across all seeds at β = 14.1; 1.00 / 0.975 / 0.975 at β = 20; 1.00 across all seeds at β = 28.3, with score margin jumping from 0.386–0.388 to 0.788–0.811). With gap = 1/k = 0.05, <strong>knee·gap = 1.00–1.41 &lt; ln N = 7.60</strong> (5.4–7.6× below the bound), confirming that worst-case bounds serve only as adversarial upper references.</p>
 <hr>
 <h2>References</h2>
-<p>[1] McClelland et al. (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.102.3.419">10.1037/0033-295x.102.3.419</a> PMID:7624455</p>
-<p>[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.99.2.195">10.1037/0033-295x.99.2.195</a> PMID:1594723</p>
-<p>[3] Kumaran et al. (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/j.tics.2016.05.004">10.1016/j.tics.2016.05.004</a> PMID:27315762</p>
-<p>[4] Squire (1998). Episodic memory, semantic memory, and amnesia. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i">10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i</a> PMID:9662135</p>
-<p>[5] Leutgeb et al. (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.1135801">10.1126/science.1135801</a> PMID:17303747</p>
-<p>[6] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.11.017">10.1016/j.neuron.2013.11.017</a> PMID:24462102</p>
-<p>[7] Yassa (2011). Pattern separation in the hippocampus. <em>Trends in Neurosciences</em>. doi:<a href="https://doi.org/10.1016/j.tins.2011.06.006">10.1016/j.tins.2011.06.006</a> PMID:21788086</p>
-<p>[8] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2013.00074">10.3389/fnsys.2013.00074</a> PMID:24198767</p>
-<p>[9] Fusi et al. (2005). Cascade Models of Synaptically Stored Memories. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2005.02.001">10.1016/j.neuron.2005.02.001</a> PMID:15721245</p>
-<p>[10] Benna (2016). Computational principles of synaptic memory consolidation. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.4401">10.1038/nn.4401</a> PMID:27694992</p>
-<p>[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.79.8.2554">10.1073/pnas.79.8.2554</a> PMID:6953413</p>
-<p>[12] Pentti Kanerva (1988). Sparse Distributed Memory. <em>MIT Press</em>.</p>
-<p>[13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. <em>Journal of Statistical Physics</em>. doi:<a href="https://doi.org/10.1007/s10955-017-1806-y">10.1007/s10955-017-1806-y</a></p>
-<p>[14] Ramsauer et al. (2020). Hopfield Networks is All You Need. <em>arXiv preprint</em>.</p>
-<p>[15] Bricken (2021). Attention Approximates Sparse Distributed Memory. <em>Advances in Neural Information Processing Systems 34</em>.</p>
-<p>[16] Veličković et al. (2024). Softmax is not Enough (for Sharp Size Generalisation). <em>arXiv preprint</em>.</p>
-<p>[17] Ghaffari et al. (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. <em>arXiv preprint</em>.</p>
-<p>[18] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.8036517">10.1126/science.8036517</a> PMID:8036517</p>
-<p>[19] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/hipo.22488">10.1002/hipo.22488</a> PMID:26135716</p>
-<p>[20] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature04587">10.1038/nature04587</a> PMID:16474382</p>
-<p>[21] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn1961">10.1038/nn1961</a> PMID:17828259</p>
-<p>[22] Girardeau et al. (2009). Selective suppression of hippocampal ripples impairs spatial memory. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.2384">10.1038/nn.2384</a> PMID:19749750</p>
-<p>[23] Frankland (2005). The organization of recent and remote memories. <em>Nature Reviews Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nrn1607">10.1038/nrn1607</a> PMID:15685217</p>
-<p>[24] Klinzing et al. (2019). Mechanisms of systems memory consolidation during sleep. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-019-0467-3">10.1038/s41593-019-0467-3</a> PMID:31451802</p>
-<p>[25] Winocur (2011). Memory Transformation and Systems Consolidation. <em>Journal of the International Neuropsychological Society</em>. doi:<a href="https://doi.org/10.1017/s1355617711000683">10.1017/s1355617711000683</a> PMID:21729403</p>
-<p>[26] Sekeres et al. (2018). The hippocampus and related neocortical structures in memory transformation. <em>Neuroscience Letters</em>. doi:<a href="https://doi.org/10.1016/j.neulet.2018.05.006">10.1016/j.neulet.2018.05.006</a> PMID:29733974</p>
-<p>[27] French (1999). Catastrophic forgetting in connectionist networks. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/s1364-6613(99)01294-2">10.1016/s1364-6613(99)01294-2</a> PMID:10322466</p>
-<p>[28] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a> PMID:28292907</p>
-<p>[29] Saxena et al. (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.2115229119">10.1073/pnas.2115229119</a> PMID:35759669</p>
-<p>[30] Nagy et al. (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. doi:<a href="https://doi.org/10.1038/s44159-025-00458-6">10.1038/s44159-025-00458-6</a></p>
-<p>[31] Sun et al. (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-023-01382-9">10.1038/s41593-023-01382-9</a> PMID:37474639</p>
-<p>[32] Spens et al. (2025). Modelling the control of offline processing with reinforcement learning. <em>Advances in Neural Information Processing Systems 38</em>. doi:<a href="https://doi.org/10.52202/085713-4913">10.52202/085713-4913</a></p>
-<p>[33] Fountas et al. (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. <em>arXiv preprint</em>.</p>
-<p>[34] Schaul et al. (2016). Prioritized Experience Replay. <em>arXiv preprint</em>.</p>
-<p>[35] Lu et al. (2022). A neural network model of when to retrieve and encode episodic memories. <em>eLife</em>. doi:<a href="https://doi.org/10.7554/eLife.74445">10.7554/eLife.74445</a> PMID:35142289</p>
-<p>[36] Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. doi:<a href="https://doi.org/10.1038/s41562-023-01799-z">10.1038/s41562-023-01799-z</a> PMID:38242925</p>
-<p>[37] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/h0043158">10.1037/h0043158</a></p>
-<p>[38] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>. doi:<a href="https://doi.org/10.1017/s0140525x01003922">10.1017/s0140525x01003922</a> PMID:11515286</p>
-<p>[39] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.7878473">10.1126/science.7878473</a> PMID:7878473</p>
-<p>[40] Shenhav et al. (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.07.007">10.1016/j.neuron.2013.07.007</a> PMID:23889930</p>
-<p>[41] Fleming (2012). The neural basis of metacognitive ability. <em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>. doi:<a href="https://doi.org/10.1098/rstb.2011.0417">10.1098/rstb.2011.0417</a> PMID:22492751</p>
-<p>[42] Anderson et al. (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. <em>Journal of Experimental Psychology: Learning, Memory, and Cognition</em>. doi:<a href="https://doi.org/10.1037/0278-7393.20.5.1063">10.1037/0278-7393.20.5.1063</a> PMID:7931095</p>
-<p>[43] Anderson (2001). Suppressing unwanted memories by executive control. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/35066572">10.1038/35066572</a> PMID:11268212</p>
-<p>[44] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2018.00003">10.3389/fnsys.2018.00003</a> PMID:29467630</p>
-<p>[45] Turrigiano et al. (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/36103">10.1038/36103</a> PMID:9495341</p>
-<p>[46] Packer et al. (2023). MemGPT: Towards LLMs as Operating Systems. <em>arXiv preprint</em>.</p>
-<p>[47] Park et al. (2023). Generative Agents: Interactive Simulacra of Human Behavior. <em>arXiv preprint</em>.</p>
-<p>[48] Chhikara et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <em>arXiv preprint</em>.</p>
-<p>[49] Rasmussen et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. <em>arXiv preprint</em>.</p>
-<p>[50] Gutiérrez et al. (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>.</p>
-<p>[51] Gutiérrez et al. (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. <em>arXiv preprint</em>.</p>
-<p>[52] Xu et al. (2025). A-MEM: Agentic Memory for LLM Agents. <em>arXiv preprint</em>.</p>
-<p>[53] Zhang et al. (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. <em>arXiv preprint</em>.</p>
-<p>[54] O&#x27;Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <em>Brain Research</em>. doi:<a href="https://doi.org/10.1016/0006-8993(71)90358-1">10.1016/0006-8993(71)90358-1</a> PMID:5124915</p>
-<p>[55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature03721">10.1038/nature03721</a> PMID:15965463</p>
-<p>[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. <em>Annual Review of Neuroscience</em>. doi:<a href="https://doi.org/10.1146/annurev.neuro.27.070203.144157">10.1146/annurev.neuro.27.070203.144157</a> PMID:15217324</p>
-<p>[57] Yanran Li et al. (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>.</p></body></html>
+<p class="ref-item">[1] McClelland et al. (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.102.3.419">10.1037/0033-295x.102.3.419</a> PMID:7624455</p>
+<p class="ref-item">[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.99.2.195">10.1037/0033-295x.99.2.195</a> PMID:1594723</p>
+<p class="ref-item">[3] Kumaran et al. (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/j.tics.2016.05.004">10.1016/j.tics.2016.05.004</a> PMID:27315762</p>
+<p class="ref-item">[4] Squire (1998). Episodic memory, semantic memory, and amnesia. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i">10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i</a> PMID:9662135</p>
+<p class="ref-item">[5] Leutgeb et al. (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.1135801">10.1126/science.1135801</a> PMID:17303747</p>
+<p class="ref-item">[6] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.11.017">10.1016/j.neuron.2013.11.017</a> PMID:24462102</p>
+<p class="ref-item">[7] Yassa (2011). Pattern separation in the hippocampus. <em>Trends in Neurosciences</em>. doi:<a href="https://doi.org/10.1016/j.tins.2011.06.006">10.1016/j.tins.2011.06.006</a> PMID:21788086</p>
+<p class="ref-item">[8] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2013.00074">10.3389/fnsys.2013.00074</a> PMID:24198767</p>
+<p class="ref-item">[9] Fusi et al. (2005). Cascade Models of Synaptically Stored Memories. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2005.02.001">10.1016/j.neuron.2005.02.001</a> PMID:15721245</p>
+<p class="ref-item">[10] Benna (2016). Computational principles of synaptic memory consolidation. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.4401">10.1038/nn.4401</a> PMID:27694992</p>
+<p class="ref-item">[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.79.8.2554">10.1073/pnas.79.8.2554</a> PMID:6953413</p>
+<p class="ref-item">[12] Pentti Kanerva (1988). Sparse Distributed Memory. <em>MIT Press</em>.</p>
+<p class="ref-item">[13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. <em>Journal of Statistical Physics</em>. doi:<a href="https://doi.org/10.1007/s10955-017-1806-y">10.1007/s10955-017-1806-y</a></p>
+<p class="ref-item">[14] Ramsauer et al. (2020). Hopfield Networks is All You Need. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[15] Bricken (2021). Attention Approximates Sparse Distributed Memory. <em>Advances in Neural Information Processing Systems 34</em>.</p>
+<p class="ref-item">[16] Veličković et al. (2024). Softmax is not Enough (for Sharp Size Generalisation). <em>arXiv preprint</em>.</p>
+<p class="ref-item">[17] Ghaffari et al. (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[18] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.8036517">10.1126/science.8036517</a> PMID:8036517</p>
+<p class="ref-item">[19] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/hipo.22488">10.1002/hipo.22488</a> PMID:26135716</p>
+<p class="ref-item">[20] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature04587">10.1038/nature04587</a> PMID:16474382</p>
+<p class="ref-item">[21] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn1961">10.1038/nn1961</a> PMID:17828259</p>
+<p class="ref-item">[22] Girardeau et al. (2009). Selective suppression of hippocampal ripples impairs spatial memory. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.2384">10.1038/nn.2384</a> PMID:19749750</p>
+<p class="ref-item">[23] Frankland (2005). The organization of recent and remote memories. <em>Nature Reviews Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nrn1607">10.1038/nrn1607</a> PMID:15685217</p>
+<p class="ref-item">[24] Klinzing et al. (2019). Mechanisms of systems memory consolidation during sleep. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-019-0467-3">10.1038/s41593-019-0467-3</a> PMID:31451802</p>
+<p class="ref-item">[25] Winocur (2011). Memory Transformation and Systems Consolidation. <em>Journal of the International Neuropsychological Society</em>. doi:<a href="https://doi.org/10.1017/s1355617711000683">10.1017/s1355617711000683</a> PMID:21729403</p>
+<p class="ref-item">[26] Sekeres et al. (2018). The hippocampus and related neocortical structures in memory transformation. <em>Neuroscience Letters</em>. doi:<a href="https://doi.org/10.1016/j.neulet.2018.05.006">10.1016/j.neulet.2018.05.006</a> PMID:29733974</p>
+<p class="ref-item">[27] French (1999). Catastrophic forgetting in connectionist networks. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/s1364-6613(99)01294-2">10.1016/s1364-6613(99)01294-2</a> PMID:10322466</p>
+<p class="ref-item">[28] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a> PMID:28292907</p>
+<p class="ref-item">[29] Saxena et al. (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.2115229119">10.1073/pnas.2115229119</a> PMID:35759669</p>
+<p class="ref-item">[30] Nagy et al. (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. doi:<a href="https://doi.org/10.1038/s44159-025-00458-6">10.1038/s44159-025-00458-6</a></p>
+<p class="ref-item">[31] Sun et al. (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-023-01382-9">10.1038/s41593-023-01382-9</a> PMID:37474639</p>
+<p class="ref-item">[32] Spens et al. (2025). Modelling the control of offline processing with reinforcement learning. <em>Advances in Neural Information Processing Systems 38</em>. doi:<a href="https://doi.org/10.52202/085713-4913">10.52202/085713-4913</a></p>
+<p class="ref-item">[33] Fountas et al. (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[34] Schaul et al. (2016). Prioritized Experience Replay. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[35] Lu et al. (2022). A neural network model of when to retrieve and encode episodic memories. <em>eLife</em>. doi:<a href="https://doi.org/10.7554/eLife.74445">10.7554/eLife.74445</a> PMID:35142289</p>
+<p class="ref-item">[36] Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. doi:<a href="https://doi.org/10.1038/s41562-023-01799-z">10.1038/s41562-023-01799-z</a> PMID:38242925</p>
+<p class="ref-item">[37] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/h0043158">10.1037/h0043158</a></p>
+<p class="ref-item">[38] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>. doi:<a href="https://doi.org/10.1017/s0140525x01003922">10.1017/s0140525x01003922</a> PMID:11515286</p>
+<p class="ref-item">[39] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.7878473">10.1126/science.7878473</a> PMID:7878473</p>
+<p class="ref-item">[40] Shenhav et al. (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.07.007">10.1016/j.neuron.2013.07.007</a> PMID:23889930</p>
+<p class="ref-item">[41] Fleming (2012). The neural basis of metacognitive ability. <em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>. doi:<a href="https://doi.org/10.1098/rstb.2011.0417">10.1098/rstb.2011.0417</a> PMID:22492751</p>
+<p class="ref-item">[42] Anderson et al. (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. <em>Journal of Experimental Psychology: Learning, Memory, and Cognition</em>. doi:<a href="https://doi.org/10.1037/0278-7393.20.5.1063">10.1037/0278-7393.20.5.1063</a> PMID:7931095</p>
+<p class="ref-item">[43] Anderson (2001). Suppressing unwanted memories by executive control. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/35066572">10.1038/35066572</a> PMID:11268212</p>
+<p class="ref-item">[44] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2018.00003">10.3389/fnsys.2018.00003</a> PMID:29467630</p>
+<p class="ref-item">[45] Turrigiano et al. (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/36103">10.1038/36103</a> PMID:9495341</p>
+<p class="ref-item">[46] Packer et al. (2023). MemGPT: Towards LLMs as Operating Systems. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[47] Park et al. (2023). Generative Agents: Interactive Simulacra of Human Behavior. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[48] Chhikara et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[49] Rasmussen et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[50] Gutiérrez et al. (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>.</p>
+<p class="ref-item">[51] Gutiérrez et al. (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[52] Xu et al. (2025). A-MEM: Agentic Memory for LLM Agents. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[53] Zhang et al. (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[54] O&#x27;Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <em>Brain Research</em>. doi:<a href="https://doi.org/10.1016/0006-8993(71)90358-1">10.1016/0006-8993(71)90358-1</a> PMID:5124915</p>
+<p class="ref-item">[55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature03721">10.1038/nature03721</a> PMID:15965463</p>
+<p class="ref-item">[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. <em>Annual Review of Neuroscience</em>. doi:<a href="https://doi.org/10.1146/annurev.neuro.27.070203.144157">10.1146/annurev.neuro.27.070203.144157</a> PMID:15217324</p>
+<p class="ref-item">[57] Yanran Li et al. (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>.</p></body></html>

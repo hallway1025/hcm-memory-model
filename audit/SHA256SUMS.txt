@@ -1,5 +1,5 @@
 # HCM deliverables SHA256 manifest
-# generated: 2026-12-24T12:06:49+00:00
+# generated: 2026-12-24T12:38:19+00:00
 # files: 620
 # scope: project deliverables only (src/bench/results/tools/refs/tests/docs/repro/paper/audit/notes + README.md);
 #        third-party virtualenvs and OS caches are excluded by construction
@@ -193,7 +193,7 @@ c0387caddaebaf1a2eea5b1e7d3ebc9a17653e3f277c27e873116006a101ef2f  notes/lit/SURV
 8331dc238286b82c45db9963108960d4edf0f8c3f91e1cc75101e07343a45bff  notes/section417-draft.md
 b40888f9af7054ffad467f3ed03f307687ba673055b9568661535cd5481bd45c  notes/section418-draft.md
 026f0c3089dfb8060e5ed56269caea88067318bbc73bbbd9473db4e1fb675b54  paper/PAPER.md
-cf494c25dd1bc23ad285ec905bf42088e2e8203aedbb6804a919ee5b98ff2fa2  paper/PAPER_EN.md
+f4791be76d1975c386966daadabc414ebc83796dc55c371a1df94ec0b06d0603  paper/PAPER_EN.md
 162d8f523067355d455105b166ef60d7b27d6c8bc08510815b0f9d794a119dfc  paper/figures/fig1_architecture.png
 ce4a44617d0ec91fc7f8329e665b64c53309328197e233f0c449ee918962dfc0  paper/figures/fig2_separation.png
 98e5c5eb7d3bf1a1f9deafc5b292c8192c17521078a54ec1f747dc0502102d93  paper/figures/fig3_capacity.png
@@ -609,7 +609,7 @@ c0c6147de1cf290a1ba877b91b7bc2a13881d89c90c796e1090c647c98b17a8e  tools/check_cl
 8ef6e75fc14ed8b39936558edb31b194c743dadc1882f0163b57054457fb776c  tools/collect_arxiv.py
 b29b0ce13593363bd236b82adb144d16d63f4a59e29bc0dcbbe83e3e4376d3bb  tools/collect_arxiv_survey.py
 1b8e075cd3e5144cf01a6eddc31a6cf8b0bb60ebeda4cd65bf57568ce7fb5489  tools/export_docx.py
-c0291fcca62c858a1295a21f1d3953426ac70f8a4aef4816d8f0363776bf689b  tools/export_html.py
+78b133dcd1201c43d36127fc3a990f5e955226502bd86052b0168eba85c6aad2  tools/export_html.py
 ae3cd25e97491b04126d0ff24a33d95a4dd96afcc710d876c2ee77530d6d1fc1  tools/export_html_arxiv.py
 ffff23c522d798ad18990827087d87eb41424fd9a93e204d71bc7de6277adf62  tools/export_refs_ris.py
 e17cd0f9be6690fb7fe6192088a24333985092315837547cf676183972333d9d  tools/fix_refs_entities.py

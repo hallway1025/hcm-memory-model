@@ -1,45 +1,177 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>海马—皮层互补记忆模型（HCM）：可执行参考实现、机制消融与失效边界</title><style>
-body{max-width:840px;margin:34px auto;padding:0 24px;line-height:1.72;color:#1a1a1a;font-size:15px}
-body.lang-zh{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
-body.lang-en{font-family:"Cambria","Georgia","Times New Roman",serif;font-size:15.5px;line-height:1.68}
-h1,h2,h3,h4{font-family:"Segoe UI","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#111}
-h1{font-size:23px;text-align:center;margin:6px 0 10px;line-height:1.35}
-p.author{text-align:center;color:#444;font-size:13.5px;margin:0 0 16px}
-h2{font-size:18px;margin:28px 0 10px;border-bottom:1px solid #d0d7de;padding-bottom:4px}
-h3{font-size:15.5px;margin:20px 0 8px}
-p{text-align:justify;margin:8px 0}
-table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;border-top:1.5px solid #222;border-bottom:1.5px solid #222}
-th,td{border:none;padding:5px 7px;text-align:left;vertical-align:top}
-thead tr, tr:first-child th{border-bottom:1px solid #333;background:transparent;font-weight:600}
-tbody tr:nth-child(even) td{background:#fafbfc}
-img{max-width:100%;display:block;margin:12px auto}
-figure{text-align:center;font-size:12.5px;color:#444;margin:16px 0}
-pre{background:#f7f8fa;border:1px solid #e1e4e8;border-radius:4px;padding:10px 12px;overflow-x:auto;font-size:12.5px;line-height:1.55}
-pre.eq{background:#fafbfd;border:none;border-left:2.5px solid #b8c4d0;padding:7px 14px;margin:10px 18px;font-family:"Cambria Math","Consolas",monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
-code{font-family:Consolas,"Courier New",monospace;font-size:12.5px}
-hr{border:0;border-top:1px solid #d8dee4;margin:22px 0}
-blockquote{color:#444;border-left:3px solid #c5cdd6;margin:10px 0;padding-left:12px}
-ul,ol{margin:8px 0 8px 22px}
-li{margin:3px 0}
-@media print{
-  @page{margin:17mm 15mm}
-  body{max-width:none;margin:0;padding:0;font-size:10.5pt;line-height:1.58}
-  body.lang-en{font-size:10.8pt;line-height:1.52}
-  h1{font-size:16.5pt}
-  p.author{font-size:9.8pt}
-  h2{font-size:13pt;break-after:avoid}
-  h3{font-size:11pt;break-after:avoid}
-  table,figure,pre,blockquote{break-inside:avoid}
-  table{font-size:9pt}
-  pre.eq{font-size:9.8pt;margin:8px 12px}
-  img{max-height:110mm;width:auto}
+:root{
+  --accent:#1b3b6f;
+  --accent-soft:#f5f7fa;
+  --rule:#222;
+  --muted:#555;
+  --border:#d4dbe3;
 }
-</style><body class="lang-zh"><h1>海马—皮层互补记忆模型（HCM）：可执行参考实现、机制消融与失效边界</h1>
+body{
+  max-width:820px;margin:36px auto;padding:0 26px;
+  color:#1c1e21;font-size:15px;line-height:1.72;
+  font-variant-numeric:tabular-nums;
+}
+body.lang-zh{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+body.lang-en{font-family:"Cambria","Georgia","Times New Roman",serif;font-size:15.2px;line-height:1.66}
+.paper-kicker{
+  text-align:center;font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+  font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--accent);font-weight:600;
+  border-top:2.2px solid var(--accent);padding-top:10px;margin:0 0 10px;
+}
+h1,h2,h3,h4{font-family:"Segoe UI","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#111}
+h1{font-size:22px;text-align:center;margin:0 0 10px;line-height:1.34;font-weight:700;letter-spacing:-0.1px}
+p.author{
+  text-align:center;color:#333;font-size:13px;margin:0 0 18px;
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+.abstract-box{
+  background:var(--accent-soft);border-left:3.2px solid var(--accent);
+  border-top:1px solid #e4e9f0;border-bottom:1px solid #e4e9f0;
+  padding:13px 17px;margin:14px 0 14px;border-radius:0 3px 3px 0;
+}
+.abstract-box p{margin:6px 0;font-size:0.94em;line-height:1.62;text-align:justify}
+.abstract-box p:first-child{margin-top:0}
+.abstract-box p:last-child{margin-bottom:0}
+p.keywords{font-size:0.9em;color:#333;margin:8px 0 18px;text-align:left}
+h2{
+  font-size:16.5px;margin:26px 0 10px;padding-bottom:4px;
+  border-bottom:1.2px solid var(--accent);color:var(--accent);
+  font-weight:700;letter-spacing:0.1px;
+}
+h3{font-size:14.2px;margin:18px 0 7px;color:#1a1a1a;font-weight:700}
+p{text-align:justify;margin:7.5px 0;orphans:3;widows:3}
+.table-wrap{margin:15px 0;break-inside:avoid}
+p.tbl-cap{
+  font-size:12.3px;color:#222;margin:0 0 5px;text-align:left;
+  line-height:1.45;break-after:avoid;
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+table{
+  border-collapse:collapse;width:100%;margin:0;font-size:12px;
+  border-top:1.6px solid var(--rule);border-bottom:1.6px solid var(--rule);
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+th,td{border:none;padding:5.5px 7px;text-align:left;vertical-align:top;line-height:1.4}
+thead th{border-bottom:0.9px solid #333;background:#f8f9fb;font-weight:600;color:#111}
+tbody tr:nth-child(even) td{background:#fafbfd}
+figure{
+  text-align:center;margin:16px 0;padding:8px 10px 4px;
+  border:1px solid #eaedf2;border-radius:3px;background:#fff;
+  break-inside:avoid;
+}
+img{max-width:100%;display:block;margin:4px auto 8px}
+figcaption{
+  font-size:12px;color:#333;line-height:1.45;margin:4px 6px 4px;
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+}
+.eq-box{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#fafbfd;border-left:2.4px solid #9ab0cc;
+  padding:8px 14px;margin:10px 14px;border-radius:0 2px 2px 0;
+  break-inside:avoid;
+}
+.eq-body{
+  font-family:"Cambria Math","Cambria","Times New Roman",serif;
+  font-size:13.8px;line-height:1.68;white-space:pre-wrap;flex:1;
+}
+.eq-num{
+  font-family:"Cambria","Times New Roman",serif;
+  font-size:12.5px;color:#555;margin-left:16px;white-space:nowrap;
+}
+.alg-box{
+  margin:14px 0;border-top:1.6px solid var(--rule);border-bottom:1.6px solid var(--rule);
+  padding:0;background:#fcfdff;break-inside:avoid;
+}
+.alg-title{
+  font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+  font-size:12.5px;font-weight:700;color:#111;
+  padding:6px 10px;border-bottom:0.8px solid #555;background:#f5f7fa;
+}
+.alg-body{
+  margin:0;padding:8px 12px;border:none;background:transparent;
+  font-family:"Consolas","Courier New",monospace;font-size:11.8px;line-height:1.55;
+  white-space:pre-wrap;
+}
+.alg-kw{color:var(--accent);font-weight:700}
+pre{
+  background:#f7f8fa;border:1px solid #e1e4e8;border-radius:3px;
+  padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.5;break-inside:avoid;
+}
+code{
+  font-family:Consolas,"Courier New",monospace;font-size:0.88em;
+  background:#f3f5f8;padding:0.5px 3.5px;border-radius:2.5px;color:#1f2d3d;
+}
+pre code{background:transparent;padding:0}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+blockquote{color:#444;border-left:3px solid #b5c3d3;margin:10px 0;padding-left:12px}
+ul,ol{margin:7px 0 9px 22px}
+li{margin:3.5px 0;line-height:1.6;orphans:2;widows:2}
+p.ref-item{
+  padding-left:2.5em;text-indent:-2.5em;margin:4.5px 0;
+  font-size:12.2px;line-height:1.48;text-align:left;color:#222;
+}
+p.ref-item a{color:var(--accent);text-decoration:none}
+sub,sup{font-size:0.74em;line-height:0}
+var.mv{font-style:italic;font-family:"Cambria Math","Cambria","Times New Roman",serif}
+@page{
+  size:A4;
+  margin:19mm 17mm 19mm 17mm;
+  @top-left{
+    content:"海马—皮层互补记忆模型（HCM）：参考实现、机制消融与失效边界";
+    font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+    font-size:7.8pt;color:#666;border-bottom:0.4pt solid #d0d7de;
+    padding-bottom:3pt;margin-bottom:6pt;white-space:nowrap;
+  }
+  @top-right{
+    content:"Haowei Wang";
+    font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+    font-size:7.8pt;color:#666;border-bottom:0.4pt solid #d0d7de;
+    padding-bottom:3pt;margin-bottom:6pt;white-space:nowrap;
+  }
+  @bottom-center{
+    content:counter(page);
+    font-family:"Segoe UI","Cambria",Arial,sans-serif;
+    font-size:8.5pt;color:#555;
+  }
+}
+@page :first{
+  margin-top:15mm;
+  @top-left{content:none;border:none}
+  @top-right{content:none;border:none}
+}
+@media print{
+  body{max-width:none;margin:0;padding:0;font-size:10.1pt;line-height:1.58}
+  body.lang-en{font-size:10.3pt;line-height:1.52}
+  h1{font-size:15.5pt}
+  body.lang-zh h1{font-size:14pt}
+  p.author{font-size:9.3pt;margin-bottom:13pt}
+  .paper-kicker{font-size:7.5pt;padding-top:6pt;margin-bottom:7pt}
+  .abstract-box{padding:9pt 12pt;margin:9pt 0 10pt}
+  .abstract-box p{font-size:9.1pt;line-height:1.48}
+  p.keywords{font-size:8.8pt;margin:6pt 0 12pt}
+  h2{font-size:12.2pt;margin:18pt 0 7pt;break-after:avoid}
+  h3{font-size:10.6pt;margin:13pt 0 5pt;break-after:avoid}
+  p{margin:5.5pt 0}
+  table{font-size:8.4pt}
+  th,td{padding:3.8pt 5.5pt}
+  p.tbl-cap{font-size:8.8pt}
+  figure{margin:11pt 0;padding:5pt 7pt 3pt}
+  img{max-height:92mm;width:auto}
+  figcaption{font-size:8.6pt}
+  .eq-box{padding:5.5pt 10pt;margin:7pt 10pt}
+  .eq-body{font-size:9.6pt}
+  .eq-num{font-size:8.8pt}
+  .alg-title{font-size:9pt;padding:4.5pt 8pt}
+  .alg-body{font-size:8.3pt;padding:6pt 9pt;line-height:1.45}
+  p.ref-item{font-size:8.5pt;line-height:1.42;margin:3.2pt 0}
+}
+</style><body class="lang-zh"><div class="paper-kicker">计算记忆模型 &middot; 可执行参考实现与系统消融基准</div>
+<h1>海马—皮层互补记忆模型（HCM）：可执行参考实现、机制消融与失效边界</h1>
 <p class="author"><strong>Haowei Wang</strong>（独立研究者 · ORCID: 0009-0004-2241-5511 · wanghaowei37@gmail.com）</p>
 <hr>
-<p><strong>摘要</strong>　互补学习系统（CLS）理论认为，生物记忆依赖海马快速稀疏编码与新皮层慢速分布式学习的协同分工。然而，现有计算模型往往停留在概念框图或局部演示，当多类文献机制真正组装进同一可执行闭环时，哪些算子确实承重、哪些彼此冗余、哪些在脱离可控合成基准后即行失效，仍缺少系统检验。本文提出海马—皮层互补记忆模型（HCM）的纯 NumPy 参考实现，将记忆过程形式化为九个可计算算子——输入与情境空间、编码器、情节快存、语义慢存、工作记忆、系统巩固、检索控制、遗忘与神经调质门控——并在五类可控合成生成器与两套真实对话语料（154,104 条中文私人对话与 87,170 条公开英文 DailyDialog 话轮）上开展系统消融与外部基线对照。实验揭示了四组核心实证边界。其一，在高重叠合成流中，单纯扩张与 top-k 稀疏化并不能改善条目可分性（码余弦 0.872，召回 1/30），真正驱动模式分离的是期望库残差减法（码余弦降至 0.308，精确召回升至 25/30），但该增益严格局限于窄带共模输入且不向真实对话迁移（12 组配置无一出现正收益）；相对地，同一线性投射采用「稀疏码写入、稠密证据检索」的双读出可将可靠特征缺失上限从约 45% 推至 60%（50/50 对比 39/50），而多步现代 Hopfield 迭代并未带来稳定净增益。其二，检索逆温度偏低（β = 20）会在库规模扩大与候选共享结构叠加时触发对比度坍缩，制造出残差编码随规模退化与大规模去噪失败的表象，调至 β = 100 后两类退化均完全消失（最高验证至百万条单工作点 60/60）；但加密扫描显示实测拐点远低于最坏情形解析下界，且固定高逆温度即可在同语料跨编码器评测中达到网格最优，故该现象应界定为增益标定区间而非普遍对数律。其三，在共享输出坐标与容量压力下，均匀交错回放将 20 种子旧任务保留率由 0.00/24 提升至 13.85/24，而静态写入标签驱动的优先级回放（14.80/24）与均匀回放无显著差异（p = 0.32）；前向时序联想不会从纯内容匹配中涌现（next@5 ≤ 1%），需借助显式一次性回放链接与双读出方可恢复（中文 200/200、英文 141/200）；余弦几何下的检索诱发抑制呈现三难困境——读出乘子层无因果遗忘效应（Δ = −0.007），下沉至存储幅值虽出现遗忘（0.158）却必然伴随豁免练习项的全局塌缩。其四，九算子全量消融给出 6 承重、2 冗余与 1 惰性；在 9,033 条真实中文语料上，HCM（48/200）远超经典稠密 Hopfield（2/200）与 Kanerva SDM（0/200），但与字符 BM25（50/200）及近邻检索（48–49/200）持平，且弃权门在同质公开语料上反转失效，说明其本质为分布移位检测器。本文以可复现代码与全量否定结果为基础，为后续互补记忆算法提供清晰的消融基准与边界参照。</p>
-<p><strong>Abstract.</strong> Complementary learning systems (CLS) theory attributes rapid one-shot memorisation and slow statistical extraction to coordinated hippocampal and neocortical subsystems. Yet when multiple literature-derived mechanisms are wired into a single executable loop, it remains rarely tested which operators genuinely carry load, which duplicate one another, and which fail to transfer from controlled synthetic benchmarks to real language. We present HCM (Hippocampal–Cortical Complementary Memory), a seed-reproducible, NumPy-only reference implementation that factorises memory into nine computable operators—input/context space, encoder, episodic fast store, semantic slow store, working memory, systems consolidation, retrieval control, forgetting, and neuromodulatory gating—and audit each operator across five synthetic generator families and two real dialogue corpora (154,104 private Chinese messages and 87,170 public English DailyDialog utterances). Four empirical boundaries emerge. First, expansion plus top-k sparsification alone fails to separate high-overlap synthetic inputs (code cosine 0.872, recall 1/30); expectation-bank residual subtraction drives separation (code cosine 0.308, exact recall 25/30), but operates only within a narrow common-mode band and does not transfer to real dialogue (0/12 configurations show a gain). Decoupling sparse writing from dense-evidence retrieval extends reliable dropout tolerance from ~45% to 60% (50/50 vs 39/50), whereas multi-step modern Hopfield iteration yields no reliable net improvement. Second, low retrieval inverse temperature (β = 20) induces contrast collapse under shared candidate structure and growing scale, producing apparent scale-dependent denoising failures that vanish completely at β = 100 (verified up to a single-seed 10⁶-item operating point, 60/60); however, dense sweeps place empirical knees well below worst-case analytic bounds and fixed high β matches calibrated cross-encoder transfer, delimiting a gain-calibration regime rather than a universal logarithmic law. Third, under shared coordinates and capacity pressure, uniform interleaved replay restores 20-seed old-task retention from 0.00 to 13.85/24 while static-tag prioritised replay (14.80/24) shows no detectable advantage (p = 0.32); forward temporal association requires explicit replay links with dual readout (rising from ≤1% to 200/200 in Chinese and 141/200 in DailyDialog); and retrieval-induced suppression exhibits an empirical trilemma—inert as a readout multiplier (Δ = −0.007) yet causing collateral winner collapse when applied to storage amplitudes. Fourth, ablation classifies the nine operators as 6 load-bearing, 2 redundant, and 1 inert; on 9,033 Chinese utterances, HCM (48/200) outperforms classical dense Hopfield (2/200) and Kanerva SDM (0/200) while matching character BM25 (50/200) and nearest-neighbour baselines (48–49/200), and its abstention gate acts as a distribution-shift detector that fails on homogeneous DailyDialog splits.</p>
-<p><strong>关键词</strong>　互补学习系统；模式分离；现代 Hopfield 网络；系统巩固；锐波涟漪；持续学习；工作记忆；元认知；可复现基准</p>
+<div class="abstract-box"><p><strong>摘要</strong>　互补学习系统（CLS）理论认为，生物记忆依赖海马快速稀疏编码与新皮层慢速分布式学习的协同分工。然而，现有计算模型往往停留在概念框图或局部演示，当多类文献机制真正组装进同一可执行闭环时，哪些算子确实承重、哪些彼此冗余、哪些在脱离可控合成基准后即行失效，仍缺少系统检验。本文提出海马—皮层互补记忆模型（HCM）的纯 NumPy 参考实现，将记忆过程形式化为九个可计算算子——输入与情境空间、编码器、情节快存、语义慢存、工作记忆、系统巩固、检索控制、遗忘与神经调质门控——并在五类可控合成生成器与两套真实对话语料（154,104 条中文私人对话与 87,170 条公开英文 DailyDialog 话轮）上开展系统消融与外部基线对照。实验揭示了四组核心实证边界。其一，在高重叠合成流中，单纯扩张与 top-k 稀疏化并不能改善条目可分性（码余弦 0.872，召回 1/30），真正驱动模式分离的是期望库残差减法（码余弦降至 0.308，精确召回升至 25/30），但该增益严格局限于窄带共模输入且不向真实对话迁移（12 组配置无一出现正收益）；相对地，同一线性投射采用「稀疏码写入、稠密证据检索」的双读出可将可靠特征缺失上限从约 45% 推至 60%（50/50 对比 39/50），而多步现代 Hopfield 迭代并未带来稳定净增益。其二，检索逆温度偏低（β = 20）会在库规模扩大与候选共享结构叠加时触发对比度坍缩，制造出残差编码随规模退化与大规模去噪失败的表象，调至 β = 100 后两类退化均完全消失（最高验证至百万条单工作点 60/60）；但加密扫描显示实测拐点远低于最坏情形解析下界，且固定高逆温度即可在同语料跨编码器评测中达到网格最优，故该现象应界定为增益标定区间而非普遍对数律。其三，在共享输出坐标与容量压力下，均匀交错回放将 20 种子旧任务保留率由 0.00/24 提升至 13.85/24，而静态写入标签驱动的优先级回放（14.80/24）与均匀回放无显著差异（p = 0.32）；前向时序联想不会从纯内容匹配中涌现（next@5 ≤ 1%），需借助显式一次性回放链接与双读出方可恢复（中文 200/200、英文 141/200）；余弦几何下的检索诱发抑制呈现三难困境——读出乘子层无因果遗忘效应（Δ = −0.007），下沉至存储幅值虽出现遗忘（0.158）却必然伴随豁免练习项的全局塌缩。其四，九算子全量消融给出 6 承重、2 冗余与 1 惰性；在 9,033 条真实中文语料上，HCM（48/200）远超经典稠密 Hopfield（2/200）与 Kanerva SDM（0/200），但与字符 BM25（50/200）及近邻检索（48–49/200）持平，且弃权门在同质公开语料上反转失效，说明其本质为分布移位检测器。本文以可复现代码与全量否定结果为基础，为后续互补记忆算法提供清晰的消融基准与边界参照。</p><p><strong>Abstract.</strong> Complementary learning systems (CLS) theory attributes rapid one-shot memorisation and slow statistical extraction to coordinated hippocampal and neocortical subsystems. Yet when multiple literature-derived mechanisms are wired into a single executable loop, it remains rarely tested which operators genuinely carry load, which duplicate one another, and which fail to transfer from controlled synthetic benchmarks to real language. We present HCM (Hippocampal–Cortical Complementary Memory), a seed-reproducible, NumPy-only reference implementation that factorises memory into nine computable operators—input/context space, encoder, episodic fast store, semantic slow store, working memory, systems consolidation, retrieval control, forgetting, and neuromodulatory gating—and audit each operator across five synthetic generator families and two real dialogue corpora (154,104 private Chinese messages and 87,170 public English DailyDialog utterances). Four empirical boundaries emerge. First, expansion plus top-k sparsification alone fails to separate high-overlap synthetic inputs (code cosine 0.872, recall 1/30); expectation-bank residual subtraction drives separation (code cosine 0.308, exact recall 25/30), but operates only within a narrow common-mode band and does not transfer to real dialogue (0/12 configurations show a gain). Decoupling sparse writing from dense-evidence retrieval extends reliable dropout tolerance from ~45% to 60% (50/50 vs 39/50), whereas multi-step modern Hopfield iteration yields no reliable net improvement. Second, low retrieval inverse temperature (β = 20) induces contrast collapse under shared candidate structure and growing scale, producing apparent scale-dependent denoising failures that vanish completely at β = 100 (verified up to a single-seed 10⁶-item operating point, 60/60); however, dense sweeps place empirical knees well below worst-case analytic bounds and fixed high β matches calibrated cross-encoder transfer, delimiting a gain-calibration regime rather than a universal logarithmic law. Third, under shared coordinates and capacity pressure, uniform interleaved replay restores 20-seed old-task retention from 0.00 to 13.85/24 while static-tag prioritised replay (14.80/24) shows no detectable advantage (p = 0.32); forward temporal association requires explicit replay links with dual readout (rising from ≤1% to 200/200 in Chinese and 141/200 in DailyDialog); and retrieval-induced suppression exhibits an empirical trilemma—inert as a readout multiplier (Δ = −0.007) yet causing collateral winner collapse when applied to storage amplitudes. Fourth, ablation classifies the nine operators as 6 load-bearing, 2 redundant, and 1 inert; on 9,033 Chinese utterances, HCM (48/200) outperforms classical dense Hopfield (2/200) and Kanerva SDM (0/200) while matching character BM25 (50/200) and nearest-neighbour baselines (48–49/200), and its abstention gate acts as a distribution-shift detector that fails on homogeneous DailyDialog splits.</p></div>
+<p class="keywords"><strong>关键词</strong>　互补学习系统；模式分离；现代 Hopfield 网络；系统巩固；锐波涟漪；持续学习；工作记忆；元认知；可复现基准</p>
 <hr>
 <h2>1 引言</h2>
 <p>任何具备长期记忆能力的智能系统都面临同一根本矛盾：<strong>如何既在单次经历后立即牢记具体事件，又能跨多次经历缓慢归纳统计规律，而不让两者相互破坏？</strong> 互补学习系统（Complementary Learning Systems, CLS）理论为这一张力提供了经典的功能分工解释：海马以稀疏、低重叠表征支持快速一次性编码，新皮层以重叠分布式表征缓慢抽取结构规律，二者在离线状态下通过重放完成知识整合 [1] [2] [3]。数十年来，该理论成功统一了遗忘症解离、睡眠依赖巩固与记忆语义化等大量神经科学发现。</p>
@@ -57,12 +189,13 @@ li{margin:3px 0}
 <h2>3 HCM 参考架构</h2>
 <h3>3.1 总体形式化定义</h3>
 <p>HCM 将记忆的编码、存储、巩固、检索与调控过程抽象为一个九元组：</p>
-<pre class="eq">M = ⟨X, Φ, E, S, W, Ψ, Π, Γ, G⟩</pre>
+<div class="eq-box"><div class="eq-body">M = ⟨X, Φ, E, S, W, Ψ, Π, Γ, G⟩</div><div class="eq-num">(1)</div></div>
 <p>其中 X 为输入与情境空间，Φ 为编码器，E 为情节快存，S 为语义慢存，W 为工作记忆缓冲，Ψ 为系统巩固算子，Π 为检索控制策略，Γ 为遗忘算子，G 为神经调质门控。图 1 展示了九个算子之间的数据流向，表 1 汇总了各算子的计算实体、生物学对应与关键文献依据（详细对应与明确偏离见附录 A）。</p>
 <figure><img src="figures/fig1_architecture.png" alt="图 1：HCM 的九个算子与数据流">
+<figcaption>图 1 HCM 九算子架构与信息流示意图</figcaption>
 </figure>
-<p><em>图 1 HCM 九算子架构与信息流示意图</em></p>
-<p><strong>表 1</strong> HCM 九算子的计算实体、生物学对应与文献依据</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 1</strong> HCM 九算子的计算实体、生物学对应与文献依据</p>
 <table>
 <thead><tr><th>算子</th><th>计算实体</th><th>生物学对应</th><th>代表文献</th></tr></thead><tbody>
 <tr><td>输入空间 X</td><td>内容向量 + 情境向量 c + 时间索引 τ</td><td>内嗅皮层网格/边界与时间输入</td><td>[54] [55]</td></tr>
@@ -75,58 +208,56 @@ li{margin:3px 0}
 <tr><td>遗忘算子 Γ</td><td>重要度剪枝 + 检索诱发抑制</td><td>前额叶主动抑制与突触衰减</td><td>[44]</td></tr>
 <tr><td>写入门控 G</td><td>新异性/奖赏/显著性/激活四通道门控</td><td>腹侧被盖区、杏仁核与蓝斑</td><td>[39] [56]</td></tr>
 </tbody>
-</table>
+</table></div>
 <h3>3.2 编码器 Φ：期望库残差、扩张稀疏与单投影双读出</h3>
 <p>编码器由串联的三步运算构成，其核心设计在于把「去共模残差」「稀疏写入」与「稠密检索」解耦。</p>
-<p><strong>期望库残差。</strong> 面对输入流 x_t，系统维护一个容量不超过 B = 8 的期望模板库 MU = {μ_1, …, μ_B}（常规运行中活跃 2–3 个模板），每个模板通过指数移动平均跟踪一段统计平稳流：</p>
-<pre class="eq">u_t = unit(x_t − μ_j),    μ_j ← γ μ_j + (1 − γ) x_t   （γ = 0.9，仅更新选中模板）</pre>
-<p>取 γ = 0.9 对应特征时间常数 τ = 1/(1 − γ) = 10 个样本（约 29 个样本达到 95% 混入），所谓「慢变」系相对一次性情景写入而言，并非生物学秒级时间尺度。当距离跳变 ||x_t − μ_j|| &gt; 1.5·ν̄（ν̄ 为该模板的历史误差滑动均值）或方向偏离 cos(x_t, μ_j) &lt; 0.3 且 ||μ_j|| &gt; 0.3 时，系统启用新模板。采用多模板库而非单一全局均值，是为了防止任务切换时的均值漂移：在双任务基准（两任务各 20 条，任务均值夹角 94°）上，单均值漂移会使先学任务的写入码与查询码余弦由 1.000 降至 0.290、召回跌至 13/20，而多模板库在 25% 特征缺失下使两任务均保持 20/20。</p>
-<p><strong>扩张投射与冻结稳态稀疏化。</strong> 残差向量 u_t 经固定随机正交矩阵扩张 ρ 倍（d_h = ρ·d_x，默认 ρ = 8），减去稳态阈值 θ 后保留 top-k 正激活：</p>
-<pre class="eq">s_t = W_e u_t + b_e
-h_t = unit(ReLU_topk(s_t − θ, k)),    k = ⌈α d_h⌉,  α = 0.02</pre>
+<p><strong>期望库残差。</strong> 面对输入流 <var class="mv">x</var><sub><i>t</i></sub>，系统维护一个容量不超过 B = 8 的期望模板库 MU = {μ<sub>1</sub>, …, μ<sub><i>B</i></sub>}（常规运行中活跃 2–3 个模板），每个模板通过指数移动平均跟踪一段统计平稳流：</p>
+<div class="eq-box"><div class="eq-body"><var class="mv">u</var><sub><i>t</i></sub> = unit(<var class="mv">x</var><sub><i>t</i></sub> − μ<sub><i>j</i></sub>),    μ<sub><i>j</i></sub> ← γ μ<sub><i>j</i></sub> + (1 − γ) <var class="mv">x</var><sub><i>t</i></sub>   （γ = 0.9，仅更新选中模板）</div><div class="eq-num">(2)</div></div>
+<p>取 γ = 0.9 对应特征时间常数 τ = 1/(1 − γ) = 10 个样本（约 29 个样本达到 95% 混入），所谓「慢变」系相对一次性情景写入而言，并非生物学秒级时间尺度。当距离跳变 ||<var class="mv">x</var><sub><i>t</i></sub> − μ<sub><i>j</i></sub>|| &gt; 1.5·ν̄（ν̄ 为该模板的历史误差滑动均值）或方向偏离 cos(<var class="mv">x</var><sub><i>t</i></sub>, μ<sub><i>j</i></sub>) &lt; 0.3 且 ||μ<sub><i>j</i></sub>|| &gt; 0.3 时，系统启用新模板。采用多模板库而非单一全局均值，是为了防止任务切换时的均值漂移：在双任务基准（两任务各 20 条，任务均值夹角 94°）上，单均值漂移会使先学任务的写入码与查询码余弦由 1.000 降至 0.290、召回跌至 13/20，而多模板库在 25% 特征缺失下使两任务均保持 20/20。</p>
+<p><strong>扩张投射与冻结稳态稀疏化。</strong> 残差向量 <var class="mv">u</var><sub><i>t</i></sub> 经固定随机正交矩阵扩张 ρ 倍（<var class="mv">d</var><sub><i>h</i></sub> = ρ·<var class="mv">d</var><sub><i>x</i></sub>，默认 ρ = 8），减去稳态阈值 θ 后保留 top-k 正激活：</p>
+<div class="eq-box"><div class="eq-body"><var class="mv">s</var><sub><i>t</i></sub> = <var class="mv">W</var><sub><i>e</i></sub> <var class="mv">u</var><sub><i>t</i></sub> + <var class="mv">b</var><sub><i>e</i></sub>
+<var class="mv">h</var><sub><i>t</i></sub> = unit(ReLU_topk(<var class="mv">s</var><sub><i>t</i></sub> − θ, k)),    k = ⌈α <var class="mv">d</var><sub><i>h</i></sub>⌉,  α = 0.02</div><div class="eq-num">(3)</div></div>
 <p>稳态阈值 θ 必须在发育期拟合收敛后彻底冻结（或在对照协议中统一置零）；若在写入期间持续在线更新 θ，新查询码将与历史存储码发生系统性坐标系错位，导致召回骤降。</p>
-<p><strong>单投影双读出。</strong> 同一线性投射产生两路读出：写入情节库时保存稀疏码 h_t，以极小支撑集控制写入开销与存储占用；检索时则使用未截断的稠密证据 s_t，保留全部坐标幅度以抵抗特征缺失。后文 §5.1 将展示这两路读出在高缺失区间出现的明显分化。</p>
+<p><strong>单投影双读出。</strong> 同一线性投射产生两路读出：写入情节库时保存稀疏码 <var class="mv">h</var><sub><i>t</i></sub>，以极小支撑集控制写入开销与存储占用；检索时则使用未截断的稠密证据 <var class="mv">s</var><sub><i>t</i></sub>，保留全部坐标幅度以抵抗特征缺失。后文 §5.1 将展示这两路读出在高缺失区间出现的明显分化。</p>
 <h3>3.3 情节快存 E 与语义慢存 S</h3>
-<p><strong>情节快存 E。</strong> 通过门控且未触发内容去重的条目以列存形式一次写入：E ← E ∪ {(h_t, t, g_t, r_t, s_t, c_t, τ_t)}，记录稀疏码、时间戳、门控分、外部奖赏、稠密证据、情境向量与时间细胞码。检索阶段以稠密证据初始化连续现代 Hopfield 迭代：</p>
-<pre class="eq">z^(0) = unit(ReLU(s_q)),        a^(0) = softmax_β(M^T z^(0))
-z^(l+1) = unit(M a^(l)),        a^(l+1) = softmax_β(M^T z^(l+1) + e_bias),   l = 0, …, L − 1</pre>
-<p>其中 M 的列为归一化存储码，默认情境能量偏置 e_bias = 0（开启情境引导时按 e_bias = κ·z(b_ctx) 注入，见 §5.4）。标准小规模设置取 β = 20、L = 3；库容扩大至 N ≥ 4,000 时需将 β 提升至 100 以上（§5.2）。三项实现约束直接决定迭代行为：以稠密证据而非稀疏码初始化可将高重叠缺失召回由 17/30 提至 27/30；迭代步内不可反复施加 top-k 截断，否则状态会在混合吸引子间漂移；不可由低 β 逐步升温退火，以免初期过度平均破坏单模式收敛。</p>
-<p><strong>语义慢存 S。</strong> 慢存采用两层低秩前馈网络 f(x) = B tanh(A x)（A ∈ R^(d_z × d_x)、B ∈ R^(d_h × d_z)、d_z ≪ d_h），以逐样本反向传播配合 Benna–Fusi 级联可塑性的标量代理 ω 更新：</p>
-<pre class="eq">η_ij = η / (1 + κ ω_ij),    ω_ij ← ω_ij + u_meta · 1[|ΔA_ij| &gt; 0] · (1 − ω_ij)</pre>
-<p>为保证长期数值稳定，梯度误差裁至 ±3、权重增量裁至 ±1，当 ω_ij &gt; 0.9 且持续受驱动时触发突触更替将 ω_ij 归零。</p>
+<p><strong>情节快存 E。</strong> 通过门控且未触发内容去重的条目以列存形式一次写入：E ← E ∪ {(<var class="mv">h</var><sub><i>t</i></sub>, t, <var class="mv">g</var><sub><i>t</i></sub>, <var class="mv">r</var><sub><i>t</i></sub>, <var class="mv">s</var><sub><i>t</i></sub>, <var class="mv">c</var><sub><i>t</i></sub>, τ<sub><i>t</i></sub>)}，记录稀疏码、时间戳、门控分、外部奖赏、稠密证据、情境向量与时间细胞码。检索阶段以稠密证据初始化连续现代 Hopfield 迭代：</p>
+<div class="eq-box"><div class="eq-body"><var class="mv">z</var><sup>(0)</sup> = unit(ReLU(<var class="mv">s</var><sub><i>q</i></sub>)),        <var class="mv">a</var><sup>(0)</sup> = softmax<sub>β</sub>(<var class="mv">M</var><sup>&#8868;</sup> <var class="mv">z</var><sup>(0)</sup>)
+<var class="mv">z</var><sup>(l+1)</sup> = unit(M <var class="mv">a</var><sup>(l)</sup>),        <var class="mv">a</var><sup>(l+1)</sup> = softmax<sub>β</sub>(<var class="mv">M</var><sup>&#8868;</sup> <var class="mv">z</var><sup>(l+1)</sup> + <var class="mv">e</var><sub>bias</sub>),   l = 0, …, L − 1</div><div class="eq-num">(4)</div></div>
+<p>其中 M 的列为归一化存储码，默认情境能量偏置 <var class="mv">e</var><sub>bias</sub> = 0（开启情境引导时按 <var class="mv">e</var><sub>bias</sub> = κ·z(<var class="mv">b</var><sub>ctx</sub>) 注入，见 §5.4）。标准小规模设置取 β = 20、L = 3；库容扩大至 N ≥ 4,000 时需将 β 提升至 100 以上（§5.2）。三项实现约束直接决定迭代行为：以稠密证据而非稀疏码初始化可将高重叠缺失召回由 17/30 提至 27/30；迭代步内不可反复施加 top-k 截断，否则状态会在混合吸引子间漂移；不可由低 β 逐步升温退火，以免初期过度平均破坏单模式收敛。</p>
+<p><strong>语义慢存 S。</strong> 慢存采用两层低秩前馈网络 f(x) = B tanh(A x)（A ∈ <var class="mv">R</var><sup>(<var class="mv">d</var><sub><i>z</i></sub> × <var class="mv">d</var><sub><i>x</i></sub>)</sup>、B ∈ <var class="mv">R</var><sup>(<var class="mv">d</var><sub><i>h</i></sub> × <var class="mv">d</var><sub><i>z</i></sub>)</sup>、<var class="mv">d</var><sub><i>z</i></sub> ≪ <var class="mv">d</var><sub><i>h</i></sub>），以逐样本反向传播配合 Benna–Fusi 级联可塑性的标量代理 ω 更新：</p>
+<div class="eq-box"><div class="eq-body">η<sub><i>ij</i></sub> = η / (1 + κ ω<sub><i>ij</i></sub>),    ω<sub><i>ij</i></sub> ← ω<sub><i>ij</i></sub> + <var class="mv">u</var><sub>meta</sub> · 1[|Δ<var class="mv">A</var><sub><i>ij</i></sub>| &gt; 0] · (1 − ω<sub><i>ij</i></sub>)</div><div class="eq-num">(5)</div></div>
+<p>为保证长期数值稳定，梯度误差裁至 ±3、权重增量裁至 ±1，当 ω<sub><i>ij</i></sub> &gt; 0.9 且持续受驱动时触发突触更替将 ω<sub><i>ij</i></sub> 归零。</p>
 <h3>3.4 调控算子与完整闭环流程</h3>
-<p>除核心编码与双存储外，HCM 显式定义了五个调控算子。<strong>工作记忆 W</strong> 维护 C 个竞争槽位（默认 C = 4，参照 Cowan 估计 [38]），新码与最近槽位余弦超过 θ_same = 0.90 时以步长 η_w = 0.35 融合，否则替换最弱槽位。<strong>写入门控 G</strong> 综合新异性失配 ν_t、奖赏代理 r_t、显著性 ε_t 与整体激活 a_t = ||h||_1 / √k 输出标量 g_t = σ(w · [ν_t, r_t, ε_t, a_t] + b)（默认 w = (2.2, 1.4, 0.6, 0.8), b = −1.2），标准参数下对新输入保持高开启度（均值 0.947），随重复呈现逐步关闭。<strong>巩固算子 Ψ</strong> 在离线周期中按 p_i ∝ recency_i · surprise_i · reward_i（或均匀对照）抽取 n_r = 32 条情节，与近期缓冲按比例 0.5 交错后对 S 执行 3 轮更新。<strong>检索控制 Π</strong> 依据置信分与前后两强边际输出 RECALL、SEPARATE 或 ABSTAIN（默认阈值 θ_rec = 0.25, δ = 0.06）。<strong>遗忘算子 Γ</strong> 涵盖按重要度 g·exp(−Δt/τ_f)·(1 + use) 剪枝、读出层竞争抑制 sup ← (1 − ρ_rif)·sup（默认 ρ_rif = 0.15）、长期未用语义坐标可塑性恢复及抑制解除。算法 1 汇总了单步在线运行与离线巩固的完整闭环。</p>
-<pre><code>
-算法 1：HCM 在线读写与离线巩固主循环
-初始化：正交随机矩阵 W_e；拟合后冻结稳态阈值 θ（或置零）；期望库 MU ← ∅，E ← ∅，随机初始化 S
-for 每个时间步 t do
-    接收输入 (x_t, c_t, r_t)
-    选定或新建期望模板 μ_j，更新 μ_j 并计算残差 u_t = unit(x_t − μ_j)
-    前向投射：s_t ← W_e u_t + b_e；h_t ← unit(ReLU_topk(s_t − θ, k))
-    计算四通道门控值 g_t；若 g_t &gt; 0.5 且未触发内容去重，则将条目追加至情节库 E
-    将 h_t 竞争写入工作记忆 W
-    if 执行检索查询 q then
-        只读通过期望库得到稠密证据 s_q，运行 L 步现代 Hopfield 迭代得到分布 a 与重建证据
+<p>除核心编码与双存储外，HCM 显式定义了五个调控算子。<strong>工作记忆 W</strong> 维护 C 个竞争槽位（默认 C = 4，参照 Cowan 估计 [38]），新码与最近槽位余弦超过 θ<sub>same</sub> = 0.90 时以步长 η<sub><i>w</i></sub> = 0.35 融合，否则替换最弱槽位。<strong>写入门控 G</strong> 综合新异性失配 ν<sub><i>t</i></sub>、奖赏代理 <var class="mv">r</var><sub><i>t</i></sub>、显著性 ε<sub><i>t</i></sub> 与整体激活 <var class="mv">a</var><sub><i>t</i></sub> = ‖<var class="mv">h</var>‖<sub>1</sub> / √k 输出标量 <var class="mv">g</var><sub><i>t</i></sub> = σ(w · [ν<sub><i>t</i></sub>, <var class="mv">r</var><sub><i>t</i></sub>, ε<sub><i>t</i></sub>, <var class="mv">a</var><sub><i>t</i></sub>] + b)（默认 w = (2.2, 1.4, 0.6, 0.8), b = −1.2），标准参数下对新输入保持高开启度（均值 0.947），随重复呈现逐步关闭。<strong>巩固算子 Ψ</strong> 在离线周期中按 <var class="mv">p</var><sub><i>i</i></sub> ∝ recency<sub><i>i</i></sub> · surprise<sub><i>i</i></sub> · reward<sub><i>i</i></sub>（或均匀对照）抽取 <var class="mv">n</var><sub><i>r</i></sub> = 32 条情节，与近期缓冲按比例 0.5 交错后对 S 执行 3 轮更新。<strong>检索控制 Π</strong> 依据置信分与前后两强边际输出 RECALL、SEPARATE 或 ABSTAIN（默认阈值 θ<sub>rec</sub> = 0.25, δ = 0.06）。<strong>遗忘算子 Γ</strong> 涵盖按重要度 g·exp(−Δt/τ_f)·(1 + use) 剪枝、读出层竞争抑制 sup ← (1 − ρ<sub>rif</sub>)·sup（默认 ρ<sub>rif</sub> = 0.15）、长期未用语义坐标可塑性恢复及抑制解除。算法 1 汇总了单步在线运行与离线巩固的完整闭环。</p>
+<div class="alg-box"><div class="alg-title">算法 1：HCM 在线读写与离线巩固主循环</div><pre class="alg-body"><span class="alg-kw">初始化</span>：正交随机矩阵 <var class="mv">W</var><sub><i>e</i></sub>；拟合后冻结稳态阈值 θ（或置零）；期望库 MU ← ∅，E ← ∅，随机<span class="alg-kw">初始化</span> S
+<span class="alg-kw">for</span> 每个时间步 t <span class="alg-kw">do</span>
+    接收输入 (<var class="mv">x</var><sub><i>t</i></sub>, <var class="mv">c</var><sub><i>t</i></sub>, <var class="mv">r</var><sub><i>t</i></sub>)
+    选定或新建期望模板 μ<sub><i>j</i></sub>，更新 μ<sub><i>j</i></sub> 并计算残差 <var class="mv">u</var><sub><i>t</i></sub> = unit(<var class="mv">x</var><sub><i>t</i></sub> − μ<sub><i>j</i></sub>)
+    前向投射：<var class="mv">s</var><sub><i>t</i></sub> ← <var class="mv">W</var><sub><i>e</i></sub> <var class="mv">u</var><sub><i>t</i></sub> + <var class="mv">b</var><sub><i>e</i></sub>；<var class="mv">h</var><sub><i>t</i></sub> ← unit(ReLU_topk(<var class="mv">s</var><sub><i>t</i></sub> − θ, k))
+    计算四通道门控值 <var class="mv">g</var><sub><i>t</i></sub>；<span class="alg-kw">若</span> <var class="mv">g</var><sub><i>t</i></sub> &gt; 0.5 且未触发内容去重，<span class="alg-kw">则</span>将条目追加至情节库 E
+    将 <var class="mv">h</var><sub><i>t</i></sub> 竞争写入工作记忆 W
+    <span class="alg-kw">if</span> 执行检索查询 q <span class="alg-kw">then</span>
+        只读通过期望库得到稠密证据 <var class="mv">s</var><sub><i>q</i></sub>，运行 L 步现代 Hopfield 迭代得到分布 a 与重建证据
         由检索控制器 Π 判定输出：召回 (argmax a)、判定歧义 (SEPARATE) 或弃权 (ABSTAIN)
-if 进入离线巩固阶段 then
-    循环若干巩固周期：抽取 n_r 条情节与近期缓冲交错更新 S；按需剪枝 E、衰减语义使用度并解除抑制
-</code></pre>
+<span class="alg-kw">if</span> 进入离线巩固阶段 <span class="alg-kw">then</span>
+    <span class="alg-kw">循环</span><span class="alg-kw">若</span>干巩固周期：抽取 <var class="mv">n</var><sub><i>r</i></sub> 条情节与近期缓冲交错更新 S；按需剪枝 E、衰减语义使用度并解除抑制</pre></div>
 <hr>
 <h2>4 实验设计与评测方法学</h2>
 <h3>4.1 实现配置、合成生成器与真实语料</h3>
-<p>全部实验基于纯 NumPy 参考实现（<code>src/hcm/</code>，共 12 个模块），不依赖深度学习框架，所有随机种子固定可复现。标准小规模档位（L0：d_x = 128、d_h = 1,024、k = 20、d_z = 64）单线程 CPU 数分钟内即可完成全部核心合成基准；完整 24 步自动化复现流程约需 30–40 分钟。脚本编号与结果文件索引见附录 A。</p>
-<p>基准覆盖合成与真实两个层面。合成层面包含五类可控生成器（随机模式、可控重叠对、重叠集合、时间序列与双任务聚类），用于隔离单一机制变量。需要特别说明的是，全部高重叠实验均按混合权重 share 构造样本：先采样共享向量 shared ~ N(0, I_d)，再对每条样本采样私有分量 priv_i ~ N(0, I_d)，令 x_i = unit(share · shared + (1 − share) · priv_i)。参数 share 表示线性混合权重而非直接的两两余弦——当 share = 0.90 时，实测输入两两余弦高达 <strong>0.986 ± 0.004</strong>（范围 0.981–0.990），若按字面输入余弦 0.90 构造数据则会落入显著偏易的区间（对应 share ≈ 0.80）。</p>
+<p>全部实验基于纯 NumPy 参考实现（<code>src/hcm/</code>，共 12 个模块），不依赖深度学习框架，所有随机种子固定可复现。标准小规模档位（L0：<var class="mv">d</var><sub><i>x</i></sub> = 128、<var class="mv">d</var><sub><i>h</i></sub> = 1,024、k = 20、<var class="mv">d</var><sub><i>z</i></sub> = 64）单线程 CPU 数分钟内即可完成全部核心合成基准；完整 24 步自动化复现流程约需 30–40 分钟。脚本编号与结果文件索引见附录 A。</p>
+<p>基准覆盖合成与真实两个层面。合成层面包含五类可控生成器（随机模式、可控重叠对、重叠集合、时间序列与双任务聚类），用于隔离单一机制变量。需要特别说明的是，全部高重叠实验均按混合权重 share 构造样本：先采样共享向量 shared ~ N(0, I_d)，再对每条样本采样私有分量 priv_i ~ N(0, I_d)，令 <var class="mv">x</var><sub><i>i</i></sub> = unit(share · shared + (1 − share) · priv_i)。参数 share 表示线性混合权重而非直接的两两余弦——当 share = 0.90 时，实测输入两两余弦高达 <strong>0.986 ± 0.004</strong>（范围 0.981–0.990），若按字面输入余弦 0.90 构造数据则会落入显著偏易的区间（对应 share ≈ 0.80）。</p>
 <p>真实语料层面采用两套跨语种多轮对话数据集：（1）作者本人导出的 6 个中文微信会话（4 群聊、2 私聊，共 154,104 条消息，跨度 5.7–11.7 个月；严格按时间顺序作 80/20 切分以防未来信息泄漏，训练集 123,281 条；发送者经 SHA-256 脱敏，原始文本不随仓分发；下文分别称两段私聊为<strong>私人会话 A</strong> 与<strong>私人会话 B</strong>）；（2）公开英文多轮对话语料 DailyDialog [57]（CC BY 4.0，训练集 68,994 条、测试集 18,176 条），用于跨语种与公开可复现的外部检验。</p>
 <h3>4.2 写入门控下的槽位对齐评测纪律</h3>
 <p>在引入内容去重或写入门控的记忆系统中，存储槽位序号与原始输入序号不再一一对应，这一结构性错位极易制造虚假的检索失败。我们在私人会话 A 的 2,000 条消息写入测试中专门构造了评测对照：由于去重门拒绝写入 545 条高度重复短语，若评测脚本直接以返回槽位号比对输入序号（或反查键错位、或将未训练语义通路权重置为 1），完全相同的随机投影运行会被误判为 0/200；改用基于写入时间戳的规范槽位—观察映射后，同一批运行在 30% 与 50% 字符遮挡下实测命中 <strong>200/200</strong> 与 <strong>197/200</strong>。因此，本文所有基准均内嵌精确线索自检与规范槽位映射校验，确保任何负面结果均先排除评测伪影后再作机制归因。</p>
 <hr>
 <h2>5 实证发现与机制边界</h2>
 <h3>5.1 模式分离、双读出与吸引子迭代的分化</h3>
-<p>我们先在 L0 合成基准（d_x = 128、d_h = 1,024、k = 20，库容 30 条）上扫描混合权重 share ∈ {0, 0.50, 0.75, 0.90} 与特征缺失率 {0%, 20%, 35%}，比较关闭残差单步检索（L = 0）、开启残差单步检索（L = 0）与开启残差加三步现代 Hopfield 迭代（L = 3）三种路径（图 2、表 2）。</p>
+<p>我们先在 L0 合成基准（<var class="mv">d</var><sub><i>x</i></sub> = 128、<var class="mv">d</var><sub><i>h</i></sub> = 1,024、k = 20，库容 30 条）上扫描混合权重 share ∈ {0, 0.50, 0.75, 0.90} 与特征缺失率 {0%, 20%, 35%}，比较关闭残差单步检索（L = 0）、开启残差单步检索（L = 0）与开启残差加三步现代 Hopfield 迭代（L = 3）三种路径（图 2、表 2）。</p>
 <figure><img src="figures/fig2_separation.png" alt="图 2：重叠度、残差与召回的三维关系">
+<figcaption>图 2 输入重叠度、期望残差与特征缺失率对顶一召回的联合影响</figcaption>
 </figure>
-<p><em>图 2 输入重叠度、期望残差与特征缺失率对顶一召回的联合影响</em></p>
-<p><strong>表 2</strong> 不同重叠权重与特征缺失率下的顶一命中（满分 30；三列分别为 0% / 20% / 35% 缺失）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 2</strong> 不同重叠权重与特征缺失率下的顶一命中（满分 30；三列分别为 0% / 20% / 35% 缺失）</p>
 <table>
 <thead><tr><th>混合权重 share</th><th>码余弦（关残差 → 开残差）</th><th>关残差（L = 0）</th><th>开残差（L = 0）</th><th>开残差 + 迭代（L = 3）</th></tr></thead><tbody>
 <tr><td>0.00</td><td>0.020 → 0.016</td><td>30 / 30 / 30</td><td>30 / 30 / 30</td><td>30 / 30 / 30</td></tr>
@@ -134,9 +265,10 @@ if 进入离线巩固阶段 then
 <tr><td>0.75</td><td>0.581 → 0.084</td><td>3 / 3 / 2</td><td>30 / 17 / 6</td><td>30 / 17 / 4</td></tr>
 <tr><td>0.90</td><td>0.872 → 0.308</td><td>1 / 0 / 1</td><td>25 / 0 / 0</td><td>20 / 0 / 0</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>结果清晰地重定位了模式分离的真正来源。当输入共享强共模分量（share ≥ 0.75）时，单纯依靠八倍维度扩张与 top-20 稀疏截断无法推开编码表征：在 share = 0.90 下，关闭残差的码两两余弦仍高达 0.872，精确召回跌至 1/30；加入期望库残差减法后，码余弦降至 0.308，精确召回跃升至 25/30。12 个独立随机种子的统计检验进一步确认了这一主效应（表 3）：在 share = 0.90 下，关闭残差的均值为 1.08 ± 0.16（95% 置信区间），开启残差为 24.42 ± 1.61，区间完全分离。</p>
-<p><strong>表 3</strong> 12 独立种子模式分离统计摘要（均值 ± 95% 置信区间，满分 30）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 3</strong> 12 独立种子模式分离统计摘要（均值 ± 95% 置信区间，满分 30）</p>
 <table>
 <thead><tr><th>实验条件</th><th>顶一命中（mean ± 95% CI）</th><th>平均写入条数</th></tr></thead><tbody>
 <tr><td>share = 0.90，关残差，精确线索</td><td><strong>1.08 ± 0.16</strong></td><td>23.1</td></tr>
@@ -146,9 +278,10 @@ if 进入离线巩固阶段 then
 <tr><td>share = 0.75，开残差，20% 缺失</td><td>17.25 ± 1.66</td><td>30.0</td></tr>
 <tr><td>share = 0.75，开残差 + Hopfield（L = 3），20% 缺失</td><td>15.33 ± 2.12</td><td>30.0</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>然而，细网格扫描（表 4 左）与真实语料交叉测试（表 4 右）同时暴露了残差机制的两重硬边界。在合成生成器上，残差的正面收益仅存在于实测输入余弦约 <strong>[0.96, 0.99]</strong> 的窄带（share 0.85–0.90 可精确检索），一旦 share 达到 0.92 即完全失效（0/30），达到 0.95 后写入本身即被去重阈值拒绝；同时关闭残差臂的 1/30 混杂了编码拥挤与去重拒写（仅写入 18/30 条）。更重要的是，在 9,033 条真实中文对话上跨越两种编码器（随机投影 R512 与学习型 S256）、三种稀疏率（α ∈ {0.01, 0.02, 0.04}）与两种规模（4,000 与 9,033 条）的 12 组配置中，<strong>关闭残差时的召回在全部 12 组配置上均高于或等于开启残差</strong>（100 条 30% 字符遮挡查询均值低约 2 条，且开启残差反而因去重变松使写入量膨胀 21%–40%）。由于自然语言流不存在单一主导共模向量，减法式期望残差在真实对话中不能作为默认开启组件。</p>
-<p><strong>表 4</strong> 残差分离的合成窄带边界（左，满分 30）与真实中文语料 12 格交叉检验（右，满分 100，30% 字符遮挡）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 4</strong> 残差分离的合成窄带边界（左，满分 30）与真实中文语料 12 格交叉检验（右，满分 100，30% 字符遮挡）</p>
 <table>
 <thead><tr><th>share（输入余弦）</th><th>关残差召回 / 写入</th><th>开残差召回 / 写入</th><th>真实语料配置（编码器 / α）</th><th>N = 4,000（开 / 关）</th><th>N = 9,033（开 / 关）</th></tr></thead><tbody>
 <tr><td>0.80 (0.933)</td><td>1 / 30</td><td>30 / 30</td><td>R512 / 0.01</td><td>22 / 25</td><td>22 / 25</td></tr>
@@ -158,51 +291,54 @@ if 进入离线巩固阶段 then
 <tr><td>0.95 (0.997)</td><td>1 / 6</td><td>0 / 27</td><td>S256 / 0.02</td><td>21 / 23</td><td>20 / 22</td></tr>
 <tr><td>0.98 (1.000)</td><td>1 / 3</td><td>1 / 18</td><td>S256 / 0.04</td><td>21 / 22</td><td>21 / 22</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>与残差分离形成鲜明对比的是<strong>双读出与吸引子迭代的分化</strong>。在独立的 60 条库缺失容忍度对比（每档 50 次查询）中，稀疏码读出在 30%、45%、60% 与 70% 特征缺失下的命中分别为 50/50、48/50、<strong>39/50</strong> 与 36/50，而稠密证据单步读出与稠密加三步 Hopfield 迭代完全重合，均为 50/50、49/50、<strong>50/50</strong> 与 44/50。这一结果把双读出的实际价值精确收窄为<strong>将可靠检索的特征缺失上限从约 45% 推至 60%</strong>；同时，无论是在表 2、表 3（15.33 对比 17.25）还是上述缺失对照中，多步现代 Hopfield 迭代（L = 3）在单步内容检索任务上均未提供超过单步稠密匹配的稳定净收益，在高重叠区反而略有折损。</p>
 <h3>5.2 检索增益标定、大规模实测与解析下界边界</h3>
-<p>随着情节库规模 N 扩大，固定低逆温度会制造严重的归因陷阱。在 L0 档位固定默认 β = 20（θ ≡ 0）扫描 N = 30 至 16,000（图 3）时，精确线索始终保持 20/20 满分，但 25% 缺失召回在 N = 8,000 与 16,000 处急剧跌落（无残差由 19/20 降至 8/20，有残差由 15/20 降至 3/20）。在无共享结构随机数据上做 8 种子重测，该裂口进一步放大：N = 4,000 / 8,000 / 16,000 时 25% 缺失召回分别为 0.997 / 0.938 / 0.569（关残差）对比 0.975 / 0.822 / 0.291（开残差，精确线索亦略降至 0.972），同样在 L1 档位（N = 2×10⁴, d_h = 4,096）上 25% 缺失仅剩 8–12/40（关残差）与 1–2/40（开残差）。</p>
+<p>随着情节库规模 N 扩大，固定低逆温度会制造严重的归因陷阱。在 L0 档位固定默认 β = 20（θ ≡ 0）扫描 N = 30 至 16,000（图 3）时，精确线索始终保持 20/20 满分，但 25% 缺失召回在 N = 8,000 与 16,000 处急剧跌落（无残差由 19/20 降至 8/20，有残差由 15/20 降至 3/20）。在无共享结构随机数据上做 8 种子重测，该裂口进一步放大：N = 4,000 / 8,000 / 16,000 时 25% 缺失召回分别为 0.997 / 0.938 / 0.569（关残差）对比 0.975 / 0.822 / 0.291（开残差，精确线索亦略降至 0.972），同样在 L1 档位（N = 2×10⁴, <var class="mv">d</var><sub><i>h</i></sub> = 4,096）上 25% 缺失仅剩 8–12/40（关残差）与 1–2/40（开残差）。</p>
 <figure><img src="figures/fig3_capacity.png" alt="图 3：库规模与两类线索下的召回">
+<figcaption>图 3 基准逆温度 β = 20 下库规模扩大引发的退化线索对比度坍缩</figcaption>
 </figure>
-<p><em>图 3 基准逆温度 β = 20 下库规模扩大引发的退化线索对比度坍缩</em></p>
-<p>然而，逐通道诊断排除了情境噪声、门控、初始化与抑制后，证实上述「残差随规模有害」与 L1 去噪崩溃<strong>完全是 β = 20 增益偏低造成的仪器伪影</strong>。在同一 8 种子 L0 协议下仅将逆温度调至 <strong>β = 100</strong>，双臂在 N ∈ {4,000, 8,000, 16,000} 上的精确与 25% 缺失召回全部恢复为 <strong>1.000 ± 0.000</strong>（而同脚本 β = 20 基线对照精确复现了退化：N = 8,000 为 0.900 对比 0.775，N = 16,000 为 0.575 对比 0.275）。在 L1 完整管线（N = 2×10⁴，4 种子）上，β = 20 在 10% / 25% / 35% 缺失下依次跌落为 39 / 8 / 0，而 β ∈ {100, 500, 2500} 全程保持 <strong>40/40/40</strong> 且零弃权（实测 25% 缺失时真值与最强竞争者分数间隙均值 0.435，第十百分位 0.372）。超几何虚警解析模型（附录 B）从理论上印证了这一点：随机虚警分触及自匹配一半的临界库容高达 1.3×10¹¹（d_h = 1,024）与 3.2×10¹⁶（d_h = 4,096），实际瓶颈并非随机碰撞，而是退化线索下过低的 β 无法将有限分数间隙放大为尖锐分布。</p>
-<p>为了将规模验证延伸至工程级载荷，表 5 汇总了 L0 至 L3 四档规模协议与实测状态。在 N = 2×10⁵（单种子、β = 100）上，稀疏倒排快速路径与参考路径逐写锁步等价（硬失配为 0，最大证据差 2.1×10⁻⁷，零弃权，写入约 0.60 秒/条，峰值内存 52.7 GB；稀疏存储约 10 倍内存压缩的详测见附录 B）。进一步扩展至 <strong>N = 10⁶</strong>（单种子、固定 β = 100，每 1,000 条抽检一次写入门控与去重，1,000 次抽检零异常），有无残差双臂在 0% 与 25% 缺失的 60 条等距探针上均命中 <strong>60/60</strong>（零弃权，CSR 索引 3.75 GB，峰值内存 75.2 GB，单查 158.8–178.8 秒）。内存核算同时提示：在设计级 L3 档（N = 2×10⁷、d_h = 65,536、k = 1,311）下，稀疏列存矩阵 M 仅占约 <strong>210 GB</strong>（对比稠密 5.24 TB），但稠密证据矩阵 D（实测约 51% 非零）在 fp32 下仍需 5.24 TB、原型矩阵 P 需 655 GB，全系统核算内存约 6.1 TB（D 降 fp16 且 P 外置约 3.5 TB），稀疏 M 只是必要条件而非全部存储瓶颈。</p>
-<p><strong>表 5</strong> L0–L3 规模分级协议与实测状态</p>
+<p>然而，逐通道诊断排除了情境噪声、门控、初始化与抑制后，证实上述「残差随规模有害」与 L1 去噪崩溃<strong>完全是 β = 20 增益偏低造成的仪器伪影</strong>。在同一 8 种子 L0 协议下仅将逆温度调至 <strong>β = 100</strong>，双臂在 N ∈ {4,000, 8,000, 16,000} 上的精确与 25% 缺失召回全部恢复为 <strong>1.000 ± 0.000</strong>（而同脚本 β = 20 基线对照精确复现了退化：N = 8,000 为 0.900 对比 0.775，N = 16,000 为 0.575 对比 0.275）。在 L1 完整管线（N = 2×10⁴，4 种子）上，β = 20 在 10% / 25% / 35% 缺失下依次跌落为 39 / 8 / 0，而 β ∈ {100, 500, 2500} 全程保持 <strong>40/40/40</strong> 且零弃权（实测 25% 缺失时真值与最强竞争者分数间隙均值 0.435，第十百分位 0.372）。超几何虚警解析模型（附录 B）从理论上印证了这一点：随机虚警分触及自匹配一半的临界库容高达 1.3×10¹¹（<var class="mv">d</var><sub><i>h</i></sub> = 1,024）与 3.2×10¹⁶（<var class="mv">d</var><sub><i>h</i></sub> = 4,096），实际瓶颈并非随机碰撞，而是退化线索下过低的 β 无法将有限分数间隙放大为尖锐分布。</p>
+<p>为了将规模验证延伸至工程级载荷，表 5 汇总了 L0 至 L3 四档规模协议与实测状态。在 N = 2×10⁵（单种子、β = 100）上，稀疏倒排快速路径与参考路径逐写锁步等价（硬失配为 0，最大证据差 2.1×10⁻⁷，零弃权，写入约 0.60 秒/条，峰值内存 52.7 GB；稀疏存储约 10 倍内存压缩的详测见附录 B）。进一步扩展至 <strong>N = 10⁶</strong>（单种子、固定 β = 100，每 1,000 条抽检一次写入门控与去重，1,000 次抽检零异常），有无残差双臂在 0% 与 25% 缺失的 60 条等距探针上均命中 <strong>60/60</strong>（零弃权，CSR 索引 3.75 GB，峰值内存 75.2 GB，单查 158.8–178.8 秒）。内存核算同时提示：在设计级 L3 档（N = 2×10⁷、<var class="mv">d</var><sub><i>h</i></sub> = 65,536、k = 1,311）下，稀疏列存矩阵 M 仅占约 <strong>210 GB</strong>（对比稠密 5.24 TB），但稠密证据矩阵 D（实测约 51% 非零）在 fp32 下仍需 5.24 TB、原型矩阵 P 需 655 GB，全系统核算内存约 6.1 TB（D 降 fp16 且 P 外置约 3.5 TB），稀疏 M 只是必要条件而非全部存储瓶颈。</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 5</strong> L0–L3 规模分级协议与实测状态</p>
 <table>
-<thead><tr><th>档位</th><th>d_x</th><th>d_h</th><th>k</th><th>情节规模 N</th><th>语义 d_z</th><th>实测状态与关键指标</th></tr></thead><tbody>
+<thead><tr><th>档位</th><th><var class="mv">d</var><sub><i>x</i></sub></th><th><var class="mv">d</var><sub><i>h</i></sub></th><th>k</th><th>情节规模 N</th><th>语义 <var class="mv">d</var><sub><i>z</i></sub></th><th>实测状态与关键指标</th></tr></thead><tbody>
 <tr><td>L0</td><td>128</td><td>1,024</td><td>20</td><td>2×10³–1.6×10⁴</td><td>64</td><td>已实测（笔记本 CPU，β = 100 全满）</td></tr>
 <tr><td>L1</td><td>512</td><td>4,096</td><td>82</td><td>2×10⁴</td><td>256</td><td>已实测（4 种子，β = 100 全 40/40，写 448–453 s，查 2.5 s）</td></tr>
 <tr><td>L2</td><td>2,048</td><td>16,384</td><td>328</td><td>2×10⁵–10⁶</td><td>1,024</td><td>已实测固定 β = 100 工作点（10⁶ 双臂 60/60，抽样写入审计）</td></tr>
 <tr><td>L3</td><td>8,192</td><td>65,536</td><td>1,311</td><td>2×10⁷</td><td>4,096</td><td>设计与资源核算协议（未实测）</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>尽管低 β 坍缩本身在外部零 HCM 代码的聚簇软检索复现（附录 C：16 簇共享质心键在 β = 2 下由 73.5% 塌至 0%–4%，而无结构高斯键免疫）与真实中文语料双编码器测试（N = 9,033 下 R512 与 S256 均在 β ≤ 10 召回归零、β ≈ 20 跃升、β ≥ 50 进入 22–25/100 平台）中稳健出现，<strong>三项受控反证阻止我们将该现象外推为普遍的精确 log N 尺度律</strong>：</p>
 <ol>
-<li><strong>实测拐点大幅低于最坏情形解析下界</strong>：在 5 重叠度 × 2 规模（2,000 与 20,000）× 3 种子的 30 格合成阶梯上，重叠度与最小最优 β* 的合并 Spearman 相关为 ρ = 0.838（分层 0.901 与 0.891），略低于 0.90 门槛，且 β ∈ [200, 2500] 上全 30 格达 1,193/1,200（保留原始向量的直接余弦对照为 1,194/1,200）。对 o = 0.2、N = 2,000 以 ×√2 步长加密扫描测得真实拐点为 20 / 28.3 / 28.3，对应乘积 knee·gap = 1.00–1.41，比最坏情形解析下界 ln N = 7.60 低 5.4–7.6 倍（机制剖析见附录 C）。</li>
-<li><strong>同语料跨编码器迁移中固定高 β 同样最优</strong>：在覆盖至 9.5×10⁴ 条的 11 个检查点 × 3 种子评测中，将在字符编码器上标定的 β* ∈ [100, 500] 迁移至同语料学习型语义编码器，取得 <strong>0.9964</strong> 的网格最优比（1,669/2,112 对比 1,675/2,112）；但同一网格上不经任何动态标定、直接固定高逆温度 <strong>β = 2500</strong> 同样取得 1,675/2,112 满网格最优。</li>
-<li><strong>百万规模仅为单工作点可行性验证</strong>：N = 10⁶ 运行采用单种子、固定 β = 100 且未扫描 β，验证了工程可行性而非 β*(10⁶) 尺度曲线。</li>
+<li><strong>实测拐点大幅低于最坏情形解析下界</strong>：在 5 重叠度 × 2 规模（2,000 与 20,000）× 3 种子的 30 格合成阶梯上，重叠度与最小最优 β<sup>*</sup> 的合并 Spearman 相关为 ρ = 0.838（分层 0.901 与 0.891），略低于 0.90 门槛，且 β ∈ [200, 2500] 上全 30 格达 1,193/1,200（保留原始向量的直接余弦对照为 1,194/1,200）。对 o = 0.2、N = 2,000 以 ×√2 步长加密扫描测得真实拐点为 20 / 28.3 / 28.3，对应乘积 knee·gap = 1.00–1.41，比最坏情形解析下界 ln N = 7.60 低 5.4–7.6 倍（机制剖析见附录 C）。</li>
+<li><strong>同语料跨编码器迁移中固定高 β 同样最优</strong>：在覆盖至 9.5×10⁴ 条的 11 个检查点 × 3 种子评测中，将在字符编码器上标定的 β<sup>*</sup> ∈ [100, 500] 迁移至同语料学习型语义编码器，取得 <strong>0.9964</strong> 的网格最优比（1,669/2,112 对比 1,675/2,112）；但同一网格上不经任何动态标定、直接固定高逆温度 <strong>β = 2500</strong> 同样取得 1,675/2,112 满网格最优。</li>
+<li><strong>百万规模仅为单工作点可行性验证</strong>：N = 10⁶ 运行采用单种子、固定 β = 100 且未扫描 β，验证了工程可行性而非 β<sup>*</sup>(10⁶) 尺度曲线。</li>
 </ol>
 <p>因此，本文对这一现象给出克制的科学界定：<strong>候选共享结构与规模增长共同构成软检索的低增益坍缩风险区，但实务上其表现为需避开低 β 悬崖的增益标定边界，而非精确普遍的对数函数律。</strong></p>
 <h3>5.3 持续学习、工作记忆与遗忘的实证三难</h3>
-<p>在语义慢存 S（d_z = 64）上构造两项顺序任务（各 4 类 × 12 条带噪样本，噪声 0.35，留出集每任务 24 条），严格对齐三臂每周期总更新量为 48 次、训练 12 周期，20 独立种子统计见图 4 与表 6。</p>
+<p>在语义慢存 S（<var class="mv">d</var><sub><i>z</i></sub> = 64）上构造两项顺序任务（各 4 类 × 12 条带噪样本，噪声 0.35，留出集每任务 24 条），严格对齐三臂每周期总更新量为 48 次、训练 12 周期，20 独立种子统计见图 4 与表 6。</p>
 <figure><img src="figures/fig4_replay.png" alt="图 4：交错回放与持续学习">
+<figcaption>图 4 不同回放策略在共享坐标与容量压力下的旧任务保留与新任务学习</figcaption>
 </figure>
-<p><em>图 4 不同回放策略在共享坐标与容量压力下的旧任务保留与新任务学习</em></p>
-<p><strong>表 6</strong> 持续学习 20 种子主统计（左，满分 24，每臂每周期训练量均等 = 48）与受限回放缓冲对照（右）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 6</strong> 持续学习 20 种子主统计（左，满分 24，每臂每周期训练量均等 = 48）与受限回放缓冲对照（右）</p>
 <table>
 <thead><tr><th>训练策略</th><th>任务 A（旧，/24）</th><th>任务 B（新，/24）</th><th>回放缓冲大小</th><th>均匀回放（A / B）</th><th>优先级回放（A / B）</th></tr></thead><tbody>
 <tr><td>顺序无回放（blocked）</td><td><strong>0.00 ± 0.00</strong></td><td>21.90 ± 1.02</td><td>6</td><td>6 / 19</td><td>3 / 11</td></tr>
 <tr><td>均匀交错回放（uniform）</td><td><strong>13.85 ± 2.66</strong></td><td>19.40 ± 1.82</td><td>12</td><td>5 / 20</td><td>3 / 11</td></tr>
 <tr><td>静态标签优先级回放（priority）</td><td><strong>14.80 ± 3.96</strong></td><td>18.75 ± 2.69</td><td>24</td><td>6 / 14</td><td>8 / 12</td></tr>
 </tbody>
-</table>
-<p>数据指向三项明确结论。第一，在共享表征坐标与容量压力下，交错回放不可或缺：无回放时全部 20 个种子的旧任务召回归零（新任务略高仅因全部 48 次预算均用于新任务），均匀交错将旧任务恢复至 13.85 ± 2.66。第二，按写入时一次性计算的静态标签（recency × surprise）加权并不优于均匀交错：均匀减优先级的配对差为 −0.95 ± 3.98，20 万次符号翻转置换检验 p = 0.32（Cohen d_z = −0.24；若要达到 80% 功效需约 140 个种子），且在 6 与 12 条的小缓冲约束下优先级反而逊于均匀回放。第三，对照实验显示灾难性遗忘并非顺序学习的自动结果：在每任务 200 条随机正交输入（d_z = 64）下，无回放旧任务由 56 仅微降至 43（优先级反降至 36）；在「同一线索映射两套近正交目标码」（d_z = 256，交叉余弦 0.02–0.07）下，无回放前后保持 20/20 与 20/20 无损。因此，在本模型中<strong>目标坐标争用叠加容量瓶颈才是灾难性遗忘的触发条件</strong>。</p>
+</table></div>
+<p>数据指向三项明确结论。第一，在共享表征坐标与容量压力下，交错回放不可或缺：无回放时全部 20 个种子的旧任务召回归零（新任务略高仅因全部 48 次预算均用于新任务），均匀交错将旧任务恢复至 13.85 ± 2.66。第二，按写入时一次性计算的静态标签（recency × surprise）加权并不优于均匀交错：均匀减优先级的配对差为 −0.95 ± 3.98，20 万次符号翻转置换检验 p = 0.32（Cohen <var class="mv">d</var><sub><i>z</i></sub> = −0.24；若要达到 80% 功效需约 140 个种子），且在 6 与 12 条的小缓冲约束下优先级反而逊于均匀回放。第三，对照实验显示灾难性遗忘并非顺序学习的自动结果：在每任务 200 条随机正交输入（<var class="mv">d</var><sub><i>z</i></sub> = 64）下，无回放旧任务由 56 仅微降至 43（优先级反降至 36）；在「同一线索映射两套近正交目标码」（<var class="mv">d</var><sub><i>z</i></sub> = 256，交叉余弦 0.02–0.07）下，无回放前后保持 20/20 与 20/20 无损。因此，在本模型中<strong>目标坐标争用叠加容量瓶颈才是灾难性遗忘的触发条件</strong>。</p>
 <p>工作记忆缓冲 W 的槽位测试（图 5 左）表明，依次输入 8 个条目后，C ∈ {1, 2, 3, 4, 5, 6, 8} 对应的平均保留条数依次为 1.00、2.00、2.67、3.67、4.83、5.17 与 7.33，严格贴合 min(C, 8)；独立算子检验（C ∈ {2, 4, 8, 16}，3 种子）亦确认系统稳定保留最近 C 条输入。必须诚实指出，这一容量拐点系构造参数 C 的直接体现，并非动力学自发涌现，不构成对生物工作记忆上限的独立验证。</p>
 <figure><img src="figures/fig5_wm_confidence.png" alt="图 5：工作记忆容量边界与合成风险—覆盖率曲线">
+<figcaption>图 5 左：工作记忆保留量随槽位上限 C 的线性跟随；右：合成异质探针下的风险—覆盖率曲线</figcaption>
 </figure>
-<p><em>图 5 左：工作记忆保留量随槽位上限 C 的线性跟随；右：合成异质探针下的风险—覆盖率曲线</em></p>
 <p>针对主动遗忘，我们仿照认知心理学检索练习范式 [42] [43]，在 N = 2,000（私人会话 B 与合成重叠 0.3 / 0.6 / 0.9，共 96 次独立运行，12 种子）上对读出层抑制与存储幅值抑制开展了两阶段预登记因果检验（表 7）。</p>
-<p><strong>表 7</strong> 检索诱发抑制两阶段预登记因果检验汇总（私人会话 B，N = 2,000，12 种子）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 7</strong> 检索诱发抑制两阶段预登记因果检验汇总（私人会话 B，N = 2,000，12 种子）</p>
 <table>
 <thead><tr><th>抑制层级与条件</th><th>关键实测指标</th><th>对照 / 区间</th><th>判定</th></tr></thead><tbody>
 <tr><td><strong>读出乘子层</strong>（ρ = 0.15，top-5 竞争者）</td><td>观察亏损 −0.157；安慰剂亏损 −0.150；<strong>配对因果 Δ = −0.007</strong></td><td>95% CI [−0.050, +0.037]（跨零）；可逆率 1.000</td><td>无因果遗忘</td></tr>
@@ -210,11 +346,12 @@ if 进入离线巩固阶段 then
 <tr><td><strong>存储幅值层</strong>（ρ = 0.30，豁免项附带损伤）</td><td>豁免练习赢家塌缩 <strong>0.157 ± 0.039</strong></td><td>95% CI [0.137, 0.178]</td><td>附带塌缩</td></tr>
 <tr><td><strong>存储幅值层</strong>（剂量曲线 ρ = 0.15 / 0.30 / 0.50）</td><td>亏损 0.158 → 0.290 → 0.705；练习赢家 0.880 → 0.800 → 0.723 → 0.450</td><td>全量逆恢复至 0.880（误差 0.000）；枢纽判据（0.085–0.102 &lt; 0.180）未过</td><td>呈现三难</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>两阶段证据合围出余弦几何吸引子库中主动遗忘的<strong>实证三难</strong>：（1）停留在读出乘子层时抑制完全可逆，但在高 β 强制选优下对行为几乎透明（私人会话 B 配对因果 Δ = −0.007；合成重叠 0.3 / 0.6 处天花板、0.9 处 Δ = −0.023 同样跨零；观察性负亏损仅源于强竞争者本身更易召回的基线偏差）；（2）下沉至存储列幅值衰减后，虽产生真实的低于基线遗忘（0.158），但全局附带代价与选择性收益之比随剂量单调恶化（0.38 → 0.46 → 0.62），且任何衰减后重归一化操作都会完全抵消该效应（在几何上同构于突触稳态缩放 [45]）；（3）直接改写码方向则退化为永久删除。全量幅值逆恢复误差为 0.000 证实该层损伤 100% 源于幅值缩放。</p>
 <h3>5.4 时序联想链、情境能量偏置与元认知校准边界</h3>
-<p><strong>前向时序真空与一次性回放链接。</strong> 在私人会话 B（9,033 条训练消息，写入 7,340 条，全库 PPMI-SVD 编码）中抽取 200 对间隔不超过 30 秒的跨说话人相邻话轮。纯内容吸引子完成虽实现 200/200 自召回，但前向联想 <code>next@5</code> 仅 1/200（0.5%，随机对照 0/200，后继中位排名 2,666），在 β ∈ {100, 500} 与 0% / 30% 缺失下完全一致；同样在公开英文 DailyDialog 200 对相邻话轮上无链接 <code>next@5</code> 仅 1–2/200。这在跨语种双语料上证实，<strong>可用的前向时序联想不会从内容相似性中自发涌现</strong>。在离线回放中对相邻对执行一次性有向链接加强 W[s_j, s_i] ← W[s_j, s_i] + 1，并将检索拆分为「当前读出」a_1 与「后继读出」a_2 = softmax(β·(scores + w·W·a_1)) 后（表 8），自召回全程保持 200/200 无冲突，后继 <code>next@1</code> 在增益 w = 1.0 时跃升至 <strong>200/200</strong>，翻转阈值服从无自由参数解析条件 w* ≈ self_score − cos(h_j, h_i)（30% 遮挡时自匹配下降，故 w = 0.5 已翻转 115/200）。同一机制无需调参直接迁移至 DailyDialog，将 <code>next@5</code> 提升至 <strong>141/200（70.5%，Δ = +0.695，20 万次置换 p = 0；30% 遮挡仍留 96/200）</strong>。须说明该机制属于显式存储转移关系后的双通道读出，分支链与缺链鲁棒性仍待后续考察。</p>
-<p><strong>表 8</strong> 私人会话 B 一次性回放链接与双读出剂量—响应（满分 200）</p>
+<p><strong>前向时序真空与一次性回放链接。</strong> 在私人会话 B（9,033 条训练消息，写入 7,340 条，全库 PPMI-SVD 编码）中抽取 200 对间隔不超过 30 秒的跨说话人相邻话轮。纯内容吸引子完成虽实现 200/200 自召回，但前向联想 <code>next@5</code> 仅 1/200（0.5%，随机对照 0/200，后继中位排名 2,666），在 β ∈ {100, 500} 与 0% / 30% 缺失下完全一致；同样在公开英文 DailyDialog 200 对相邻话轮上无链接 <code>next@5</code> 仅 1–2/200。这在跨语种双语料上证实，<strong>可用的前向时序联想不会从内容相似性中自发涌现</strong>。在离线回放中对相邻对执行一次性有向链接加强 W[<var class="mv">s</var><sub><i>j</i></sub>, <var class="mv">s</var><sub><i>i</i></sub>] ← W[<var class="mv">s</var><sub><i>j</i></sub>, <var class="mv">s</var><sub><i>i</i></sub>] + 1，并将检索拆分为「当前读出」<var class="mv">a</var><sub>1</sub> 与「后继读出」<var class="mv">a</var><sub>2</sub> = softmax(β·(scores + w·W·<var class="mv">a</var><sub>1</sub>)) 后（表 8），自召回全程保持 200/200 无冲突，后继 <code>next@1</code> 在增益 w = 1.0 时跃升至 <strong>200/200</strong>，翻转阈值服从无自由参数解析条件 w<sup>*</sup> ≈ self_score − cos(<var class="mv">h</var><sub><i>j</i></sub>, <var class="mv">h</var><sub><i>i</i></sub>)（30% 遮挡时自匹配下降，故 w = 0.5 已翻转 115/200）。同一机制无需调参直接迁移至 DailyDialog，将 <code>next@5</code> 提升至 <strong>141/200（70.5%，Δ = +0.695，20 万次置换 p = 0；30% 遮挡仍留 96/200）</strong>。须说明该机制属于显式存储转移关系后的双通道读出，分支链与缺链鲁棒性仍待后续考察。</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 8</strong> 私人会话 B 一次性回放链接与双读出剂量—响应（满分 200）</p>
 <table>
 <thead><tr><th>链接增益 w</th><th>字符遮挡</th><th>当前自召回 <code>self@1</code></th><th>后继顶一 <code>next@1</code></th><th>后继前五 <code>next@5</code></th><th>联合命中（self &amp; next）</th></tr></thead><tbody>
 <tr><td>0.0</td><td>0% / 30%</td><td>200 / 200</td><td>0 / 0</td><td>3 / 1</td><td>0 / 0</td></tr>
@@ -222,15 +359,16 @@ if 进入离线巩固阶段 then
 <tr><td>1.0</td><td>0% / 30%</td><td>200 / 200</td><td><strong>200 / 200</strong></td><td><strong>200 / 200</strong></td><td><strong>200 / 200</strong></td></tr>
 <tr><td>2.0</td><td>0% / 30%</td><td>200 / 200</td><td>200 / 200</td><td>200 / 200</td><td>200 / 200</td></tr>
 </tbody>
-</table>
-<p><strong>重复事件身份解耦与情境能量偏置。</strong> 在私人会话 A 前 3,000 条消息中，高频短语「OK」出现 155 次且内容余弦恒为 1.0，默认内容去重会将其坍缩为单条记录。绕过去重存储 40 次重复事件后（随机基线 2.5%），无情境线索全部被判为歧义分离（0/40），而精确情境重注入达 40/40、时间细胞线索 38/40、前 3 条截断 EMA 线索 6/40、错位邻居情境 0/40（100% 指向被线索的邻居）。为从架构上根治重复事件吞噬，我们在独立验证中将<strong>可复用内容码与只追加事件记录解耦</strong>（内容码按阈值复用，事件记录恒写时间戳、发送者与会话指针），100/100 重复事件对与 20/20 三元组均在目标时间窗内精准召回（对比默认去重丢失 100/100）。进一步在私人会话 A（8,844 条）上构造 200 对跨时代内容近邻，测试以情境作为检索线索：若仅把情境加在检索前证据通道，即使增益增至 32，跨时代锚定率仍恒为 0/135（被多层内容迭代彻底淹没）；改为每步迭代注入吸引子<strong>能量偏置</strong> e_bias = κ·z(b_ctx) 后通道立即生效，在 β = 100 下有效窗口位于 κ ∈ [0.03, 0.08]。细网格标定（开发集 51 探针、测试集 93 探针 × 3 种子）表明，单慢尺度情境（γ = 0.95, κ = 0.05）测试集跨时代锚定率达 0.806 / 0.806 / 0.774 且内容保护率 ≥ 0.946；而引入多时间尺度情境（τ ∈ {1, 10, 100, 1000}）反而放大跨时代分数方差，在 κ = 0.05 时使内容保护骤降至 0.353，在唯一合规点 κ* = 0.03 上测试锚定率仅 0.247 / 0.194 / 0.183（低约 59 个百分点），构成清晰的否定对照。</p>
-<p><strong>元认知弃权：校准收益与同质语料反转边界。</strong> 在合成异质基准（60 条库内 + 60 条库外，35% 缺失，图 5 右）上，覆盖率由 1.000 降至 0.500 时错误率单调由 0.500 降至 0.000（覆盖率 0.738 时风险 0.322，0.512 时 0.024）。但信号分解暴露了一个关键事实：模型原有的融合置信分 m_1 与正确性几乎无关（相关系数 −0.0697，AUC = 0.458），真正有效的信号是吸引子重建匹配度 <code>raw_evidence</code>（相关系数 0.9745，合成 AUC = 1.000，库内 0.809 对比库外 0.412，d′ = 7.12）。</p>
+</table></div>
+<p><strong>重复事件身份解耦与情境能量偏置。</strong> 在私人会话 A 前 3,000 条消息中，高频短语「OK」出现 155 次且内容余弦恒为 1.0，默认内容去重会将其坍缩为单条记录。绕过去重存储 40 次重复事件后（随机基线 2.5%），无情境线索全部被判为歧义分离（0/40），而精确情境重注入达 40/40、时间细胞线索 38/40、前 3 条截断 EMA 线索 6/40、错位邻居情境 0/40（100% 指向被线索的邻居）。为从架构上根治重复事件吞噬，我们在独立验证中将<strong>可复用内容码与只追加事件记录解耦</strong>（内容码按阈值复用，事件记录恒写时间戳、发送者与会话指针），100/100 重复事件对与 20/20 三元组均在目标时间窗内精准召回（对比默认去重丢失 100/100）。进一步在私人会话 A（8,844 条）上构造 200 对跨时代内容近邻，测试以情境作为检索线索：若仅把情境加在检索前证据通道，即使增益增至 32，跨时代锚定率仍恒为 0/135（被多层内容迭代彻底淹没）；改为每步迭代注入吸引子<strong>能量偏置</strong> <var class="mv">e</var><sub>bias</sub> = κ·z(<var class="mv">b</var><sub>ctx</sub>) 后通道立即生效，在 β = 100 下有效窗口位于 κ ∈ [0.03, 0.08]。细网格标定（开发集 51 探针、测试集 93 探针 × 3 种子）表明，单慢尺度情境（γ = 0.95, κ = 0.05）测试集跨时代锚定率达 0.806 / 0.806 / 0.774 且内容保护率 ≥ 0.946；而引入多时间尺度情境（τ ∈ {1, 10, 100, 1000}）反而放大跨时代分数方差，在 κ = 0.05 时使内容保护骤降至 0.353，在唯一合规点 κ<sup>*</sup> = 0.03 上测试锚定率仅 0.247 / 0.194 / 0.183（低约 59 个百分点），构成清晰的否定对照。</p>
+<p><strong>元认知弃权：校准收益与同质语料反转边界。</strong> 在合成异质基准（60 条库内 + 60 条库外，35% 缺失，图 5 右）上，覆盖率由 1.000 降至 0.500 时错误率单调由 0.500 降至 0.000（覆盖率 0.738 时风险 0.322，0.512 时 0.024）。但信号分解暴露了一个关键事实：模型原有的融合置信分 <var class="mv">m</var><sub>1</sub> 与正确性几乎无关（相关系数 −0.0697，AUC = 0.458），真正有效的信号是吸引子重建匹配度 <code>raw_evidence</code>（相关系数 0.9745，合成 AUC = 1.000，库内 0.809 对比库外 0.412，d′ = 7.12）。</p>
 <p>然而，当转移至真实中文私人会话 B（550 条四类探针：150 干净、150 遮挡 30%、150 库外、100 改写；分层对半切分 275 / 275 开发与评估集）时，未经校准的 <code>raw_evidence</code> 严重过置信（ECE = 0.283），单特征逻辑回归评估集 AUC = 0.8713、ECE = 0.0633（难子集 AUC = 0.883），说明合成满分属于分布差距过大的伪影。引入 5 次 15% 扰动重查统计量反而使 ECE 升至 0.1149（AUC = 0.8754）；而加入无自由参数的<strong>前五激活码两两余弦均值（码一致性）</strong>后，评估集 AUC 提升至 <strong>0.9140</strong>、ECE 降至 <strong>0.0509</strong>（Brier 0.117）。在显式代价工作点（误答代价 1.0、弃权代价 0.25）上，校准阈值 0.768 将评估集期望代价由 0.408（覆盖 0.909，风险 0.424）削减 55% 至 0.182（覆盖 0.418，风险 0.087，ECE = 0.047）；但若按更严苛的全覆盖率网格逐点不劣判据检验则未通过（在覆盖率 ≤ 0.4 区间大幅降险，如覆盖 0.2 时风险由 0.200 降至 0.0625，而在覆盖 0.5–0.7 与 0.9 处出现最大 +0.043 恶化）。最具警示意义的是公开英文 DailyDialog 上的外部检验：对比 100 条库内退化探针与 100 条未写入的同源测试话轮，<code>raw_evidence</code> 的 Mann–Whitney AUC 在学习型与随机编码器上分别跌至 <strong>0.335</strong>（库内均值 0.857 低于库外 0.894）与 <strong>0.063</strong>（0.768 对比 0.933），方向完全反转；改用前二名检索边际（N = 8,000）仍仅 0.408（30% 遮挡，p = 0.999）与 0.541（50% 遮挡，p = 0.132）。由此必须收紧结论：<strong>该弃权门本质上是分布移位检测器而非库成员资格检测器，在同源同质语料上失效。</strong></p>
 <h3>5.5 真实文本检索、学习型编码器与外部基线对照</h3>
 <p>在真实中文私人会话 A 的 2,000 条训练库（200 条与全库字符重叠低于 0.5 的探针）上，规范槽位映射下随机投影 R512 在 30% 与 50% 字符遮挡下分别命中 <strong>200/200</strong> 与 <strong>197/200</strong>（语义融合臂完全相同），全库拟合的 SVD-256 编码器命中 199/200 与 181/200。但这一小库天花板不代表大规模表现：在全库写入 <strong>92,760 条</strong>消息后，同一随机投影编码器的 30% 遮挡召回降至 <strong>129/200</strong>（无遮挡 156/200）。在公开英文 DailyDialog 上（N ∈ {2,000, 8,000, 20,000}，各 100 条 30% 遮挡探针），受限于英文仅 99 个独立字符的高词面重叠，学习型编码器命中 3 / 14 / 27、随机投影命中 3 / 11 / 20（50% 遮挡为 3 / 12 / 24 对比 2 / 9 / 17）。</p>
 <p>围绕「冻结随机表征是否拖累检索」这一假设，我们在全部 123,281 条中文训练消息上以局部字符共现 PPMI 加截断 SVD（r = 256）拟合学习型编码器，发现<strong>表征层语义习得与端到端检索收益存在显著脱节</strong>。仅用 2,000 条拟合时，近义对余弦与随机投影无差（0.3598 对比 0.3568，n = 12, t = 0.08），且纯表情清洗为空串会触发零支撑死行（促使系统引入确定性单位向量回退规范）。全库拟合后，近义对（0.4656 对比 0.3568，t = 2.26）与零字符重叠语义对（0.0952 对比 0.0439，t = 2.78）确实出现显著分离；然而在 300 条改写查询 × 3 种子的正式评测中，尽管目标余弦大幅提高 +0.206（t = 28.3, p ≈ 10⁻⁸⁶；0.703 对比 0.497），其中 83% 属于全候选共模抬升，净分离边际仅 +0.035（远小于逐查询标准差 0.38），精确命中率为 Δ = −0.01（p = 0.648），退化鲁棒性反降 11–27 个百分点（写后码余弦 0.094 对比 0.027）。在 100 条改写查询上，字符二元组（hit@1 38 / hit@5 50）、三元组（32 / 40）与轻量 BM25（41 / 54）均与 HCM 双臂（hit@1 41–43）持平，仅在零字符重叠对上词法方法归零。</p>
 <p>为避免局限于内部消融，表 9 在完全相同的私人会话 B 数据（N = 9,033，S256 编码，200 条退化探针）上将 HCM 与两类外部基线并排对比：经典联想记忆模型（稠密 Hebbian Hopfield [11] 与 Kanerva SDM [12]）及廉价现代检索基线（字符 1-gram / 2-gram BM25、TF-IDF 最近邻与 S256 向量最近邻）。</p>
-<p><strong>表 9</strong> 真实中文语料（N = 9,033）同数据同探针外部基线对比（满分 200）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 9</strong> 真实中文语料（N = 9,033）同数据同探针外部基线对比（满分 200）</p>
 <table>
 <thead><tr><th>模型 / 检索基线</th><th>写入条数</th><th>30% 字符遮挡</th><th>50% 字符遮挡</th><th>精确自召回</th><th>前向链 <code>next@5</code></th></tr></thead><tbody>
 <tr><td>稠密 Hebbian Hopfield</td><td>9,033</td><td>2/200 (1.0%)</td><td>2/200 (1.0%)</td><td>0/200</td><td>0/200</td></tr>
@@ -241,11 +379,12 @@ if 进入离线巩固阶段 then
 <tr><td>S256 向量最近邻（kNN）</td><td>9,033</td><td>48/200 (24.0%)</td><td>43/200 (21.5%)</td><td>—</td><td>—</td></tr>
 <tr><td><strong>HCM 参考实现</strong></td><td>7,340</td><td>48/200 (24.0%)</td><td>45/200 (22.5%)</td><td>175/175</td><td>2/175</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>表 9 呈现了一幅极为清醒的对照图景。一方面，256 维经典 Hebbian Hopfield 稳定容量仅约 35 条，在 9,033 条数据上彻底串扰；Kanerva SDM 无论在符合约 1.03% 激活率的标准半径 r = 109 下，还是在过宽激活半径 r = 146（98.97% 激活）对照下，从 N = 8,656 至 92,760 全档均为 0/200，且三类联想模型无链接 <code>next@5</code> 均趋近零。另一方面，与现代廉价基线相比，<strong>HCM 在单步文本检索精度上没有任何优势</strong>——字符 1-gram BM25（50/200）、TF-IDF kNN（49/200）与 S256 kNN（48/200）与 HCM（48/200）完全持平；跨规模测试（N = 8,656 → 92,760）中现代基线 30% 遮挡命中率平稳维持在 22%–24.5%（每十倍规模斜率 −0.007 至 −0.017）。</p>
 <h3>5.6 九子系统全量消融与否定结果总账</h3>
 <p>综合统一四指标（分离、去噪、持续学习、工作记忆）与各算子专属因变量（情境消歧、写入选择性、抑制差分与风险调整得分），逐项关停九个算子后的系统性判定见表 10：<strong>6 个承重、2 个冗余、1 个惰性</strong>。</p>
-<p><strong>表 10</strong> HCM 九算子消融总账（6 承重 / 2 冗余 / 1 惰性）</p>
+<div class="table-wrap">
+<p class="tbl-cap"><strong>表 10</strong> HCM 九算子消融总账（6 承重 / 2 冗余 / 1 惰性）</p>
 <table>
 <thead><tr><th>算子</th><th>核心机制</th><th>消融判定</th><th>关键定量证据</th></tr></thead><tbody>
 <tr><td>编码器 Φ</td><td>期望库残差 + 扩张稀疏</td><td>承重</td><td>合成高重叠去残差 20/30 → 1/30；去稀疏 0/30（真实文本残差不迁移）</td></tr>
@@ -254,11 +393,11 @@ if 进入离线巩固阶段 then
 <tr><td>巩固算子 Ψ</td><td>交错回放巩固</td><td>承重</td><td>无交错旧任务 0.00/24；均匀交错 13.85/24（20 种子）</td></tr>
 <tr><td>语义慢存 S</td><td>低秩慢速学习</td><td>承重</td><td>学 A 后冻结再学 B：旧 13/24 新 8/24；未冻结：旧 15/24 新 23/24</td></tr>
 <tr><td>工作记忆 W</td><td>竞争槽位缓冲</td><td>承重</td><td>槽位上限置 1 时保留由 3.75 降至 1.00（构造参数行为，非涌现）</td></tr>
-<tr><td>写入门控 G</td><td>四通道神经调质门控</td><td><strong>冗余</strong></td><td>与内容去重阈值 θ_dup 双重冗余（5 种子四格写入 1/1/1/10）；奖赏选择性 0.05 &lt; 0.15</td></tr>
+<tr><td>写入门控 G</td><td>四通道神经调质门控</td><td><strong>冗余</strong></td><td>与内容去重阈值 θ<sub>dup</sub> 双重冗余（5 种子四格写入 1/1/1/10）；奖赏选择性 0.05 &lt; 0.15</td></tr>
 <tr><td>遗忘算子 Γ</td><td>检索诱发抑制与剪枝</td><td><strong>惰性</strong></td><td>读出抑制不改顶一（20 → 20）且无因果遗忘；4 种剪枝策略在 180 删至 60（5 种子）上均不优于随机</td></tr>
-<tr><td>检索控制 Π</td><td>元认知弃权</td><td>承重（有条件）</td><td>异质合成风险调整得分 27.3 → 0.0（依赖 c_abst = 0.3）；同质语料反转失效</td></tr>
+<tr><td>检索控制 Π</td><td>元认知弃权</td><td>承重（有条件）</td><td>异质合成风险调整得分 27.3 → 0.0（依赖 <var class="mv">c</var><sub>abst</sub> = 0.3）；同质语料反转失效</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>为便于后续研究避开已被证伪的支路，我们将十项确认的否定结果集中归纳如下：（1）扩张加 top-k 稀疏化本身不降低高重叠输入码余弦；（2）基于重建损失训练的稀疏自编码器因保留共享分量反而把码余弦由 0.883 恶化至 1.000；（3）白化在高重叠奇异协方差（特征值 10⁻³ 量级）下退化为近似恒等变换；（4）在线竞争学习 / k-means 在 k = 8 时全部塌缩至同一组 8 个单元（码余弦 1.000）；（5）在线更新稳态阈值产生低余弦短码假象（0.226 却仅占 49/1,024 单元）；（6）静态标签优先级回放不优于均匀交错（p = 0.32）；（7）极高重叠区（share ≥ 0.90）在 ≥ 20% 缺失下不可用；（8）期望残差在真实对话上不产生检索增益（12/12 格关残差均优于或等于开残差）；（9）读出层检索诱发抑制无因果遗忘效应（Δ = −0.007）；（10）存储幅值层抑制无法在不引发练习赢家全局塌缩的条件下实现选择性遗忘。</p>
 <hr>
 <h2>6 讨论、局限与可复现声明</h2>
@@ -267,10 +406,11 @@ if 进入离线巩固阶段 then
 <h3>6.2 局限与诚实边界</h3>
 <p>本文结论须在六项明确局限内解读：（1）<strong>语料范围</strong>：真实文本仅涵盖中文微信对话与英文 DailyDialog，尚未检验视觉表征、长文档或跨任务真实连续流，且残差分离、学习型编码检索增益与同质弃权均未向真实对话迁移；（2）<strong>增益标定界限</strong>：现有证据确立了共享结构下的低 β 坍缩与增益标定需求，但不足以宣称普遍精确的 log N 尺度律；（3）<strong>无单步检索优势</strong>：在单步内容查找上，多步迭代无净收益，整体命中率仅与字符 BM25 和 kNN 持平；（4）<strong>架构失衡与等字节互补未闭合</strong>：九算子中有两冗余一惰性、工作记忆为显式参数、慢存尚未对接深层骨干，且严格等字节总预算下「双层巩固优于最强单缓冲基线」的互补验证及分支时序链压力测试仍待后续工作闭合；（5）<strong>默认写入复杂度</strong>：逐条去重扫描使默认写入复杂度为 O(N²)，倒排快速路径仍为显式可选接口，L3 档仍属资源核算协议；（6）<strong>无独立第三方人工复现</strong>：全部代码、实验与自动验收守卫均在作者指导的自动化工作流内完成，属于工程质量保证，不替代独立同行评审与外部实验室复现。</p>
 <h3>6.3 可复现性与 AI 辅助披露</h3>
-<p><strong>代码、数据与引文可复现性。</strong> 全部参考实现（<code>src/hcm/</code> 共 12 模块）、基准脚本（<code>bench/</code>）、原始结果文件（<code>results/</code>）、448 条离线缓存引文库（<code>refs/</code>，经 Crossref、PubMed、Europe PMC、OpenAlex 与 arXiv 自动核验，0 撤稿，T1+T2 占比 79.5%，详表见 <code>audit/citations-report.md</code>）与自动化验收脚本均已随仓库公开。L0 默认超参数为 ρ = 8、α ≈ 0.0195（k = 20）、β = 20（N ≥ 4,000 时调至 β ≥ 100）、L = 3、C = 4、η_w = 0.35、θ_same = 0.90、κ = 8.0、u_meta = 0.02、n_r = 32、epochs = 3、interleave = 0.5、θ_rec = 0.25、δ = 0.06、ρ_rif = 0.15（参数依据见 <code>docs/MODEL.md</code>）。在 Python 3.11+（实测 3.14.0）环境中安装 <code>repro/requirements.txt</code> 后，运行 <code>python bench/reproduce_all.py</code> 可重跑 24 步端到端基准，运行 <code>python repro/run_guards.py</code> 可一键验证数值溯源、引文闭合与文件哈希。</p>
+<p><strong>代码、数据与引文可复现性。</strong> 全部参考实现（<code>src/hcm/</code> 共 12 模块）、基准脚本（<code>bench/</code>）、原始结果文件（<code>results/</code>）、448 条离线缓存引文库（<code>refs/</code>，经 Crossref、PubMed、Europe PMC、OpenAlex 与 arXiv 自动核验，0 撤稿，T1+T2 占比 79.5%，详表见 <code>audit/citations-report.md</code>）与自动化验收脚本均已随仓库公开。L0 默认超参数为 ρ = 8、α ≈ 0.0195（k = 20）、β = 20（N ≥ 4,000 时调至 β ≥ 100）、L = 3、C = 4、η<sub><i>w</i></sub> = 0.35、θ<sub>same</sub> = 0.90、κ = 8.0、<var class="mv">u</var><sub>meta</sub> = 0.02、<var class="mv">n</var><sub><i>r</i></sub> = 32、epochs = 3、interleave = 0.5、θ<sub>rec</sub> = 0.25、δ = 0.06、ρ<sub>rif</sub> = 0.15（参数依据见 <code>docs/MODEL.md</code>）。在 Python 3.11+（实测 3.14.0）环境中安装 <code>repro/requirements.txt</code> 后，运行 <code>python bench/reproduce_all.py</code> 可重跑 24 步端到端基准，运行 <code>python repro/run_guards.py</code> 可一键验证数值溯源、引文闭合与文件哈希。</p>
 <p><strong>AI 辅助研究披露。</strong> 本研究在人类作者的持续指导下，借助基于大语言模型的编程与研究代理实现了参考代码、执行了实验并起草、修订了文稿。作者负责研究方向、范围界定、真实语料脱敏与全部科学边界的最终裁定，并对文稿中的所有主张、代码与表述承担全部责任。AI 系统不作为作者署名。</p>
 <hr>
 <h2>附录 A：生物学对应与复现脚本索引</h2>
+<div class="table-wrap">
 <table>
 <thead><tr><th>模型成分</th><th>生物学对应</th><th>一致之处</th><th>明确偏离</th></tr></thead><tbody>
 <tr><td>期望库残差</td><td>感觉适应 / 习惯化 / 前馈抑制</td><td>减法式去相关</td><td>模板上限 8 个，无皮层层次结构</td></tr>
@@ -282,7 +422,7 @@ if 进入离线巩固阶段 then
 <tr><td>三分支检索控制</td><td>前额叶—海马检索调控</td><td>弃权作为合法输出分支</td><td>单一置信标量与静态阈值</td></tr>
 <tr><td>四类遗忘操作</td><td>主动抑制与突触衰减</td><td>区分读出调制与存储剪枝</td><td>无分子级可塑性动力学</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>正文实验与脚本映射（<code>bench/</code> 与 <code>results/</code>）：</strong></p>
 <ul>
 <li><strong>§5.1 分离与双读出</strong>：<code>exp1_separation</code>、<code>exp10_stats</code>、<code>exp11_readout</code>、<code>exp12_sensitivity</code>、<code>exp29_*</code>。</li>
@@ -292,88 +432,91 @@ if 进入离线巩固阶段 then
 <li><strong>§5.5–§5.6 真实文本、外部基线与消融</strong>：<code>exp22p_*</code>、<code>exp29_*</code>、<code>exp38_baselines</code>、<code>exp47_fair_retrieval</code>、<code>exp47b_collapse_baselines_m2</code>、<code>g4_ledger</code>、<code>exp41_m7_gate</code>、<code>exp42_forget_benefit</code>。</li>
 </ul>
 <h2>附录 B：稀疏倒排存储与 k-稀疏码虚警解析界</h2>
-<p><strong>稀疏列存与 CSR 倒排索引。</strong> 由于每列存储码仅含 k = 20 个非零元，可将 M_n 无损改写为稀疏列值对加单元倒排表。在 3 种子 × N ∈ {2,000, 16,000}（共 300 次查询，<code>results/exp17_sparse_index.json</code>）上，所有矩阵向量积与软分配最大绝对误差 ≤ 2.2×10⁻⁶，顶一预测 100% 一致，内存压缩约 10 倍（单留倒排上限约 17 倍），为 L2/L3 存放 M 矩阵提供工程基础；但在笔记本 CPU 的 N = 16,000 上，稠密 BLAS 连续访存仍快约 2 倍：</p>
+<p><strong>稀疏列存与 CSR 倒排索引。</strong> 由于每列存储码仅含 k = 20 个非零元，可将 <var class="mv">M</var><sub><i>n</i></sub> 无损改写为稀疏列值对加单元倒排表。在 3 种子 × N ∈ {2,000, 16,000}（共 300 次查询，<code>results/exp17_sparse_index.json</code>）上，所有矩阵向量积与软分配最大绝对误差 ≤ 2.2×10⁻⁶，顶一预测 100% 一致，内存压缩约 10 倍（单留倒排上限约 17 倍），为 L2/L3 存放 M 矩阵提供工程基础；但在笔记本 CPU 的 N = 16,000 上，稠密 BLAS 连续访存仍快约 2 倍：</p>
+<div class="table-wrap">
 <table>
 <thead><tr><th>库容 N</th><th>矩阵向量积 稠密 / 稀疏 (µs)</th><th>迭代 L = 3 稠密 / 稀疏 (ms)</th><th>内存 稠密 / 稀疏 (MB)</th><th>压缩比</th></tr></thead><tbody>
 <tr><td>2,000</td><td>137–211 / 162–322</td><td>31–57 / 27–65</td><td>8.2 / 0.8</td><td>10.1×</td></tr>
 <tr><td>16,000</td><td>1,672–1,961 / 3,247–3,984</td><td>272–315 / 225–391</td><td>65.5 / 6.4</td><td>10.2×</td></tr>
 </tbody>
-</table>
-<p><strong>k-稀疏码虚警率解析界。</strong> 库外查询码 h 与随机存储码 c_j 的支撑交集 S_j = |supp(c_j) ∩ supp(h)| 服从超几何分布 Hypergeom(d_h, k, k)（均值 k²/d_h），均匀码得分为 S_j/k，N 条独立库码的最大虚警累积分布为 F_S(x)^N（<code>results/exp18_false_alarm.json</code>）：</p>
+</table></div>
+<p><strong>k-稀疏码虚警率解析界。</strong> 库外查询码 h 与随机存储码 <var class="mv">c</var><sub><i>j</i></sub> 的支撑交集 <var class="mv">S</var><sub><i>j</i></sub> = |supp(<var class="mv">c</var><sub><i>j</i></sub>) ∩ supp(h)| 服从超几何分布 Hypergeom(<var class="mv">d</var><sub><i>h</i></sub>, k, k)（均值 k²/d_h），均匀码得分为 <var class="mv">S</var><sub><i>j</i></sub>/k，N 条独立库码的最大虚警累积分布为 <var class="mv">F</var><sub>S</sub>(<var class="mv">x</var>)<sup><var class="mv">N</var></sup>（<code>results/exp18_false_alarm.json</code>）：</p>
+<div class="table-wrap">
 <table>
-<thead><tr><th>d_h</th><th>N</th><th>单对 KS</th><th>最大虚警均值（经验 / 解析中位）</th><th>最大虚警 p99（经验 / 解析）</th></tr></thead><tbody>
+<thead><tr><th><var class="mv">d</var><sub><i>h</i></sub></th><th>N</th><th>单对 KS</th><th>最大虚警均值（经验 / 解析中位）</th><th>最大虚警 p99（经验 / 解析）</th></tr></thead><tbody>
 <tr><td>1,024</td><td>2,000 / 16,000 / 200,000</td><td>0.0140 / 0.0072 / 0.0023</td><td>0.187/0.20 · 0.222/0.20 · 0.264/0.25</td><td>0.25/0.25 · 0.30/0.30 · 0.30/0.30</td></tr>
 <tr><td>4,096</td><td>2,000 / 16,000 / 200,000</td><td>0.0030 / 0.0003 / 0.0003</td><td>0.112/0.10 · 0.145/0.15 · 0.170/0.15</td><td>0.15/0.15 · 0.20/0.20 · 0.20/0.20</td></tr>
 </tbody>
-</table>
-<p>真实正交编码器路径上，库外最大虚警与库内自匹配分别为 0.192 vs 0.998（间隔 0.81，d_h = 1,024）和 0.120 vs 0.999（间隔 0.88，d_h = 4,096）。由并界推算，随机虚警触及自匹配一半（S ≥ 10）的临界库容达 N* ≈ 1.3×10¹¹（d_h = 1,024）与 3.2×10¹⁶（d_h = 4,096），与极值干扰框架的 Ω(√(log N)) 边际分析 [17] 互为对照。</p>
+</table></div>
+<p>真实正交编码器路径上，库外最大虚警与库内自匹配分别为 0.192 vs 0.998（间隔 0.81，<var class="mv">d</var><sub><i>h</i></sub> = 1,024）和 0.120 vs 0.999（间隔 0.88，<var class="mv">d</var><sub><i>h</i></sub> = 4,096）。由并界推算，随机虚警触及自匹配一半（S ≥ 10）的临界库容达 N<sup>*</sup> ≈ 1.3×10¹¹（<var class="mv">d</var><sub><i>h</i></sub> = 1,024）与 3.2×10¹⁶（<var class="mv">d</var><sub><i>h</i></sub> = 4,096），与极值干扰框架的 Ω(√(log N)) 边际分析 [17] 互为对照。</p>
 <h2>附录 C：外部无模型复现与解析下界为何高过实测阶梯</h2>
-<p><strong>零 HCM 依赖软检索复现。</strong> 在独立极简软检索模型（a = softmax(β K q), r = unit(a^T K)，按 argmax(K r) 判别；<code>results/exp25_collapse_external.json</code>）上测试三种键几何与 N ∈ {10³, 10⁴, 10⁵, 10⁶}（10⁶ 为 50 探针，其余 200）：</p>
+<p><strong>零 HCM 依赖软检索复现。</strong> 在独立极简软检索模型（a = softmax(β K q), r = unit(<var class="mv">a</var><sup>&#8868;</sup> K)，按 argmax(K r) 判别；<code>results/exp25_collapse_external.json</code>）上测试三种键几何与 N ∈ {10³, 10⁴, 10⁵, 10⁶}（10⁶ 为 50 探针，其余 200）：</p>
+<div class="table-wrap">
 <table>
-<thead><tr><th>候选键几何</th><th>最优 β*(N) 随 N 变化</th><th>固定 β = 2 时顶一命中率</th></tr></thead><tbody>
+<thead><tr><th>候选键几何</th><th>最优 β<sup>*</sup>(N) 随 N 变化</th><th>固定 β = 2 时顶一命中率</th></tr></thead><tbody>
 <tr><td>独立同分布高斯键（无共享结构）</td><td>2, 2, 2, 2（无坍缩）</td><td>98.5%, 100%, 100%, 100%</td></tr>
 <tr><td>二值 k-稀疏原子码</td><td>2, 2, 2, 2（近免疫）</td><td>89.5%, 100%, 88%, 88%</td></tr>
 <tr><td>16 簇共享质心键</td><td><strong>2, 5, 5, 5</strong></td><td><strong>73.5%, 8.5%, 0%, 4%</strong></td></tr>
 </tbody>
-</table>
-<p>结果分离出触发条件：无结构随机键对低 β 免疫，而共享聚簇质心使 β = 2 随规模塌至 0%–4%，但聚簇 β* 跨三个数量级仅由 2 升至 5，不足以直接拟合成精确对数函数。</p>
+</table></div>
+<p>结果分离出触发条件：无结构随机键对低 β 免疫，而共享聚簇质心使 β = 2 随规模塌至 0%–4%，但聚簇 β<sup>*</sup> 跨三个数量级仅由 2 升至 5，不足以直接拟合成精确对数函数。</p>
 <p><strong>解析下界为何高过实测阶梯与加密扫描。</strong> 在合成阶梯（<code>results/g3_staircase_cells.json</code>）中，最坏情形解析下界 β ≥ ln N / gap（N = 2×10³ 时 152，N = 2×10⁴ 时 198.1）系统性高过中低重叠实测 β<em> 约 2–7.6 倍。三项机制解释这一偏差：（1）<strong>典型竞争与最坏竞争之差</strong>——解析界为对抗最坏重叠定价，而 40 探针实测受星形共享池典型分布主导；（2）<strong>双读出提前触及饱和拐点</strong>——在稠密证据上锐化使召回在 β 越过读出噪声尺度后即触顶；（3）<strong>粗网格下沿遮蔽</strong>——未触底格仍呈现增长趋势（如 o = 0 时 N 增 10 倍使 β</em> 由 20 升至 50，比值 2.5 vs ln 10 ≈ 2.30；o = 0.6 时由 50 升至 100），而 o = 0.2（均值 40 → 50，比值 1.25）与 o = 0.4（50 → 50）贴近粗网格下沿。在 o = 0.2、N = 2×10³ 上以 ×√2 步长加密扫描 12 个 β 点（7.07 → 320，3 种子，30% 缺失，40 探针，<code>results/g3br_prime.json</code>）进一步测得真实拐点为 20 / 28.3 / 28.3（β = 14.1 全为 0，β = 20 跃至 1.00 / 0.975 / 0.975，β = 28.3 全为 1.00，边际由 0.386–0.388 跃至 0.788–0.811），按 gap = 1/k = 0.05 得 <strong>knee·gap = 1.00–1.41 &lt; ln N = 7.60</strong>（低 5.4–7.6 倍）。因此最坏情形解析下界仅可作满载对抗参考，不能预测结构化稀疏语料的实测拐点。</p>
 <hr>
 <h2>参考文献</h2>
-<p>[1] McClelland 等 (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.102.3.419">10.1037/0033-295x.102.3.419</a> PMID:7624455</p>
-<p>[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.99.2.195">10.1037/0033-295x.99.2.195</a> PMID:1594723</p>
-<p>[3] Kumaran 等 (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/j.tics.2016.05.004">10.1016/j.tics.2016.05.004</a> PMID:27315762</p>
-<p>[4] Squire (1998). Episodic memory, semantic memory, and amnesia. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i">10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i</a> PMID:9662135</p>
-<p>[5] Leutgeb 等 (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.1135801">10.1126/science.1135801</a> PMID:17303747</p>
-<p>[6] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.11.017">10.1016/j.neuron.2013.11.017</a> PMID:24462102</p>
-<p>[7] Yassa (2011). Pattern separation in the hippocampus. <em>Trends in Neurosciences</em>. doi:<a href="https://doi.org/10.1016/j.tins.2011.06.006">10.1016/j.tins.2011.06.006</a> PMID:21788086</p>
-<p>[8] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2013.00074">10.3389/fnsys.2013.00074</a> PMID:24198767</p>
-<p>[9] Fusi 等 (2005). Cascade Models of Synaptically Stored Memories. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2005.02.001">10.1016/j.neuron.2005.02.001</a> PMID:15721245</p>
-<p>[10] Benna (2016). Computational principles of synaptic memory consolidation. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.4401">10.1038/nn.4401</a> PMID:27694992</p>
-<p>[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.79.8.2554">10.1073/pnas.79.8.2554</a> PMID:6953413</p>
-<p>[12] Pentti Kanerva (1988). Sparse Distributed Memory. <em>MIT Press</em>.</p>
-<p>[13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. <em>Journal of Statistical Physics</em>. doi:<a href="https://doi.org/10.1007/s10955-017-1806-y">10.1007/s10955-017-1806-y</a></p>
-<p>[14] Ramsauer 等 (2020). Hopfield Networks is All You Need. <em>arXiv preprint</em>.</p>
-<p>[15] Bricken (2021). Attention Approximates Sparse Distributed Memory. <em>Advances in Neural Information Processing Systems 34</em>.</p>
-<p>[16] Veličković 等 (2024). Softmax is not Enough (for Sharp Size Generalisation). <em>arXiv preprint</em>.</p>
-<p>[17] Ghaffari 等 (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. <em>arXiv preprint</em>.</p>
-<p>[18] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.8036517">10.1126/science.8036517</a> PMID:8036517</p>
-<p>[19] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/hipo.22488">10.1002/hipo.22488</a> PMID:26135716</p>
-<p>[20] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature04587">10.1038/nature04587</a> PMID:16474382</p>
-<p>[21] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn1961">10.1038/nn1961</a> PMID:17828259</p>
-<p>[22] Girardeau 等 (2009). Selective suppression of hippocampal ripples impairs spatial memory. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.2384">10.1038/nn.2384</a> PMID:19749750</p>
-<p>[23] Frankland (2005). The organization of recent and remote memories. <em>Nature Reviews Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nrn1607">10.1038/nrn1607</a> PMID:15685217</p>
-<p>[24] Klinzing 等 (2019). Mechanisms of systems memory consolidation during sleep. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-019-0467-3">10.1038/s41593-019-0467-3</a> PMID:31451802</p>
-<p>[25] Winocur (2011). Memory Transformation and Systems Consolidation. <em>Journal of the International Neuropsychological Society</em>. doi:<a href="https://doi.org/10.1017/s1355617711000683">10.1017/s1355617711000683</a> PMID:21729403</p>
-<p>[26] Sekeres 等 (2018). The hippocampus and related neocortical structures in memory transformation. <em>Neuroscience Letters</em>. doi:<a href="https://doi.org/10.1016/j.neulet.2018.05.006">10.1016/j.neulet.2018.05.006</a> PMID:29733974</p>
-<p>[27] French (1999). Catastrophic forgetting in connectionist networks. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/s1364-6613(99)01294-2">10.1016/s1364-6613(99)01294-2</a> PMID:10322466</p>
-<p>[28] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a> PMID:28292907</p>
-<p>[29] Saxena 等 (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.2115229119">10.1073/pnas.2115229119</a> PMID:35759669</p>
-<p>[30] Nagy 等 (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. doi:<a href="https://doi.org/10.1038/s44159-025-00458-6">10.1038/s44159-025-00458-6</a></p>
-<p>[31] Sun 等 (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-023-01382-9">10.1038/s41593-023-01382-9</a> PMID:37474639</p>
-<p>[32] Spens 等 (2025). Modelling the control of offline processing with reinforcement learning. <em>Advances in Neural Information Processing Systems 38</em>. doi:<a href="https://doi.org/10.52202/085713-4913">10.52202/085713-4913</a></p>
-<p>[33] Fountas 等 (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. <em>arXiv preprint</em>.</p>
-<p>[34] Schaul 等 (2016). Prioritized Experience Replay. <em>arXiv preprint</em>.</p>
-<p>[35] Lu 等 (2022). A neural network model of when to retrieve and encode episodic memories. <em>eLife</em>. doi:<a href="https://doi.org/10.7554/eLife.74445">10.7554/eLife.74445</a> PMID:35142289</p>
-<p>[36] Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. doi:<a href="https://doi.org/10.1038/s41562-023-01799-z">10.1038/s41562-023-01799-z</a> PMID:38242925</p>
-<p>[37] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/h0043158">10.1037/h0043158</a></p>
-<p>[38] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>. doi:<a href="https://doi.org/10.1017/s0140525x01003922">10.1017/s0140525x01003922</a> PMID:11515286</p>
-<p>[39] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.7878473">10.1126/science.7878473</a> PMID:7878473</p>
-<p>[40] Shenhav 等 (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.07.007">10.1016/j.neuron.2013.07.007</a> PMID:23889930</p>
-<p>[41] Fleming (2012). The neural basis of metacognitive ability. <em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>. doi:<a href="https://doi.org/10.1098/rstb.2011.0417">10.1098/rstb.2011.0417</a> PMID:22492751</p>
-<p>[42] Anderson 等 (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. <em>Journal of Experimental Psychology: Learning, Memory, and Cognition</em>. doi:<a href="https://doi.org/10.1037/0278-7393.20.5.1063">10.1037/0278-7393.20.5.1063</a> PMID:7931095</p>
-<p>[43] Anderson (2001). Suppressing unwanted memories by executive control. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/35066572">10.1038/35066572</a> PMID:11268212</p>
-<p>[44] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2018.00003">10.3389/fnsys.2018.00003</a> PMID:29467630</p>
-<p>[45] Turrigiano 等 (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/36103">10.1038/36103</a> PMID:9495341</p>
-<p>[46] Packer 等 (2023). MemGPT: Towards LLMs as Operating Systems. <em>arXiv preprint</em>.</p>
-<p>[47] Park 等 (2023). Generative Agents: Interactive Simulacra of Human Behavior. <em>arXiv preprint</em>.</p>
-<p>[48] Chhikara 等 (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <em>arXiv preprint</em>.</p>
-<p>[49] Rasmussen 等 (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. <em>arXiv preprint</em>.</p>
-<p>[50] Gutiérrez 等 (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>.</p>
-<p>[51] Gutiérrez 等 (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. <em>arXiv preprint</em>.</p>
-<p>[52] Xu 等 (2025). A-MEM: Agentic Memory for LLM Agents. <em>arXiv preprint</em>.</p>
-<p>[53] Zhang 等 (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. <em>arXiv preprint</em>.</p>
-<p>[54] O&#x27;Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <em>Brain Research</em>. doi:<a href="https://doi.org/10.1016/0006-8993(71)90358-1">10.1016/0006-8993(71)90358-1</a> PMID:5124915</p>
-<p>[55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature03721">10.1038/nature03721</a> PMID:15965463</p>
-<p>[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. <em>Annual Review of Neuroscience</em>. doi:<a href="https://doi.org/10.1146/annurev.neuro.27.070203.144157">10.1146/annurev.neuro.27.070203.144157</a> PMID:15217324</p>
-<p>[57] Yanran Li 等 (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>.</p></body></html>
+<p class="ref-item">[1] McClelland 等 (1995). Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.102.3.419">10.1037/0033-295x.102.3.419</a> PMID:7624455</p>
+<p class="ref-item">[2] Squire (1992). Memory and the hippocampus: A synthesis from findings with rats, monkeys, and humans. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/0033-295x.99.2.195">10.1037/0033-295x.99.2.195</a> PMID:1594723</p>
+<p class="ref-item">[3] Kumaran 等 (2016). What Learning Systems do Intelligent Agents Need? Complementary Learning Systems Theory Updated. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/j.tics.2016.05.004">10.1016/j.tics.2016.05.004</a> PMID:27315762</p>
+<p class="ref-item">[4] Squire (1998). Episodic memory, semantic memory, and amnesia. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i">10.1002/(sici)1098-1063(1998)8:3&lt;205::aid-hipo3&gt;3.0.co;2-i</a> PMID:9662135</p>
+<p class="ref-item">[5] Leutgeb 等 (2007). Pattern Separation in the Dentate Gyrus and CA3 of the Hippocampus. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.1135801">10.1126/science.1135801</a> PMID:17303747</p>
+<p class="ref-item">[6] Neunuebel (2014). CA3 Retrieves Coherent Representations from Degraded Input: Direct Evidence for CA3 Pattern Completion and Dentate Gyrus Pattern Separation. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.11.017">10.1016/j.neuron.2013.11.017</a> PMID:24462102</p>
+<p class="ref-item">[7] Yassa (2011). Pattern separation in the hippocampus. <em>Trends in Neurosciences</em>. doi:<a href="https://doi.org/10.1016/j.tins.2011.06.006">10.1016/j.tins.2011.06.006</a> PMID:21788086</p>
+<p class="ref-item">[8] Rolls (2013). The mechanisms for pattern completion and pattern separation in the hippocampus. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2013.00074">10.3389/fnsys.2013.00074</a> PMID:24198767</p>
+<p class="ref-item">[9] Fusi 等 (2005). Cascade Models of Synaptically Stored Memories. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2005.02.001">10.1016/j.neuron.2005.02.001</a> PMID:15721245</p>
+<p class="ref-item">[10] Benna (2016). Computational principles of synaptic memory consolidation. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.4401">10.1038/nn.4401</a> PMID:27694992</p>
+<p class="ref-item">[11] Hopfield (1982). Neural networks and physical systems with emergent collective computational abilities. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.79.8.2554">10.1073/pnas.79.8.2554</a> PMID:6953413</p>
+<p class="ref-item">[12] Pentti Kanerva (1988). Sparse Distributed Memory. <em>MIT Press</em>.</p>
+<p class="ref-item">[13] Demircigil (2017). On a Model of Associative Memory with Huge Storage Capacity. <em>Journal of Statistical Physics</em>. doi:<a href="https://doi.org/10.1007/s10955-017-1806-y">10.1007/s10955-017-1806-y</a></p>
+<p class="ref-item">[14] Ramsauer 等 (2020). Hopfield Networks is All You Need. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[15] Bricken (2021). Attention Approximates Sparse Distributed Memory. <em>Advances in Neural Information Processing Systems 34</em>.</p>
+<p class="ref-item">[16] Veličković 等 (2024). Softmax is not Enough (for Sharp Size Generalisation). <em>arXiv preprint</em>.</p>
+<p class="ref-item">[17] Ghaffari 等 (2026). Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[18] Wilson (1994). Reactivation of Hippocampal Ensemble Memories During Sleep. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.8036517">10.1126/science.8036517</a> PMID:8036517</p>
+<p class="ref-item">[19] Buzsáki (2015). Hippocampal sharp wave‐ripple: A cognitive biomarker for episodic memory and planning. <em>Hippocampus</em>. doi:<a href="https://doi.org/10.1002/hipo.22488">10.1002/hipo.22488</a> PMID:26135716</p>
+<p class="ref-item">[20] Foster (2006). Reverse replay of behavioural sequences in hippocampal place cells during the awake state. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature04587">10.1038/nature04587</a> PMID:16474382</p>
+<p class="ref-item">[21] Diba (2007). Forward and reverse hippocampal place-cell sequences during ripples. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn1961">10.1038/nn1961</a> PMID:17828259</p>
+<p class="ref-item">[22] Girardeau 等 (2009). Selective suppression of hippocampal ripples impairs spatial memory. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nn.2384">10.1038/nn.2384</a> PMID:19749750</p>
+<p class="ref-item">[23] Frankland (2005). The organization of recent and remote memories. <em>Nature Reviews Neuroscience</em>. doi:<a href="https://doi.org/10.1038/nrn1607">10.1038/nrn1607</a> PMID:15685217</p>
+<p class="ref-item">[24] Klinzing 等 (2019). Mechanisms of systems memory consolidation during sleep. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-019-0467-3">10.1038/s41593-019-0467-3</a> PMID:31451802</p>
+<p class="ref-item">[25] Winocur (2011). Memory Transformation and Systems Consolidation. <em>Journal of the International Neuropsychological Society</em>. doi:<a href="https://doi.org/10.1017/s1355617711000683">10.1017/s1355617711000683</a> PMID:21729403</p>
+<p class="ref-item">[26] Sekeres 等 (2018). The hippocampus and related neocortical structures in memory transformation. <em>Neuroscience Letters</em>. doi:<a href="https://doi.org/10.1016/j.neulet.2018.05.006">10.1016/j.neulet.2018.05.006</a> PMID:29733974</p>
+<p class="ref-item">[27] French (1999). Catastrophic forgetting in connectionist networks. <em>Trends in Cognitive Sciences</em>. doi:<a href="https://doi.org/10.1016/s1364-6613(99)01294-2">10.1016/s1364-6613(99)01294-2</a> PMID:10322466</p>
+<p class="ref-item">[28] Kirkpatrick (2017). Overcoming catastrophic forgetting in neural networks. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a> PMID:28292907</p>
+<p class="ref-item">[29] Saxena 等 (2022). Learning in deep neural networks and brains with similarity-weighted interleaved learning. <em>Proceedings of the National Academy of Sciences</em>. doi:<a href="https://doi.org/10.1073/pnas.2115229119">10.1073/pnas.2115229119</a> PMID:35759669</p>
+<p class="ref-item">[30] Nagy 等 (2025). Adaptive compression as a unifying framework for episodic and semantic memory. <em>Nature Reviews Psychology</em>. doi:<a href="https://doi.org/10.1038/s44159-025-00458-6">10.1038/s44159-025-00458-6</a></p>
+<p class="ref-item">[31] Sun 等 (2023). Organizing memories for generalization in complementary learning systems. <em>Nature Neuroscience</em>. doi:<a href="https://doi.org/10.1038/s41593-023-01382-9">10.1038/s41593-023-01382-9</a> PMID:37474639</p>
+<p class="ref-item">[32] Spens 等 (2025). Modelling the control of offline processing with reinforcement learning. <em>Advances in Neural Information Processing Systems 38</em>. doi:<a href="https://doi.org/10.52202/085713-4913">10.52202/085713-4913</a></p>
+<p class="ref-item">[33] Fountas 等 (2026). Why the Brain Consolidates: Predictive Forgetting for Optimal Generalisation. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[34] Schaul 等 (2016). Prioritized Experience Replay. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[35] Lu 等 (2022). A neural network model of when to retrieve and encode episodic memories. <em>eLife</em>. doi:<a href="https://doi.org/10.7554/eLife.74445">10.7554/eLife.74445</a> PMID:35142289</p>
+<p class="ref-item">[36] Spens (2024). A generative model of memory construction and consolidation. <em>Nature Human Behaviour</em>. doi:<a href="https://doi.org/10.1038/s41562-023-01799-z">10.1038/s41562-023-01799-z</a> PMID:38242925</p>
+<p class="ref-item">[37] Miller (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review</em>. doi:<a href="https://doi.org/10.1037/h0043158">10.1037/h0043158</a></p>
+<p class="ref-item">[38] Cowan (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>. doi:<a href="https://doi.org/10.1017/s0140525x01003922">10.1017/s0140525x01003922</a> PMID:11515286</p>
+<p class="ref-item">[39] Lisman (1995). Storage of 7 ± 2 Short-Term Memories in Oscillatory Subcycles. <em>Science</em>. doi:<a href="https://doi.org/10.1126/science.7878473">10.1126/science.7878473</a> PMID:7878473</p>
+<p class="ref-item">[40] Shenhav 等 (2013). The Expected Value of Control: An Integrative Theory of Anterior Cingulate Cortex Function. <em>Neuron</em>. doi:<a href="https://doi.org/10.1016/j.neuron.2013.07.007">10.1016/j.neuron.2013.07.007</a> PMID:23889930</p>
+<p class="ref-item">[41] Fleming (2012). The neural basis of metacognitive ability. <em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>. doi:<a href="https://doi.org/10.1098/rstb.2011.0417">10.1098/rstb.2011.0417</a> PMID:22492751</p>
+<p class="ref-item">[42] Anderson 等 (1994). Remembering can cause forgetting: Retrieval dynamics in long-term memory. <em>Journal of Experimental Psychology: Learning, Memory, and Cognition</em>. doi:<a href="https://doi.org/10.1037/0278-7393.20.5.1063">10.1037/0278-7393.20.5.1063</a> PMID:7931095</p>
+<p class="ref-item">[43] Anderson (2001). Suppressing unwanted memories by executive control. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/35066572">10.1038/35066572</a> PMID:11268212</p>
+<p class="ref-item">[44] Medina (2018). Neural, Cellular and Molecular Mechanisms of Active Forgetting. <em>Frontiers in Systems Neuroscience</em>. doi:<a href="https://doi.org/10.3389/fnsys.2018.00003">10.3389/fnsys.2018.00003</a> PMID:29467630</p>
+<p class="ref-item">[45] Turrigiano 等 (1998). Activity-dependent scaling of quantal amplitude in neocortical neurons. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/36103">10.1038/36103</a> PMID:9495341</p>
+<p class="ref-item">[46] Packer 等 (2023). MemGPT: Towards LLMs as Operating Systems. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[47] Park 等 (2023). Generative Agents: Interactive Simulacra of Human Behavior. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[48] Chhikara 等 (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[49] Rasmussen 等 (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[50] Gutiérrez 等 (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. <em>Advances in Neural Information Processing Systems</em>.</p>
+<p class="ref-item">[51] Gutiérrez 等 (2025). From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[52] Xu 等 (2025). A-MEM: Agentic Memory for LLM Agents. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[53] Zhang 等 (2024). A Survey on the Memory Mechanism of Large Language Model based Agents. <em>arXiv preprint</em>.</p>
+<p class="ref-item">[54] O&#x27;Keefe (1971). The hippocampus as a spatial map. Preliminary evidence from unit activity in the freely-moving rat. <em>Brain Research</em>. doi:<a href="https://doi.org/10.1016/0006-8993(71)90358-1">10.1016/0006-8993(71)90358-1</a> PMID:5124915</p>
+<p class="ref-item">[55] Hafting (2005). Microstructure of a spatial map in the entorhinal cortex. <em>Nature</em>. doi:<a href="https://doi.org/10.1038/nature03721">10.1038/nature03721</a> PMID:15965463</p>
+<p class="ref-item">[56] McGaugh (2004). THE AMYGDALA MODULATES THE CONSOLIDATION OF MEMORIES OF EMOTIONALLY AROUSING EXPERIENCES. <em>Annual Review of Neuroscience</em>. doi:<a href="https://doi.org/10.1146/annurev.neuro.27.070203.144157">10.1146/annurev.neuro.27.070203.144157</a> PMID:15217324</p>
+<p class="ref-item">[57] Yanran Li 等 (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. <em>arXiv preprint</em>.</p></body></html>
