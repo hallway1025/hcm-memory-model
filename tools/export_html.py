@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""export_html.py —— PAPER_final.md -> 单文件可打印 HTML（无外部依赖）。"""
+"""export_html.py —— PAPER_final.md -> 单文件学术排版可打印 HTML（无外部依赖）。"""
 import os, re, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -7,31 +7,41 @@ SRC = os.path.join(ROOT, "paper", "PAPER_final.md")
 OUT = os.path.join(ROOT, "paper", "HCM_PAPER.html")
 IMG = re.compile(r"!\[(.*?)\]\((.*?)\)")
 
-CSS = """
-body{max-width:860px;margin:32px auto;padding:0 20px;font-family:"Microsoft YaHei",system-ui,sans-serif;
-line-height:1.75;color:#1a1a1a;font-size:15px}
-h1{font-size:26px;text-align:center;margin:8px 0 20px}
-h2{font-size:20px;margin:30px 0 10px;border-bottom:1px solid #ddd;padding-bottom:4px}
-h3{font-size:16px;margin:22px 0 8px}
+CSS_BASE = """
+body{max-width:840px;margin:34px auto;padding:0 24px;line-height:1.72;color:#1a1a1a;font-size:15px}
+body.lang-zh{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+body.lang-en{font-family:"Cambria","Georgia","Times New Roman",serif;font-size:15.5px;line-height:1.68}
+h1,h2,h3,h4{font-family:"Segoe UI","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#111}
+h1{font-size:23px;text-align:center;margin:6px 0 10px;line-height:1.35}
+p.author{text-align:center;color:#444;font-size:13.5px;margin:0 0 16px}
+h2{font-size:18px;margin:28px 0 10px;border-bottom:1px solid #d0d7de;padding-bottom:4px}
+h3{font-size:15.5px;margin:20px 0 8px}
 p{text-align:justify;margin:8px 0}
-table{border-collapse:collapse;width:100%;margin:12px 0;font-size:12.5px}
-th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
-th{background:#f2f2f2}
-img{max-width:100%;display:block;margin:14px auto}
-figure{text-align:center;font-size:12.5px;color:#444}
-pre{background:#f6f8fa;border:1px solid #e1e4e8;border-radius:4px;padding:10px;overflow-x:auto}
-code{font-family:Consolas,monospace;font-size:12.5px}
-hr{border:0;border-top:1px solid #ddd;margin:26px 0}
-blockquote{color:#555;border-left:3px solid #ccc;margin:10px 0;padding-left:12px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;border-top:1.5px solid #222;border-bottom:1.5px solid #222}
+th,td{border:none;padding:5px 7px;text-align:left;vertical-align:top}
+thead tr, tr:first-child th{border-bottom:1px solid #333;background:transparent;font-weight:600}
+tbody tr:nth-child(even) td{background:#fafbfc}
+img{max-width:100%;display:block;margin:12px auto}
+figure{text-align:center;font-size:12.5px;color:#444;margin:16px 0}
+pre{background:#f7f8fa;border:1px solid #e1e4e8;border-radius:4px;padding:10px 12px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+pre.eq{background:#fafbfd;border:none;border-left:2.5px solid #b8c4d0;padding:7px 14px;margin:10px 18px;font-family:"Cambria Math","Consolas",monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+code{font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+hr{border:0;border-top:1px solid #d8dee4;margin:22px 0}
+blockquote{color:#444;border-left:3px solid #c5cdd6;margin:10px 0;padding-left:12px}
 ul,ol{margin:8px 0 8px 22px}
+li{margin:3px 0}
 @media print{
-  @page{margin:16mm 14mm}
-  body{max-width:none;margin:0;padding:0;font-size:11pt;line-height:1.55}
-  h1{font-size:18pt}
-  h2{font-size:13.5pt;break-after:avoid}
-  h3{font-size:11.5pt;break-after:avoid}
+  @page{margin:17mm 15mm}
+  body{max-width:none;margin:0;padding:0;font-size:10.5pt;line-height:1.58}
+  body.lang-en{font-size:10.8pt;line-height:1.52}
+  h1{font-size:16.5pt}
+  p.author{font-size:9.8pt}
+  h2{font-size:13pt;break-after:avoid}
+  h3{font-size:11pt;break-after:avoid}
   table,figure,pre,blockquote{break-inside:avoid}
-  img{max-height:115mm;width:auto}
+  table{font-size:9pt}
+  pre.eq{font-size:9.8pt;margin:8px 12px}
+  img{max-height:110mm;width:auto}
 }
 """
 
@@ -50,12 +60,9 @@ def main() -> int:
     src = _sys.argv[1] if len(_sys.argv) > 1 else SRC
     outp = _sys.argv[2] if len(_sys.argv) > 2 else OUT
     lang = "en" if "EN" in os.path.basename(src) else "zh-CN"
+    body_cls = "lang-en" if lang == "en" else "lang-zh"
     lines = open(src, encoding="utf-8").read().split("\n")
 
-    # PDF /Title 元数据：从源文件首个标题行取，取不到才回退。
-    # 早期这里硬编码 "HCM paper" / "HCM 记忆模型论文"，每次重渲都会把
-    # 论文正式标题覆盖回那个占位串（v1.3 的 9553bba 修过又被覆盖）。
-    # 兼容三种写法：'# 标题' / BOM 前缀 '# 标题' / 首行裸标题（EN 稿如此）。
     title = None
     for _ln in lines:
         _clean = _ln.lstrip("\ufeff").strip()
@@ -64,12 +71,10 @@ def main() -> int:
         if _clean.startswith("# "):
             title = _clean[2:].strip()
         elif not _clean.startswith(("#", ">", "|", "**", "---", "```", "~~~")):
-            # 首个实质内容是普通文本行 → 视为标题（EN 主稿的首行裸标题）
             title = _clean
         break
     if not title:
         title = "HCM paper" if lang == "en" else "HCM 记忆模型论文"
-    # 去掉 markdown 强调符，避免元数据里混入 **
     title = title.replace("**", "").replace("*", "")
     out, i, in_code, in_ul, in_ol = [], 0, False, False, False
 
@@ -99,13 +104,19 @@ def main() -> int:
             i += 1
             continue
         if not ln.strip():
-            # 空行不立即关闭列表：markdown 有序列表项之间允许空行（松散列表），
-            # 若立刻 close_lists，每个列表项都会变成从 1 重编号的独立 <ol>。
-            # 只有当下一行不是列表项延续时才关闭。
             nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
             if not (in_ul and re.match(r"^[-*]\s+", nxt)) and not (in_ol and re.match(r"^\d+\.\s+", nxt)):
                 close_lists()
             i += 1
+            continue
+        # 4-space indented displayed equations (outside lists)
+        if ln.startswith("    ") and not in_ul and not in_ol and not ln.strip().startswith(("-", "*", "|")):
+            close_lists()
+            eq_lines = []
+            while i < len(lines) and lines[i].startswith("    "):
+                eq_lines.append(html.escape(lines[i][4:].rstrip()))
+                i += 1
+            out.append('<pre class="eq">%s</pre>' % "\n".join(eq_lines))
             continue
         m = IMG.fullmatch(ln.strip())
         if m:
@@ -121,14 +132,20 @@ def main() -> int:
             close_lists()
             out.append("<table>")
             first = True
+            body_open = False
             while i < len(lines) and lines[i].lstrip().startswith("|"):
                 raw = lines[i].strip().strip("|")
                 cells = [c.strip() for c in raw.split("|")]
                 if not re.match(r"^[\s:\-]+$", "".join(cells)):
-                    tag = "th" if first else "td"
-                    out.append("<tr>" + "".join("<%s>%s</%s>" % (tag, inline(c), tag) for c in cells) + "</tr>")
-                    first = False
+                    if first:
+                        out.append("<thead><tr>" + "".join("<th>%s</th>" % inline(c) for c in cells) + "</tr></thead><tbody>")
+                        first = False
+                        body_open = True
+                    else:
+                        out.append("<tr>" + "".join("<td>%s</td>" % inline(c) for c in cells) + "</tr>")
                 i += 1
+            if body_open:
+                out.append("</tbody>")
             out.append("</table>")
             continue
         if ln.startswith("#"):
@@ -169,11 +186,16 @@ def main() -> int:
             i += 1
             continue
         close_lists()
-        out.append("<p>%s</p>" % inline(ln.strip()))
+        stripped = ln.strip()
+        if "ORCID:" in stripped and stripped.startswith("**"):
+            out.append('<p class="author">%s</p>' % inline(stripped))
+        else:
+            out.append("<p>%s</p>" % inline(stripped))
         i += 1
 
-    doc = ("<!doctype html><html lang=\"%s\"><meta charset=\"utf-8\">"
-           "<title>%s</title><style>%s</style><body>%s</body></html>") % (lang, title, CSS, "\n".join(out))
+    doc = ('<!doctype html><html lang="%s"><meta charset="utf-8">'
+           '<title>%s</title><style>%s</style><body class="%s">%s</body></html>') % (
+               lang, title, CSS_BASE, body_cls, "\n".join(out))
     open(outp, "w", encoding="utf-8").write(doc)
     print("wrote", outp, len(doc) // 1024, "KB")
     return 0

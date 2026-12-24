@@ -151,11 +151,22 @@ def main() -> int:
             i += 1
             continue
 
+        if ln.startswith("    ") and not ln.strip().startswith(("-", "*", "|")):
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(1.0)
+            p.paragraph_format.space_before = Pt(3)
+            p.paragraph_format.space_after = Pt(3)
+            r = p.add_run(ln[4:].rstrip())
+            set_font(r, name="Consolas", size=9.0)
+            i += 1
+            continue
+
         p = doc.add_paragraph()
         p.paragraph_format.first_line_indent = Cm(0)
         p.paragraph_format.space_after = Pt(4)
-        add_runs(p, ln.strip(), font_name=body_font)
-        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        stripped = ln.strip()
+        add_runs(p, stripped, font_name=body_font)
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER if ("ORCID:" in stripped and stripped.startswith("**")) else WD_ALIGN_PARAGRAPH.JUSTIFY
         i += 1
 
     doc.save(outp)
